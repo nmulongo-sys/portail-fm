@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#204d3d">
-<title>Atelier musical — Progression 2027 · v14</title>
+<title>Atelier musical — Progression 2027 · v15</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icons/icon-192.svg">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
@@ -170,6 +170,9 @@ dialog{overscroll-behavior:contain}
 @media(max-width:850px){#syncBadge{font-size:11px;padding:7px;min-height:40px;margin-left:0;max-width:135px}#saveBadge{margin-left:auto;font-size:10px;max-width:100px;white-space:normal}header .brand{gap:7px}.brand .mark{width:32px;height:32px}.brand{font-size:14px}}
 @media(max-width:520px){.sync-compare{grid-template-columns:1fr}#syncDialog input[type=email],#syncDialog input[type=password]{font-size:16px}#syncDialog .dialog-actions button{flex:1 1 100%}}
 
+.study-panel{border:1px solid #9db8a8;background:#f1f6ef;border-radius:14px;padding:15px;margin:12px 0;color:var(--ink)}.study-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.study-heading h3{margin:4px 0}.study-heading> b{white-space:nowrap;background:var(--green);color:white;border-radius:10px;padding:8px 10px}.study-heading small{color:var(--muted);font-weight:600}.study-steps{padding-left:24px;margin:14px 0}.study-steps li{padding:5px 0}.study-steps p,.study-check p{margin:3px 0 0}.study-check{background:#fff;border-left:3px solid var(--green);padding:10px 12px;border-radius:6px}.study-tempos{margin-top:14px;display:grid;gap:8px}.study-actions{display:flex;flex-wrap:wrap;gap:8px}.study-actions button{flex:1;min-width:140px}.study-tag{display:inline-block;font-size:12px;color:var(--green);background:#e8f1e7;border-radius:5px;padding:3px 6px;font-weight:600}.study-import-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}.study-import-bar small{flex:1;min-width:130px}
+.study-preview{margin:8px 0 0;padding:7px 10px;background:#f1f6ef;border-radius:8px}.study-preview summary{cursor:pointer;font-weight:600;color:var(--green)}.study-preview p{margin:8px 0}.study-preview ol{padding-left:22px}.study-preview li{margin:6px 0}
+
 </style></head>
 <body>
 <header>
@@ -193,7 +196,7 @@ dialog{overscroll-behavior:contain}
 <details class="panel history"><summary>Journal d’aujourd’hui <span class="muted" id="historyCount"></span></summary><div id="history"></div></details></div></div></main>
 <dialog class="dialog" id="workDialog" aria-labelledby="workTitle"><div class="modal-top"><div><div class="eyebrow" id="workDomain"></div><h2 id="workTitle"></h2></div><button class="close" id="closeWork" aria-label="Fermer">×</button></div><div id="workContent"></div></dialog>
 <dialog class="dialog" id="toolsDialog" aria-label="Outils musicaux"><div class="modal-top"><div><h2>Outils musicaux</h2><p class="muted">Applications existantes et sources GitHub. Les liens ne transmettent pas les résultats.</p></div><button class="close" data-close="toolsDialog" aria-label="Fermer">×</button></div><div id="toolsList"></div></dialog><dialog class="dialog" id="adaptiveDialog" aria-label="Atelier adaptatif"><div class="dialog-head"><div><h2>Atelier adaptatif</h2><p class="muted" id="adContext"></p></div><button id="adClose" class="secondary">Fermer</button></div><div class="ad-controls"><div class="field"><label for="adMode">Compétence</label><select id="adMode"></select></div><div class="field" id="adFocusWrap" hidden><label for="adFocus">Geste à isoler</label><select id="adFocus"></select></div><div class="field" id="adRootWrap" hidden><label for="adRoot">Note de départ approximative (registre confortable)</label><select id="adRoot"><option value="48">Do3</option><option value="55">Sol3</option><option value="60" selected>Do4</option><option value="67">Sol4</option></select></div><div class="field"><label for="adLevel">Difficulté</label><select id="adLevel"><option value="auto">Automatique</option><option value="1">1 · Bases</option><option value="2">2 · Consolidation</option><option value="3">3 · Extension</option></select></div></div><p id="adReason" class="muted"></p><div id="adWeak" class="ad-weak"></div><div class="ad-session"><div class="ad-top"><b id="adCount"></b><span id="adProgress"></span></div><h3 id="adPrompt"></h3><div id="adScore"></div><div class="ad-buttons" id="adListen"></div><div class="ad-buttons" id="adChoices"></div><p id="adFeedback" role="status" aria-live="polite"></p><div class="ad-buttons"><button id="adReveal" class="secondary">Vérifier / afficher les aides</button><button id="adNext" class="primary" disabled>Suivant</button><button id="adReport" class="secondary" disabled>Reporter au bilan</button></div></div><p class="muted">Les réponses de lecture, d’oreille et de théorie sont vérifiées. Rythme, chant et jeu instrumental : auto-évaluation, ou mesure indicative via Analyse audio. Les exercices sont originaux et non des extraits de tes pièces.</p></dialog>
-<dialog class="dialog" id="repDialog" aria-label="Bibliothèque de répertoire" style="width:min(920px,96vw);max-width:96vw"><div class="modal-top"><div><h2>Bibliothèque de répertoire</h2><p class="muted">Les titres actifs et leurs passages alimentent le programme du jour. Confirme les suggestions ou ajoute tes chants du cours.</p></div><button class="close" data-close="repDialog" aria-label="Fermer">×</button></div><div class="rep-tools"><select id="repFilter" aria-label="Catégorie"></select><input id="repSearch" type="search" placeholder="Chercher un titre ou un passage" aria-label="Rechercher"><button class="primary" id="repAdd">+ Titre</button></div><p id="repSummary" class="muted"></p><section id="repEditor" hidden class="rep-editor"><form id="repForm"><h3>Fiche du morceau</h3><div class="rep-tools"><div class="field"><label for="repCategory">Catégorie</label><select id="repCategory"></select></div><div class="field"><label for="repStatus">Statut</label><select id="repStatus"><option value="active">Actif</option><option value="suggested">À confirmer</option><option value="archived">Archivé</option></select></div></div><div class="field"><label for="repName">Titre</label><input id="repName" required maxlength="160" placeholder="Ex. Chant du cours n° 4"></div><div class="field"><label for="repAuthor">Auteur / référence</label><input id="repAuthor" maxlength="160"></div><div class="rep-tools"><div class="field"><label for="repDue">Échéance exacte, si connue</label><input id="repDue" type="date"></div><div class="field"><label for="repTarget">Tempo cible du filage (BPM)</label><input id="repTarget" type="number" min="20" max="300" step="1" placeholder="Facultatif"></div></div><div class="field"><label for="repSource">Support / référence / consignes du professeur</label><textarea id="repSource" maxlength="2000" rows="2"></textarea></div><div class="rep-buttons"><button type="button" class="secondary" id="repCancel">Annuler</button><button class="primary" type="submit">Enregistrer</button></div></form></section><section id="partEditor" hidden class="rep-editor"><form id="partForm"><h3>Passage – <span id="partPiece"></span></h3><div class="field"><label for="partName">Repère (mesures, phrase, section)</label><input id="partName" maxlength="160" required placeholder="Ex. mesures 9–12"></div><div class="field"><label for="partFocus">Difficulté et objectif de travail</label><textarea id="partFocus" maxlength="2000" rows="2" placeholder="Ex. enchaînement, justesse, doigté, rythme"></textarea></div><div class="field"><label for="partTempo">Tempo cible (BPM, si pertinent)</label><input id="partTempo" type="number" min="20" max="300" step="1"></div><div class="rep-buttons"><button type="button" class="secondary" id="partCancel">Annuler</button><button class="primary" type="submit">Enregistrer passage</button></div></form></section><div id="repList"></div><div id="legacyRep"></div></dialog>
+<dialog class="dialog" id="repDialog" aria-label="Bibliothèque de répertoire" style="width:min(920px,96vw);max-width:96vw"><div class="modal-top"><div><h2>Bibliothèque de répertoire</h2><p class="muted">Les titres actifs et leurs passages alimentent le programme du jour. Confirme les suggestions ou ajoute tes chants du cours.</p></div><button class="close" data-close="repDialog" aria-label="Fermer">×</button></div><div class="rep-tools"><select id="repFilter" aria-label="Catégorie"></select><input id="repSearch" type="search" placeholder="Chercher un titre ou un passage" aria-label="Rechercher"><button class="primary" id="repAdd">+ Titre</button></div><div class="study-import-bar"><button type="button" class="secondary" id="studyImportOpen">Importer des exercices ciblés (.json)</button><small class="muted">Associe une fiche à tes titres existants.</small><input type="file" id="studyFile" accept=".json,application/json" hidden></div><p id="studyImportStatus" role="status" class="muted"></p><section id="studyImportPanel" hidden><div id="studyImportRows"></div><div class="dialog-actions"><button type="button" class="secondary" id="studyImportCancel">Annuler</button><button type="button" class="primary" id="studyImportApply">Importer les fiches</button></div></section><p id="repSummary" class="muted"></p><section id="repEditor" hidden class="rep-editor"><form id="repForm"><h3>Fiche du morceau</h3><div class="rep-tools"><div class="field"><label for="repCategory">Catégorie</label><select id="repCategory"></select></div><div class="field"><label for="repStatus">Statut</label><select id="repStatus"><option value="active">Actif</option><option value="suggested">À confirmer</option><option value="archived">Archivé</option></select></div></div><div class="field"><label for="repName">Titre</label><input id="repName" required maxlength="160" placeholder="Ex. Chant du cours n° 4"></div><div class="field"><label for="repAuthor">Auteur / référence</label><input id="repAuthor" maxlength="160"></div><div class="rep-tools"><div class="field"><label for="repDue">Échéance exacte, si connue</label><input id="repDue" type="date"></div><div class="field"><label for="repTarget">Tempo cible du filage (BPM)</label><input id="repTarget" type="number" min="20" max="300" step="1" placeholder="Facultatif"></div></div><div class="field"><label for="repSource">Support / référence / consignes du professeur</label><textarea id="repSource" maxlength="2000" rows="2"></textarea></div><div class="rep-buttons"><button type="button" class="secondary" id="repCancel">Annuler</button><button class="primary" type="submit">Enregistrer</button></div></form></section><section id="partEditor" hidden class="rep-editor"><form id="partForm"><h3>Passage – <span id="partPiece"></span></h3><div class="field"><label for="partName">Repère (mesures, phrase, section)</label><input id="partName" maxlength="160" required placeholder="Ex. mesures 9–12"></div><div class="field"><label for="partFocus">Difficulté et objectif de travail</label><textarea id="partFocus" maxlength="2000" rows="2" placeholder="Ex. enchaînement, justesse, doigté, rythme"></textarea></div><div class="field"><label for="partTempo">Tempo cible (BPM, si pertinent)</label><input id="partTempo" type="number" min="20" max="300" step="1"></div><div class="rep-buttons"><button type="button" class="secondary" id="partCancel">Annuler</button><button class="primary" type="submit">Enregistrer passage</button></div></form></section><div id="repList"></div><div id="legacyRep"></div></dialog>
 <style>
 #audioDialog [hidden]{display:none!important}
 #audioDialog{width:min(980px,96vw);max-width:96vw;max-height:92vh}
@@ -451,7 +454,7 @@ dialog{overscroll-behavior:contain}
 </dialog>
 
 <dialog class="dialog" id="pwaDialog" aria-labelledby="pwaTitle">
- <div class="modal-top"><div><h2 id="pwaTitle">Installation et mises à jour</h2><p class="muted">Atelier musical · version 14</p></div><button class="close" data-close="pwaDialog" aria-label="Fermer">×</button></div>
+ <div class="modal-top"><div><h2 id="pwaTitle">Installation et mises à jour</h2><p class="muted">Atelier musical · version 15</p></div><button class="close" data-close="pwaDialog" aria-label="Fermer">×</button></div>
  <div class="backup-card"><h3 id="pwaStatus" role="status">Mode local</h3><p id="pwaDetails" class="muted"></p><button class="primary" type="button" id="pwaInstall" hidden>Installer l’atelier</button><p id="pwaManual" class="muted">Sur Samsung : menu ⋮ de Chrome ou Samsung Internet, puis « Installer l’application » ou « Ajouter à l’écran d’accueil ». Sur ordinateur, utilise l’icône d’installation dans la barre d’adresse ou le menu du navigateur.</p></div>
  <div class="backup-card"><h3>Mises à jour</h3><p id="pwaUpdateInfo" class="muted" role="status"></p><button type="button" id="pwaCheck">Vérifier</button> <button type="button" id="pwaUpdate" hidden>Appliquer et recharger</button></div>
  <div class="backup-card"><h3>Premier démarrage</h3><p class="muted">Pour récupérer les données d’une ancienne version, ouvre Synchronisation ou Sauvegarde et transfert. Importe ta copie JSON ou récupère ta copie nuage avant de travailler.</p></div>
@@ -1515,13 +1518,83 @@ const REP_TEXT = (s,max=160) => typeof s==='string' && s.length<=max;
 const REP_BPM = x => x===null || (Number.isInteger(x)&&x>=20&&x<=300);
 const REP_ID = x => typeof x==='string' && /^[a-zA-Z0-9_-]{1,100}$/.test(x);
 function newRepertoire(){return {version:1,pieces:REP_SEEDS.map(([category,title,author],i)=>({id:'suggestion-'+i,category,title,author,status:'suggested',deadline:null,source:'Titre évoqué auparavant ; confirmer le répertoire actuel.',target:null,passages:[]}))};}
+/* Fiches pédagogiques v1 : données déclaratives seulement, jamais du code à exécuter. */
+const StudyCore=(()=>{
+ const text=(x,max=240)=>typeof x==='string'&&x.trim().length>0&&x.length<=max;
+ const id=x=>typeof x==='string'&&/^[a-z0-9-]{1,28}$/.test(x);
+ const bpm=x=>Number.isInteger(x)&&x>=20&&x<=300;
+ const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+ const clone=x=>JSON.parse(JSON.stringify(x));
+ function valid(x){
+  return obj(x)&&x.version===1&&text(x.range,100)&&text(x.goal,500)&&text(x.criterion,750)&&
+   [3,4,2,6].includes(x.beats)&&[1,2,3,4].includes(x.subdivision)&&
+   Array.isArray(x.tempos)&&x.tempos.length>=2&&x.tempos.length<=12&&x.tempos.every((v,i)=>bpm(v)&&(!i||v>x.tempos[i-1]))&&
+   Array.isArray(x.steps)&&x.steps.length>=1&&x.steps.length<=8&&x.steps.every(s=>obj(s)&&text(s.title,100)&&text(s.instruction,800));
+ }
+ function validPackage(x){
+  if(!obj(x)||x.format!=='atelier-pedagogie'||x.version!==1||!Array.isArray(x.pieces)||!x.pieces.length||x.pieces.length>12)return false;
+  const keys=new Set();
+  return x.pieces.every(p=>{
+   if(!obj(p)||!id(p.key)||keys.has(p.key)||!text(p.title,160)||!['classique','solfege','contrebasse','accompagnement','chant'].includes(p.category)||typeof p.author!=='string'||p.author.length>160||!Array.isArray(p.aliases)||p.aliases.length>12||!p.aliases.every(a=>text(a,160))||!valid(p.study)||!Array.isArray(p.chunks)||!p.chunks.length||p.chunks.length>30)return false;
+   keys.add(p.key);const ids=new Set();
+   return p.chunks.every(c=>{if(!obj(c)||!id(c.key)||ids.has(c.key)||!text(c.label,130)||!valid(c.study))return false;ids.add(c.key);return true;});
+  });
+ }
+ // Exact, normalized match only; fuzzy suggestions would risk attaching the wrong score.
+ const normalize=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+ function suggested(p,rep){
+  const wanted=new Set([p.title,...p.aliases].map(normalize));
+  const matches=rep.pieces.filter(q=>q.category===p.category&&wanted.has(normalize(q.title)));
+  return matches.length===1?matches[0].id:'';
+ }
+ function pickStudy(s){return {version:1,range:s.range,goal:s.goal,criterion:s.criterion,beats:s.beats,subdivision:s.subdivision,tempos:[...s.tempos],steps:s.steps.map(q=>({title:q.title,instruction:q.instruction}))};}
+ function merge(rep,pkg,choices,newId){
+  if(!validPackage(pkg)||!Array.isArray(rep?.pieces)||choices.length!==pkg.pieces.length||choices.some(x=>!x))throw Error('Choisis la destination de chaque fiche.');
+  const next=clone(rep),chosen=new Set();let created=0,updated=0,chunks=0;
+  pkg.pieces.forEach((p,i)=>{
+   const choice=choices[i];let q;
+   if(choice==='new'){
+    // Re-import must not silently duplicate a piece with an exact title.
+    if(suggested(p,next))throw Error('Un titre correspondant existe déjà : sélectionne-le.');
+    q={id:newId(),category:p.category,title:p.title,author:p.author,status:'active',deadline:null,target:null,source:'',passages:[]};next.pieces.push(q);created++;
+   }else{
+    q=next.pieces.find(x=>x.id===choice);
+    if(!q||q.category!==p.category)throw Error('Titre ou catégorie incompatible.');
+    if(chosen.has(q.id))throw Error('Deux fiches ne peuvent pas être associées au même titre.');
+    updated++;
+   }
+   chosen.add(q.id);q.study=pickStudy(p.study);if(q.target===null)q.target=q.study.tempos.at(-1);
+   if(!q.author)q.author=p.author;
+   for(const c of p.chunks){
+    const cid='ped-'+p.key+'-'+c.key;
+    let a=q.passages.find(x=>x.id===cid);
+    if(a){if(!a.study)throw Error('Un identifiant de passage est déjà utilisé.');a.study=pickStudy(c.study);a.label=c.label;if(a.target===null)a.target=a.study.tempos.at(-1);}
+    else{a={id:cid,label:c.label,focus:c.study.goal,target:c.study.tempos.at(-1),active:true,study:pickStudy(c.study)};q.passages.push(a);}
+    chunks++;
+   }
+  });
+  return {repertoire:next,created,updated,chunks};
+ }
+ function recommend(study,history,taskId){
+  const levels=study.tempos,h=(history??[]).filter(x=>x.taskId===taskId&&['success','transfer','difficult','assisted'].includes(x.outcome));
+  const success=h.filter(x=>['success','transfer'].includes(x.outcome)&&bpm(x.repertoireBpm));
+  const done=levels.filter(t=>new Set(success.filter(x=>x.repertoireBpm>=t).map(x=>x.date)).size>=2);
+  let current=levels[Math.min(done.length,levels.length-1)],last=h.at(-1);
+  if(last&&['difficult','assisted'].includes(last.outcome)&&bpm(last.repertoireBpm)){
+   current=Math.min(current,levels.filter(t=>t<last.repertoireBpm).at(-1)??levels[0]);
+  }
+  return {current,done};
+ }
+ return {valid,validPackage,merge,suggested,recommend};
+})();
+
 function validRepertoire(r){
  if(!r||r.version!==1||!Array.isArray(r.pieces))return false;
  const ids=new Set();
  for(const p of r.pieces){
   if(!p||!REP_ID(p.id)||ids.has(p.id)||!Object.hasOwn(REP_CATEGORIES,p.category)||!REP_TEXT(p.title)||!p.title.trim()||!REP_TEXT(p.author)||!REP_TEXT(p.source,2000)||!['active','suggested','archived'].includes(p.status)||!(p.deadline===null||REP_DATE(p.deadline))||!REP_BPM(p.target)||!Array.isArray(p.passages))return false;
-  ids.add(p.id);const parts=new Set();
-  for(const a of p.passages){if(!a||!REP_ID(a.id)||a.id==='full'||parts.has(a.id)||!REP_TEXT(a.label)||!a.label.trim()||!REP_TEXT(a.focus,2000)||!REP_BPM(a.target)||typeof a.active!=='boolean')return false;parts.add(a.id);}
+  if(Object.hasOwn(p,'study')&&!StudyCore.valid(p.study))return false;ids.add(p.id);const parts=new Set();
+  for(const a of p.passages){if(!a||!REP_ID(a.id)||a.id==='full'||parts.has(a.id)||!REP_TEXT(a.label)||!a.label.trim()||!REP_TEXT(a.focus,2000)||!REP_BPM(a.target)||typeof a.active!=='boolean')return false;if(Object.hasOwn(a,'study')&&!StudyCore.valid(a.study))return false;parts.add(a.id);}
  }
  return true;
 }
@@ -2283,7 +2356,8 @@ $('toolsOpen').onclick=()=>{$('toolsList').innerHTML=Object.values(TOOLS).map(t=
 
 function openWork(i){const s=db.session,b=s?.plan.blocks[i];if(!b||s.results[i])return;activeIndex=i;s.resumeIndex=i;for(const [k,other] of Object.entries(s.timers)){if(+k!==i&&other.ends){other.remaining=remaining(other);other.ends=null;}}const t=timerState(i);save();$('workDomain').textContent=b.type==='pause'?'Récupération':b.domain;$('workTitle').textContent=b.type==='pause'?'Pause courte':b.label;
 const draft=s.drafts[i]??{},repMatch=repertoireTarget(repData(),b.taskId),repGoal=Object.hasOwn(b,'repTarget')?b.repTarget:repMatch?.target??null,tempoField=repMatch?'<div class="field"><label for="workBpm">Tempo réellement joué (BPM, facultatif)'+(repGoal?' · cible '+repGoal:'')+'</label><input id="workBpm" type="number" min="20" max="300" step="1" value="'+esc(draft.bpm??'')+'"></div>':'',timer='<div class="timer"><div class="clock" id="clock">00:00</div><div class="timer-actions"><button class="primary" id="timerToggle">Démarrer</button><button class="secondary" id="timerReset">Réinitialiser</button></div></div>';
-$('workContent').innerHTML=(b.type==='pause'?'<p class="muted">'+esc(b.reason)+'</p>':(b.needsRepertoire?'<div class="note">Choisis un titre ou un passage de tes supports. Enregistre-le dans le répertoire pour personnaliser les prochains programmes.</div>':'')+'<div class="criterion"><b>Objectif de validation</b><br>'+esc(b.criterion)+(b.focus?'<br><b>Passage :</b> '+esc(b.focus):'')+'</div>'+blockTool(b))+timer+(b.type==='pause'?'<div class="dialog-actions"><button class="quiet" id="skipWork">Passer</button><button class="primary" id="saveWork">Pause terminée</button></div>':'<div class="field"><label for="actual">Durée réellement pratiquée (min)</label><input id="actual" type="number" min="1" max="240" step="1" value="'+esc(draft.minutes??b.minutes)+'"></div><div class="field"><label for="outcome">Résultat</label><select id="outcome">'+Object.entries(outcomes).map(([v,n])=>'<option value="'+v+'" '+((draft.outcome??'not_assessed')===v?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select></div>'+tempoField+'<div class="field"><label for="workNote">Note / passage (facultatif)</label><textarea rows="2" id="workNote" placeholder="Ce qui a été bien, ce qu’il faut revoir…">'+esc(draft.note??'')+'</textarea></div><div class="dialog-actions"><button class="quiet" id="skipWork">Passer</button><button class="primary" id="saveWork">Enregistrer le résultat</button></div>');
+$('workContent').innerHTML=(b.type==='pause'?'<p class="muted">'+esc(b.reason)+'</p>':(b.needsRepertoire?'<div class="note">Choisis un titre ou un passage de tes supports. Enregistre-le dans le répertoire pour personnaliser les prochains programmes.</div>':'')+'<div class="criterion"><b>Objectif de validation</b><br>'+esc(b.criterion)+(b.focus?'<br><b>Passage :</b> '+esc(b.focus):'')+'</div>'+StudyUI.card(repMatch)+blockTool(b))+timer+(b.type==='pause'?'<div class="dialog-actions"><button class="quiet" id="skipWork">Passer</button><button class="primary" id="saveWork">Pause terminée</button></div>':'<div class="field"><label for="actual">Durée réellement pratiquée (min)</label><input id="actual" type="number" min="1" max="240" step="1" value="'+esc(draft.minutes??b.minutes)+'"></div><div class="field"><label for="outcome">Résultat</label><select id="outcome">'+Object.entries(outcomes).map(([v,n])=>'<option value="'+v+'" '+((draft.outcome??'not_assessed')===v?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select></div>'+tempoField+'<div class="field"><label for="workNote">Note / passage (facultatif)</label><textarea rows="2" id="workNote" placeholder="Ce qui a été bien, ce qu’il faut revoir…">'+esc(draft.note??'')+'</textarea></div><div class="dialog-actions"><button class="quiet" id="skipWork">Passer</button><button class="primary" id="saveWork">Enregistrer le résultat</button></div>');
+StudyUI.mount(repMatch);
 if($('showNotation'))$('showNotation').onclick=()=>{mountNotation(b);$('showNotation').hidden=true;};
 $('timerToggle').onclick=()=>{if(t.ends){t.remaining=remaining(t);t.ends=null;}else{if(t.remaining===0)t.remaining=b.minutes*60;t.ends=Date.now()+t.remaining*1000;}save();updateClock();};$('timerReset').onclick=()=>{t.remaining=b.minutes*60;t.ends=null;save();updateClock();};
 if(b.type==='exercise'){const saveDraft=()=>{s.drafts[i]={minutes:$('actual').value,outcome:$('outcome').value,note:$('workNote').value,bpm:$('workBpm')?.value??''};save();};['actual','outcome','workNote',...(repMatch?['workBpm']:[])].forEach(k=>$(k).oninput=saveDraft);}
@@ -2301,12 +2375,13 @@ function repEvidence(p,a){
  const z=repertoireStats(db.state,id,target),due=z.nextReview&&z.nextReview<=dateNow();
  return '<div class="rep-evidence"><span class="rep-pill '+(z.mastered?'rep-ok':due?'rep-due':'')+'">'+(z.mastered?'Maîtrisé':z.lastDate?'En travail':'À découvrir')+'</span><span>'+ (target?'Cible '+target+' BPM':'Sans cible BPM')+' · '+(z.best?'meilleur tempo autonome '+z.best+' BPM':'tempo acquis non mesuré')+'</span><span>'+z.successDays+' / 3 jours validés · '+z.minutes+' min · '+(z.nextReview?(due?'À revoir : ':'Révision : ')+repFormatDate(z.nextReview):'Pas encore planifié')+'</span></div>';
 }
+function previewStudy(x){if(!x)return '';return '<details class="study-preview"><summary>Consulter les exercices ciblés</summary><p><b>'+esc(x.range)+'</b> · '+esc(x.goal)+'</p><ol>'+x.steps.map(s=>'<li><b>'+esc(s.title)+'</b> — '+esc(s.instruction)+'</li>').join('')+'</ol><p><b>Réussite :</b> '+esc(x.criterion)+'</p><p><b>Paliers (noires BPM) :</b> '+x.tempos.join(' · ')+'</p></details>';}
 function renderRep(){
  const r=repData(),filter=$('repFilter').value,search=$('repSearch').value.trim().toLocaleLowerCase('fr');
  const pieces=r.pieces.filter(p=>(filter==='all'||p.category===filter)&&(!search||[p.title,p.author,...p.passages.map(a=>a.label)].join(' ').toLocaleLowerCase('fr').includes(search)));
  const active=r.pieces.filter(p=>p.status==='active');const tasks=repertoireTasks(r);const due=tasks.filter(t=>{const s=db.state.skills[t.skillId+'::'+t.id];return !s?.nextReview||s.nextReview<=dateNow()}).length;
  $('repSummary').textContent=active.length+' titres actifs · '+tasks.length+' unités de travail · '+due+' à découvrir ou revoir';
- $('repList').innerHTML=pieces.map(p=>'<article class="rep-card"><div class="rep-head"><div><small>'+esc(REP_CATEGORIES[p.category].label)+' · '+esc(repStatus(p))+'</small><h3>'+esc(p.title)+'</h3>'+(p.author?'<small>'+esc(p.author)+'</small>':'')+(p.deadline?'<small>Échéance : '+esc(repFormatDate(p.deadline))+'</small>':'')+'</div><div class="rep-buttons"><button type="button" class="secondary" data-rep-edit="'+esc(p.id)+'">Modifier</button><button type="button" class="'+(p.status==='active'?'secondary':'primary')+'" data-rep-toggle="'+esc(p.id)+'">'+(p.status==='active'?'Archiver':p.status==='suggested'?'Confirmer / activer':'Réactiver')+'</button></div></div>'+(p.status==='active'?'<div class="rep-part"><b>Filage complet</b>'+repEvidence(p,null)+'</div>':'')+(p.source?'<p class="muted rep-source">'+esc(p.source)+'</p>':'')+p.passages.map(a=>'<div class="rep-part"><div class="rep-head"><b>'+esc(a.label)+(a.active?'':' (archivé)')+'</b><div class="rep-buttons"><button type="button" class="secondary" data-part-edit="'+esc(p.id)+'|'+esc(a.id)+'">Modifier</button><button type="button" class="secondary" data-part-toggle="'+esc(p.id)+'|'+esc(a.id)+'">'+(a.active?'Archiver':'Réactiver')+'</button></div></div>'+(a.focus?'<p class="muted">'+esc(a.focus)+'</p>':'')+repEvidence(p,a)+'</div>').join('')+'<button type="button" class="secondary" data-part-add="'+esc(p.id)+'">+ Passage difficile</button></article>').join('')||'<p class="muted">Aucun titre dans cette sélection. Ajoute un chant ou une pièce.</p>';
+ $('repList').innerHTML=pieces.map(p=>'<article class="rep-card"><div class="rep-head"><div><small>'+esc(REP_CATEGORIES[p.category].label)+' · '+esc(repStatus(p))+'</small><h3>'+esc(p.title)+'</h3>'+(p.study?'<span class="study-tag">Fiche pédagogique</span>':'')+(p.author?'<small>'+esc(p.author)+'</small>':'')+(p.deadline?'<small>Échéance : '+esc(repFormatDate(p.deadline))+'</small>':'')+'</div><div class="rep-buttons"><button type="button" class="secondary" data-rep-edit="'+esc(p.id)+'">Modifier</button><button type="button" class="'+(p.status==='active'?'secondary':'primary')+'" data-rep-toggle="'+esc(p.id)+'">'+(p.status==='active'?'Archiver':p.status==='suggested'?'Confirmer / activer':'Réactiver')+'</button></div></div>'+(p.status==='active'?'<div class="rep-part"><b>Filage complet</b>'+repEvidence(p,null)+previewStudy(p.study)+'</div>':'')+(p.source?'<p class="muted rep-source">'+esc(p.source)+'</p>':'')+p.passages.map(a=>'<div class="rep-part"><div class="rep-head"><b>'+esc(a.label)+(a.study?' · exercices ciblés':'')+(a.active?'':' (archivé)')+'</b><div class="rep-buttons"><button type="button" class="secondary" data-part-edit="'+esc(p.id)+'|'+esc(a.id)+'">Modifier</button><button type="button" class="secondary" data-part-toggle="'+esc(p.id)+'|'+esc(a.id)+'">'+(a.active?'Archiver':'Réactiver')+'</button></div></div>'+(a.focus?'<p class="muted">'+esc(a.focus)+'</p>':'')+repEvidence(p,a)+previewStudy(a.study)+'</div>').join('')+'<button type="button" class="secondary" data-part-add="'+esc(p.id)+'">+ Passage difficile</button></article>').join('')||'<p class="muted">Aucun titre dans cette sélection. Ajoute un chant ou une pièce.</p>';
  $('legacyRep').innerHTML=db.instances.length?'<h3>Anciennes entrées conservées</h3>'+db.instances.map(x=>'<div class="rep-item"><div><b>'+esc(x.label)+'</b><small>'+esc(x.skillId)+(x.active===false?' · archivé':'')+'</small></div><button class="secondary" data-toggle-rep="'+esc(x.id)+'">'+(x.active===false?'Réactiver':'Archiver')+'</button></div>').join(''):'';
 }
 function editRep(p=null,restoring=false){if(!restoring&&!allowRepSwitch())return;$('partEditor').hidden=true;repEdit=p?.id??null;$('repEditor').hidden=false;$('repCategory').disabled=!!p;$('repCategory').value=p?.category??($('repFilter').value==='all'?'solfege':$('repFilter').value);$('repName').value=p?.title??'';$('repAuthor').value=p?.author??'';$('repDue').value=p?.deadline??'';$('repTarget').value=p?.target??'';$('repSource').value=p?.source??'';$('repStatus').value=p?.status??'active';$('repName').focus();if(!restoring)captureRepDraft();}
@@ -3313,6 +3388,89 @@ if(!db.session||db.session.date!==dateNow()){
 }else{render();save();}
 setSettingsExpanded(!compactScreen()||!initialLocal);
 renderResume();statusStorage();CloudSync.start();
+/* Les données importées restent locales et, si activée, dans la synchronisation privée. */
+const StudyUI=(()=>{
+ const el=id=>document.getElementById(id);
+ let pending=null,audio=null,tickTimer=null;
+ const stop=()=>{if(tickTimer!==null){clearInterval(tickTimer);tickTimer=null;}if(audio){try{audio.close();}catch{}audio=null;}if(el('studyMetronome'))el('studyMetronome').textContent='Démarrer le métronome';};
+ const reset=()=>{pending=null;el('studyImportPanel').hidden=true;el('studyFile').value='';el('studyImportStatus').textContent='';};
+ async function load(file){
+  reset();if(!file)return;
+  if(file.size>512*1024)throw Error('Fiche trop volumineuse (512 Ko maximum).');
+  const obj=JSON.parse(await file.text());
+  if(!StudyCore.validPackage(obj))throw Error('Ce fichier n’est pas une fiche pédagogique compatible.');
+  pending=obj;const rep=repData();
+  el('studyImportRows').innerHTML=obj.pieces.map((p,i)=>{
+   const suggestion=StudyCore.suggested(p,rep);
+   return '<div class="backup-card"><b>'+esc(p.title)+'</b><p class="muted">'+p.chunks.length+' passages ciblés · paliers en noires BPM</p><label for="studyMatch'+i+'">Associer à un titre</label><select id="studyMatch'+i+'"><option value="">Choisir…</option>'+rep.pieces.filter(q=>q.category===p.category).map(q=>'<option value="'+esc(q.id)+'" '+(q.id===suggestion?'selected':'')+'>'+esc(q.title)+' · '+esc(repStatus(q))+'</option>').join('')+'<option value="new">Créer un nouveau titre</option></select></div>';
+  }).join('');
+  el('studyImportPanel').hidden=false;el('studyImportStatus').textContent='Vérifie les associations avant d’importer. Tes titres et résultats existants sont conservés.';
+ }
+ function open(){
+  if(!el('repEditor').hidden||!el('partEditor').hidden){notify('Enregistre ou annule la fiche ouverte avant l’import.');return;}
+  if(!storageOK){notify('Stockage local indisponible : exporte d’abord ta sauvegarde.');return;}
+  el('studyFile').click();
+ }
+ el('studyImportOpen').onclick=open;
+ el('studyFile').onchange=async e=>{try{await load(e.target.files[0]);}catch(err){reset();el('studyImportStatus').textContent=err.message;}};
+ el('studyImportCancel').onclick=reset;
+ el('studyImportApply').onclick=()=>{
+  if(!pending)return;
+  try{
+   if(!storageOK||storageBlock)throw Error('Sauvegarde locale indisponible : exporte d’abord tes données.');
+   if(!el('repEditor').hidden||!el('partEditor').hidden)throw Error('Termine d’abord l’édition de ta fiche.');
+   const choices=pending.pieces.map((_,i)=>el('studyMatch'+i).value);
+   const result=StudyCore.merge(repData(),pending,choices,uid);
+   if(!validRepertoire(result.repertoire))throw Error('Fiche ou répertoire invalide : rien n’a été modifié.');
+   if(!checkpoint('before','Avant import de fiches pédagogiques',JSON.stringify(db)))throw Error('Impossible de créer une sauvegarde de secours. Exporte tes données avant de recommencer.');
+   const previous=db.repertoire,previousSaved=db.savedAt;
+   db.repertoire=result.repertoire;
+   if(!save()){db.repertoire=previous;db.savedAt=previousSaved;throw Error('Import annulé : la sauvegarde locale a échoué. Les anciennes fiches sont conservées.');}
+   reset();renderRep();el('settingsStatus').textContent='Fiches pédagogiques importées. Génère pour actualiser.';
+   el('studyImportStatus').textContent=result.updated+' titre(s) enrichi(s), '+result.created+' créé(s), '+result.chunks+' passages importés. Génère ton programme après avoir fermé le répertoire.';
+  }catch(err){el('studyImportStatus').textContent=err.message;}
+ };
+ function studyOf(match){return match?.part?.study??(!match?.part?match?.piece?.study:null);}
+ function card(match){
+  const x=studyOf(match);if(!x)return '';
+  const r=StudyCore.recommend(x,db.state.history,match.taskId);
+  return '<section class="study-panel"><div class="study-heading"><div><small>Travail sur partition</small><h3>'+esc(x.range)+'</h3></div><b>'+r.current+' BPM</b></div><p>'+esc(x.goal)+'</p><ol class="study-steps">'+x.steps.map(s=>'<li><b>'+esc(s.title)+'</b><p>'+esc(s.instruction)+'</p></li>').join('')+'</ol><div class="study-check"><b>Critère de réussite</b><p>'+esc(x.criterion)+'</p></div><div class="study-tempos"><label for="studyTempo">Tempo de travail · noire</label><select id="studyTempo">'+x.tempos.map(v=>'<option value="'+v+'" '+(r.current===v?'selected':'')+'>'+v+' BPM'+(r.done.includes(v)?' · consolidé':'')+'</option>').join('')+'</select><label for="studySubdivision">Subdivision du temps</label><select id="studySubdivision">'+[1,2,3,4].map(v=>'<option value="'+v+'" '+(v===x.subdivision?'selected':'')+'>'+v+(v===1?' clic/temps':' clics/temps')+'</option>').join('')+'</select><div class="study-actions"><button type="button" class="secondary" id="studyMetronome">Démarrer le métronome</button><button type="button" class="secondary" id="studyReportTempo">Reporter le tempo joué</button></div><small class="muted" id="studyMetroStatus" role="status">Mesure '+x.beats+'/4 · recommandation basée sur tes résultats. Les paliers restent modifiables au choix.</small></div></section>';
+ }
+ function mount(match){
+  const x=studyOf(match);if(!x)return;
+  const btn=el('studyMetronome'),tempo=el('studyTempo'),sub=el('studySubdivision');
+  if(!btn||!tempo||!sub)return;stop();
+  btn.onclick=async()=>{
+   if(audio){stop();return;}
+   try{
+    const C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error('Audio indisponible');
+    const ctx=new C();audio=ctx;await ctx.resume();
+    if(audio!==ctx)return;
+    const div=Number(sub.value),interval=60/Number(tempo.value)/div;
+    if(![1,2,3,4].includes(div)||!Number.isFinite(interval)||interval<=0)throw Error('Tempo invalide.');
+    let next=ctx.currentTime+.06,i=0;
+    function pulse(){
+     if(audio!==ctx)return;
+     // avoid sending a burst of late ticks after tab suspension
+     if(next<ctx.currentTime-.05){next=ctx.currentTime+.05;i=0;}
+     for(let k=0;k<32&&next<ctx.currentTime+.15;k++){
+      const accent=i%(x.beats*div)===0,main=i%div===0;
+      const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=accent?1300:main?900:620;g.gain.setValueAtTime(accent?.16:main?.09:.035,next);g.gain.exponentialRampToValueAtTime(.001,next+.035);o.connect(g);g.connect(ctx.destination);o.start(next);o.stop(next+.04);
+      next+=interval;i++;
+     }
+    }
+    tickTimer=setInterval(pulse,25);pulse();btn.textContent='Arrêter le métronome';
+   }catch(e){stop();el('studyMetroStatus').textContent='Impossible de démarrer le son.';}
+  };
+  tempo.onchange=stop;sub.onchange=stop;
+  el('studyReportTempo').onclick=()=>{const f=el('workBpm');if(f){f.value=tempo.value;f.dispatchEvent(new Event('input'));el('studyMetroStatus').textContent='Tempo reporté. Renseigne ton résultat après avoir joué.';}};
+ }
+ el('workDialog').addEventListener('close',stop);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+ el('repDialog').addEventListener('close',reset);
+ return {card,mount,stop};
+})();
+
 /* V14 — installation et mise à jour explicite, sans rechargement automatique. */
 const PWA=(()=>{
  const el=id=>document.getElementById(id);
@@ -3328,7 +3486,7 @@ const PWA=(()=>{
   el('pwaManual').hidden=standalone();
   el('pwaUpdate').hidden=!waiting;
   el('pwaCheck').disabled=!registration;
-  el('pwaUpdateInfo').textContent=waiting?'Nouvelle version prête. Termine ta séance avant de l’appliquer.':'Version 14 · les mises à jour sont vérifiées à l’ouverture.';
+  el('pwaUpdateInfo').textContent=waiting?'Nouvelle version prête. Termine ta séance avant de l’appliquer.':'Version 15 · les mises à jour sont vérifiées à l’ouverture.';
  }
  function open(){if(el('moreDialog').open)el('moreDialog').close();if(!D.open)D.showModal();render();}
  el('pwaOpen').onclick=open;
