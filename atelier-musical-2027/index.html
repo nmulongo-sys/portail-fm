@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#204d3d">
-<title>Atelier musical — Progression 2027 · v15.1</title>
+<title>Atelier musical — Progression 2027 · v15.2</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icons/icon-192.svg">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
@@ -177,7 +177,7 @@ dialog{overscroll-behavior:contain}
 </style></head>
 <body>
 <header>
- <div class="brand"><div class="mark" aria-hidden="true">♫</div><div>Atelier musical <small>Progression 2027 · <span id="appVersion" class="app-version">Version 15.1</span></small></div></div>
+ <div class="brand"><div class="mark" aria-hidden="true">♫</div><div>Atelier musical <small>Progression 2027 · <span id="appVersion" class="app-version">Version 15.2</span></small></div></div>
  <nav class="header-actions" aria-label="Navigation principale">
   <button class="top-button" type="button" id="todayOpen" aria-current="page"><span class="nav-icon" aria-hidden="true">⌂</span><span>Aujourd’hui</span></button>
   <button class="top-button" type="button" id="weekOpen"><span class="nav-icon" aria-hidden="true">▦</span><span>Planifier</span></button>
@@ -455,7 +455,7 @@ dialog{overscroll-behavior:contain}
 </dialog>
 
 <dialog class="dialog" id="pwaDialog" aria-labelledby="pwaTitle">
- <div class="modal-top"><div><h2 id="pwaTitle">Installation et mises à jour</h2><p class="muted">Atelier musical · version 15.1</p></div><button class="close" data-close="pwaDialog" aria-label="Fermer">×</button></div>
+ <div class="modal-top"><div><h2 id="pwaTitle">Installation et mises à jour</h2><p class="muted">Atelier musical · version 15.2</p></div><button class="close" data-close="pwaDialog" aria-label="Fermer">×</button></div>
  <div class="backup-card"><h3 id="pwaStatus" role="status">Mode local</h3><p id="pwaDetails" class="muted"></p><button class="primary" type="button" id="pwaInstall" hidden>Installer l’atelier</button><p id="pwaManual" class="muted">Sur Samsung : menu ⋮ de Chrome ou Samsung Internet, puis « Installer l’application » ou « Ajouter à l’écran d’accueil ». Sur ordinateur, utilise l’icône d’installation dans la barre d’adresse ou le menu du navigateur.</p></div>
  <div class="backup-card"><h3>Mises à jour</h3><p id="pwaUpdateInfo" class="muted" role="status"></p><button type="button" id="pwaCheck">Vérifier</button> <button type="button" id="pwaUpdate" hidden>Appliquer et recharger</button></div>
  <div class="backup-card"><h3>Premier démarrage</h3><p class="muted">Pour récupérer les données d’une ancienne version, ouvre Synchronisation ou Sauvegarde et transfert. Importe ta copie JSON ou récupère ta copie nuage avant de travailler.</p></div>
@@ -1528,7 +1528,8 @@ const StudyCore=(()=>{
  const clone=x=>JSON.parse(JSON.stringify(x));
  function valid(x){
   return obj(x)&&x.version===1&&text(x.range,100)&&text(x.goal,500)&&text(x.criterion,750)&&
-   [3,4,2,6].includes(x.beats)&&[1,2,3,4].includes(x.subdivision)&&
+   [3,4,2,6].includes(x.beats)&&[1,2,3,4,6].includes(x.subdivision)&&
+   (x.meter===undefined&&x.beatUnit===undefined||x.meter==='6/8'&&x.beatUnit==='noire pointée'&&x.beats===2&&x.subdivision===3)&&
    Array.isArray(x.tempos)&&x.tempos.length>=2&&x.tempos.length<=12&&x.tempos.every((v,i)=>bpm(v)&&(!i||v>x.tempos[i-1]))&&
    Array.isArray(x.steps)&&x.steps.length>=1&&x.steps.length<=8&&x.steps.every(s=>obj(s)&&text(s.title,100)&&text(s.instruction,800));
  }
@@ -1543,12 +1544,12 @@ const StudyCore=(()=>{
  }
  // Exact, normalized match only; fuzzy suggestions would risk attaching the wrong score.
  const normalize=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
- function suggested(p,rep){
+ function matching(p,rep){
   const wanted=new Set([p.title,...p.aliases].map(normalize));
-  const matches=rep.pieces.filter(q=>q.category===p.category&&wanted.has(normalize(q.title)));
-  return matches.length===1?matches[0].id:'';
+  return rep.pieces.filter(q=>q.category===p.category&&wanted.has(normalize(q.title)));
  }
- function pickStudy(s){return {version:1,range:s.range,goal:s.goal,criterion:s.criterion,beats:s.beats,subdivision:s.subdivision,tempos:[...s.tempos],steps:s.steps.map(q=>({title:q.title,instruction:q.instruction}))};}
+ function suggested(p,rep){const matches=matching(p,rep);return matches.length===1?matches[0].id:'';}
+ function pickStudy(s){return {version:1,range:s.range,goal:s.goal,criterion:s.criterion,beats:s.beats,subdivision:s.subdivision,tempos:[...s.tempos],steps:s.steps.map(q=>({title:q.title,instruction:q.instruction})),...(s.meter?{meter:s.meter,beatUnit:s.beatUnit}:{})};}
  function merge(rep,pkg,choices,newId){
   if(!validPackage(pkg)||!Array.isArray(rep?.pieces)||choices.length!==pkg.pieces.length||choices.some(x=>!x))throw Error('Choisis la destination de chaque fiche.');
   const next=clone(rep),chosen=new Set();let created=0,updated=0,chunks=0;
@@ -1556,7 +1557,7 @@ const StudyCore=(()=>{
    const choice=choices[i];let q;
    if(choice==='new'){
     // Re-import must not silently duplicate a piece with an exact title.
-    if(suggested(p,next))throw Error('Un titre correspondant existe déjà : sélectionne-le.');
+    if(matching(p,next).length)throw Error('Un titre correspondant existe déjà : sélectionne-le.');
     q={id:newId(),category:p.category,title:p.title,author:p.author,status:'active',deadline:null,target:null,source:'',passages:[]};next.pieces.push(q);created++;
    }else{
     q=next.pieces.find(x=>x.id===choice);
@@ -1565,7 +1566,9 @@ const StudyCore=(()=>{
     updated++;
    }
    chosen.add(q.id);q.study=pickStudy(p.study);if(q.target===null)q.target=q.study.tempos.at(-1);
-   if(!q.author)q.author=p.author;
+   // Correct known aliases only; a deliberately different manual association keeps its metadata.
+   if([p.title,...p.aliases].map(normalize).includes(normalize(q.title))){q.title=p.title;if(p.author)q.author=p.author;}
+   else if(!q.author)q.author=p.author;
    for(const c of p.chunks){
     const cid='ped-'+p.key+'-'+c.key;
     let a=q.passages.find(x=>x.id===cid);
@@ -1586,7 +1589,7 @@ const StudyCore=(()=>{
   }
   return {current,done};
  }
- return {valid,validPackage,merge,suggested,recommend};
+ return {valid,validPackage,merge,suggested,matching,recommend};
 })();
 
 function validRepertoire(r){
@@ -2356,7 +2359,7 @@ $('noteNext').onclick=next;$('noteReport').onclick=()=>{const f=$('workNote');f.
 $('toolsOpen').onclick=()=>{$('toolsList').innerHTML=Object.values(TOOLS).map(t=>'<section class="tool-panel"><b>'+esc(t.name)+'</b><p>'+esc(t.detail)+'</p>'+toolLinks(t)+(t.status?'<small>'+esc(t.status)+'</small>':'')+'</section>').join('');$('toolsDialog').showModal();};
 
 function openWork(i){const s=db.session,b=s?.plan.blocks[i];if(!b||s.results[i])return;activeIndex=i;s.resumeIndex=i;for(const [k,other] of Object.entries(s.timers)){if(+k!==i&&other.ends){other.remaining=remaining(other);other.ends=null;}}const t=timerState(i);save();$('workDomain').textContent=b.type==='pause'?'Récupération':b.domain;$('workTitle').textContent=b.type==='pause'?'Pause courte':b.label;
-const draft=s.drafts[i]??{},repMatch=repertoireTarget(repData(),b.taskId),repGoal=Object.hasOwn(b,'repTarget')?b.repTarget:repMatch?.target??null,tempoField=repMatch?'<div class="field"><label for="workBpm">Tempo réellement joué (BPM, facultatif)'+(repGoal?' · cible '+repGoal:'')+'</label><input id="workBpm" type="number" min="20" max="300" step="1" value="'+esc(draft.bpm??'')+'"></div>':'',timer='<div class="timer"><div class="clock" id="clock">00:00</div><div class="timer-actions"><button class="primary" id="timerToggle">Démarrer</button><button class="secondary" id="timerReset">Réinitialiser</button></div></div>';
+const draft=s.drafts[i]??{},repMatch=repertoireTarget(repData(),b.taskId),repGoal=Object.hasOwn(b,'repTarget')?b.repTarget:repMatch?.target??null,tempoField=repMatch?'<div class="field"><label for="workBpm">Tempo réellement joué (BPM, '+esc((repMatch?.part?.study??(!repMatch?.part?repMatch?.piece?.study:null))?.beatUnit??'noire')+', facultatif)'+(repGoal?' · cible '+repGoal:'')+'</label><input id="workBpm" type="number" min="20" max="300" step="1" value="'+esc(draft.bpm??'')+'"></div>':'',timer='<div class="timer"><div class="clock" id="clock">00:00</div><div class="timer-actions"><button class="primary" id="timerToggle">Démarrer</button><button class="secondary" id="timerReset">Réinitialiser</button></div></div>';
 $('workContent').innerHTML=(b.type==='pause'?'<p class="muted">'+esc(b.reason)+'</p>':(b.needsRepertoire?'<div class="note">Choisis un titre ou un passage de tes supports. Enregistre-le dans le répertoire pour personnaliser les prochains programmes.</div>':'')+'<div class="criterion"><b>Objectif de validation</b><br>'+esc(b.criterion)+(b.focus?'<br><b>Passage :</b> '+esc(b.focus):'')+'</div>'+StudyUI.card(repMatch)+blockTool(b))+timer+(b.type==='pause'?'<div class="dialog-actions"><button class="quiet" id="skipWork">Passer</button><button class="primary" id="saveWork">Pause terminée</button></div>':'<div class="field"><label for="actual">Durée réellement pratiquée (min)</label><input id="actual" type="number" min="1" max="240" step="1" value="'+esc(draft.minutes??b.minutes)+'"></div><div class="field"><label for="outcome">Résultat</label><select id="outcome">'+Object.entries(outcomes).map(([v,n])=>'<option value="'+v+'" '+((draft.outcome??'not_assessed')===v?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select></div>'+tempoField+'<div class="field"><label for="workNote">Note / passage (facultatif)</label><textarea rows="2" id="workNote" placeholder="Ce qui a été bien, ce qu’il faut revoir…">'+esc(draft.note??'')+'</textarea></div><div class="dialog-actions"><button class="quiet" id="skipWork">Passer</button><button class="primary" id="saveWork">Enregistrer le résultat</button></div>');
 StudyUI.mount(repMatch);
 if($('showNotation'))$('showNotation').onclick=()=>{mountNotation(b);$('showNotation').hidden=true;};
@@ -2376,7 +2379,7 @@ function repEvidence(p,a){
  const z=repertoireStats(db.state,id,target),due=z.nextReview&&z.nextReview<=dateNow();
  return '<div class="rep-evidence"><span class="rep-pill '+(z.mastered?'rep-ok':due?'rep-due':'')+'">'+(z.mastered?'Maîtrisé':z.lastDate?'En travail':'À découvrir')+'</span><span>'+ (target?'Cible '+target+' BPM':'Sans cible BPM')+' · '+(z.best?'meilleur tempo autonome '+z.best+' BPM':'tempo acquis non mesuré')+'</span><span>'+z.successDays+' / 3 jours validés · '+z.minutes+' min · '+(z.nextReview?(due?'À revoir : ':'Révision : ')+repFormatDate(z.nextReview):'Pas encore planifié')+'</span></div>';
 }
-function previewStudy(x){if(!x)return '';return '<details class="study-preview"><summary>Consulter les exercices ciblés</summary><p><b>'+esc(x.range)+'</b> · '+esc(x.goal)+'</p><ol>'+x.steps.map(s=>'<li><b>'+esc(s.title)+'</b> — '+esc(s.instruction)+'</li>').join('')+'</ol><p><b>Réussite :</b> '+esc(x.criterion)+'</p><p><b>Paliers (noires BPM) :</b> '+x.tempos.join(' · ')+'</p></details>';}
+function previewStudy(x){if(!x)return '';return '<details class="study-preview"><summary>Consulter les exercices ciblés</summary><p><b>'+esc(x.range)+'</b> · '+esc(x.goal)+'</p><ol>'+x.steps.map(s=>'<li><b>'+esc(s.title)+'</b> — '+esc(s.instruction)+'</li>').join('')+'</ol><p><b>Réussite :</b> '+esc(x.criterion)+'</p><p><b>Paliers ('+esc(x.beatUnit??'noire')+' BPM) :</b> '+x.tempos.join(' · ')+'</p></details>';}
 function renderRep(){
  const r=repData(),filter=$('repFilter').value,search=$('repSearch').value.trim().toLocaleLowerCase('fr');
  const pieces=r.pieces.filter(p=>(filter==='all'||p.category===filter)&&(!search||[p.title,p.author,...p.passages.map(a=>a.label)].join(' ').toLocaleLowerCase('fr').includes(search)));
@@ -3398,14 +3401,16 @@ const StudyUI=(()=>{
  async function load(file){
   reset();if(!file)return;
   if(file.size>512*1024)throw Error('Fiche trop volumineuse (512 Ko maximum).');
-  const obj=JSON.parse(await file.text());
+  showPackage(JSON.parse(await file.text()),false);
+ }
+ function showPackage(obj,direct=false){
   if(!StudyCore.validPackage(obj))throw Error('Ce fichier n’est pas une fiche pédagogique compatible.');
   pending=obj;const rep=repData();
   el('studyImportRows').innerHTML=obj.pieces.map((p,i)=>{
    const suggestion=StudyCore.suggested(p,rep);
-   return '<div class="backup-card"><b>'+esc(p.title)+'</b><p class="muted">'+p.chunks.length+' passages ciblés · paliers en noires BPM</p><label for="studyMatch'+i+'">Associer à un titre</label><select id="studyMatch'+i+'"><option value="">Choisir…</option>'+rep.pieces.filter(q=>q.category===p.category).map(q=>'<option value="'+esc(q.id)+'" '+(q.id===suggestion?'selected':'')+'>'+esc(q.title)+' · '+esc(repStatus(q))+'</option>').join('')+'<option value="new">Créer un nouveau titre</option></select></div>';
+   return '<div class="backup-card"><b>'+esc(p.title)+'</b><p class="muted">'+esc(p.author)+' · '+p.chunks.length+' passages ciblés · BPM, '+esc(p.study.beatUnit??'noire')+'</p><label for="studyMatch'+i+'">Associer à un titre</label><select id="studyMatch'+i+'"><option value="">Choisir…</option>'+rep.pieces.filter(q=>q.category===p.category).map(q=>'<option value="'+esc(q.id)+'" '+(q.id===suggestion?'selected':'')+'>'+esc(q.title)+' · '+esc(repStatus(q))+'</option>').join('')+'<option value="new" '+(direct&&StudyCore.matching(p,rep).length===0?'selected':'')+'>Créer un nouveau titre</option></select></div>';
   }).join('');
-  el('studyImportPanel').hidden=false;el('studyImportStatus').textContent='Vérifie les associations avant d’importer. Tes titres et résultats existants sont conservés.';
+  el('studyImportPanel').hidden=false;el('studyImportStatus').textContent='Vérifie les associations avant d’importer. Les titres reconnus seront normalisés ; tes résultats, échéances et passages existants sont conservés.';if(direct)el('studyImportPanel').scrollIntoView({block:'start'});
  }
  function open(){
   if(!el('repEditor').hidden||!el('partEditor').hidden){notify('Enregistre ou annule la fiche ouverte avant l’import.');return;}
@@ -3435,7 +3440,7 @@ const StudyUI=(()=>{
  function card(match){
   const x=studyOf(match);if(!x)return '';
   const r=StudyCore.recommend(x,db.state.history,match.taskId);
-  return '<section class="study-panel"><div class="study-heading"><div><small>Travail sur partition</small><h3>'+esc(x.range)+'</h3></div><b>'+r.current+' BPM</b></div><p>'+esc(x.goal)+'</p><ol class="study-steps">'+x.steps.map(s=>'<li><b>'+esc(s.title)+'</b><p>'+esc(s.instruction)+'</p></li>').join('')+'</ol><div class="study-check"><b>Critère de réussite</b><p>'+esc(x.criterion)+'</p></div><div class="study-tempos"><label for="studyTempo">Tempo de travail · noire</label><select id="studyTempo">'+x.tempos.map(v=>'<option value="'+v+'" '+(r.current===v?'selected':'')+'>'+v+' BPM'+(r.done.includes(v)?' · consolidé':'')+'</option>').join('')+'</select><label for="studySubdivision">Subdivision du temps</label><select id="studySubdivision">'+[1,2,3,4].map(v=>'<option value="'+v+'" '+(v===x.subdivision?'selected':'')+'>'+v+(v===1?' clic/temps':' clics/temps')+'</option>').join('')+'</select><div class="study-actions"><button type="button" class="secondary" id="studyMetronome">Démarrer le métronome</button><button type="button" class="secondary" id="studyReportTempo">Reporter le tempo joué</button></div><small class="muted" id="studyMetroStatus" role="status">Mesure '+x.beats+'/4 · recommandation basée sur tes résultats. Les paliers restent modifiables au choix.</small></div></section>';
+  return '<section class="study-panel"><div class="study-heading"><div><small>Travail sur partition</small><h3>'+esc(x.range)+'</h3></div><b>'+r.current+' BPM</b></div><p>'+esc(x.goal)+'</p><ol class="study-steps">'+x.steps.map(s=>'<li><b>'+esc(s.title)+'</b><p>'+esc(s.instruction)+'</p></li>').join('')+'</ol><div class="study-check"><b>Critère de réussite</b><p>'+esc(x.criterion)+'</p></div><div class="study-tempos"><label for="studyTempo">Tempo de travail · '+esc(x.beatUnit??'noire')+'</label><select id="studyTempo">'+x.tempos.map(v=>'<option value="'+v+'" '+(r.current===v?'selected':'')+'>'+v+' BPM'+(r.done.includes(v)?' · consolidé':'')+'</option>').join('')+'</select><label for="studySubdivision">Subdivision du temps</label><select id="studySubdivision">'+[1,2,3,4,6].map(v=>'<option value="'+v+'" '+(v===x.subdivision?'selected':'')+'>'+v+(v===1?' clic/temps':' clics/temps')+'</option>').join('')+'</select><div class="study-actions"><button type="button" class="secondary" id="studyMetronome">Démarrer le métronome</button><button type="button" class="secondary" id="studyReportTempo">Reporter le tempo joué</button></div><small class="muted" id="studyMetroStatus" role="status">Mesure '+esc(x.meter??(x.beats+'/4'))+' · recommandation basée sur tes résultats. Les paliers restent modifiables au choix.</small></div></section>';
  }
  function mount(match){
   const x=studyOf(match);if(!x)return;
@@ -3448,7 +3453,7 @@ const StudyUI=(()=>{
     const ctx=new C();audio=ctx;await ctx.resume();
     if(audio!==ctx)return;
     const div=Number(sub.value),interval=60/Number(tempo.value)/div;
-    if(![1,2,3,4].includes(div)||!Number.isFinite(interval)||interval<=0)throw Error('Tempo invalide.');
+    if(![1,2,3,4,6].includes(div)||!Number.isFinite(interval)||interval<=0)throw Error('Tempo invalide.');
     let next=ctx.currentTime+.06,i=0;
     function pulse(){
      if(audio!==ctx)return;
@@ -3469,7 +3474,43 @@ const StudyUI=(()=>{
  el('workDialog').addEventListener('close',stop);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
  el('repDialog').addEventListener('close',reset);
- return {card,mount,stop};
+ // Link intake: compressed data is held only in the URL fragment (never in an HTTP request).
+ // No automatic writes. Decode with a strict limit, validate and show the existing import review.
+ let reading=false;
+ async function decodeFragment(value){
+  if(value.length>60000||!(/^[A-Za-z0-9_-]+$/).test(value))throw Error('Lien de fiche trop long ou invalide.');
+  if(typeof DecompressionStream!=='function')throw Error('Ce navigateur ne sait pas lire le lien. Utilise le fichier JSON.');
+  const raw=atob(value.replace(/-/g,'+').replace(/_/g,'/'));
+  const bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));
+  const reader=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+  const dec=new TextDecoder();let size=0,out='';
+  try{while(true){const {value:v,done}=await reader.read();if(done)break;size+=v.byteLength;if(size>512*1024)throw Error('Fiche trop volumineuse.');out+=dec.decode(v,{stream:true});}out+=dec.decode();}finally{try{await reader.cancel();}catch{}}
+  const parsed=JSON.parse(out);if(!StudyCore.validPackage(parsed))throw Error('Lien de fiche incompatible.');
+  return parsed;
+ }
+ function cleanHash(){try{history.replaceState(null,'',location.pathname+location.search);}catch{}}
+ async function offerFragment(){
+  if(reading||typeof location==='undefined'||!location.hash.startsWith('#fiche='))return;
+  const dialog=document.querySelector('dialog[open]');
+  if(dialog&&dialog!==el('repDialog')&&dialog!==el('moreDialog'))return;
+  if(!el('repEditor').hidden||!el('partEditor').hidden)return;
+  reading=true;const source=location.hash;
+  try{
+   const pkg=await decodeFragment(source.slice(7));
+   if(location.hash!==source)return;
+   if(!storageOK){notify('Sauvegarde locale indisponible : exporte d’abord tes données.');return;}
+   if(document.querySelector('dialog[open]')&& ![el('repDialog'),el('moreDialog')].includes(document.querySelector('dialog[open]')))return;
+   if(el('moreDialog').open)el('moreDialog').close();
+   if(!el('repDialog').open)el('repOpen').click();
+   if(!el('repEditor').hidden||!el('partEditor').hidden){notify('Termine la fiche ouverte puis réouvre le lien.');return;}
+   showPackage(pkg,true);cleanHash();
+  }catch(e){if(location.hash===source){cleanHash();notify(e.message||'La fiche n’a pas pu être ouverte.');}}
+  finally{reading=false;}
+ }
+ window.addEventListener('hashchange',offerFragment);
+ for(const d of document.querySelectorAll('dialog'))d.addEventListener('close',()=>setTimeout(offerFragment,0));
+ setTimeout(offerFragment,0);
+ return {card,mount,stop,decodeFragment};
 })();
 
 /* V14 — installation et mise à jour explicite, sans rechargement automatique. */
@@ -3487,7 +3528,7 @@ const PWA=(()=>{
   el('pwaManual').hidden=standalone();
   el('pwaUpdate').hidden=!waiting;
   el('pwaCheck').disabled=!registration;
-  el('pwaUpdateInfo').textContent=waiting?'Nouvelle version prête. Termine ta séance avant de l’appliquer.':'Version 15.1 · les mises à jour sont vérifiées à l’ouverture.';
+  el('pwaUpdateInfo').textContent=waiting?'Nouvelle version prête. Termine ta séance avant de l’appliquer.':'Version 15.2 · les mises à jour sont vérifiées à l’ouverture.';
  }
  function open(){if(el('moreDialog').open)el('moreDialog').close();if(!D.open)D.showModal();render();}
  el('pwaOpen').onclick=open;
