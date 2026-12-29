@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#204d3d">
-<title>Atelier musical — Progression 2027 · v16.3</title>
+<title>Atelier musical — Progression 2027 · v16.4</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icons/icon-192.svg">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
@@ -185,7 +185,7 @@ dialog{overscroll-behavior:contain}
 </head>
 <body>
 <header>
- <div class="brand"><div class="mark" aria-hidden="true">♫</div><div>Atelier musical <small>Progression 2027 · <span id="appVersion" class="app-version">Version 16.3</span></small></div></div>
+ <div class="brand"><div class="mark" aria-hidden="true">♫</div><div>Atelier musical <small>Progression 2027 · <span id="appVersion" class="app-version">Version 16.4</span></small></div></div>
  <nav class="header-actions" aria-label="Navigation principale">
   <button class="top-button" type="button" id="todayOpen" aria-current="page"><span class="nav-icon" aria-hidden="true">⌂</span><span>Aujourd’hui</span></button>
   <button class="top-button" type="button" id="weekOpen"><span class="nav-icon" aria-hidden="true">▦</span><span>Planifier</span></button>
@@ -481,7 +481,7 @@ dialog{overscroll-behavior:contain}
 </dialog>
 
 <dialog class="dialog" id="pwaDialog" aria-labelledby="pwaTitle">
- <div class="modal-top"><div><h2 id="pwaTitle">Installation et mises à jour</h2><p class="muted">Atelier musical · version 16.3</p></div><button class="close" data-close="pwaDialog" aria-label="Fermer">×</button></div>
+ <div class="modal-top"><div><h2 id="pwaTitle">Installation et mises à jour</h2><p class="muted">Atelier musical · version 16.4</p></div><button class="close" data-close="pwaDialog" aria-label="Fermer">×</button></div>
  <div class="backup-card"><h3 id="pwaStatus" role="status">Mode local</h3><p id="pwaDetails" class="muted"></p><button class="primary" type="button" id="pwaInstall" hidden>Installer l’atelier</button><p id="pwaManual" class="muted">Sur Samsung : menu ⋮ de Chrome ou Samsung Internet, puis « Installer l’application » ou « Ajouter à l’écran d’accueil ». Sur ordinateur, utilise l’icône d’installation dans la barre d’adresse ou le menu du navigateur.</p></div>
  <div class="backup-card"><h3>Mises à jour</h3><p id="pwaUpdateInfo" class="muted" role="status"></p><button type="button" id="pwaCheck">Vérifier</button> <button type="button" id="pwaUpdate" hidden>Appliquer et recharger</button></div>
  <div class="backup-card"><h3>Premier démarrage</h3><p class="muted">Pour récupérer les données d’une ancienne version, ouvre Synchronisation ou Sauvegarde et transfert. Importe ta copie JSON ou récupère ta copie nuage avant de travailler.</p></div>
@@ -536,7 +536,7 @@ dialog{overscroll-behavior:contain}
    Module ES sans dépendance (navigateur / Node). Aucun son ni contenu de répertoire intégré. */
 const VERSION = "0.1.0";
 const DOMAINS = ["Formation musicale","Guitare classique","Contrebasse","Chant","Accompagnement guitare"];
-const SHARES = Object.freeze({"Formation musicale":.34,"Guitare classique":.28,"Contrebasse":.16,"Chant":.12,"Accompagnement guitare":.10});
+const SHARES = Object.freeze({"Formation musicale":.30,"Guitare classique":.28,"Contrebasse":.20,"Chant":.12,"Accompagnement guitare":.10});
 const LIMIT = {fresh:1,normal:.8,tired:.45,unavailable:0};
 const PRIORITY = {P0:38,P1:15,P2:0};
 const DAY = 864e5;
@@ -615,7 +615,11 @@ function deadlineBoost(task,ref,date){
 function duration(task,r,total,remaining,opts){
   let d=task.minMinutes;
   if(task.load==="main_gauche_eleve")return d; // no automatic barre extension
-  if(r.mastery===0||opts.energy==="low")return d;
+  if(opts.energy==="low")return d;
+  // Long sessions allow useful blocks of instrumental practice, even in diagnostic mode.
+  if(total>=90&&["Guitare classique","Contrebasse","Accompagnement guitare"].includes(task.domain))
+    d=Math.max(d,total>=150?10:total>=120?8:7);
+  if(r.mastery===0)return Math.min(d,remaining);
   if(total>=45&&(/pieces|chanson|arpeges|positions|filage/.test(task.id)))d=Math.max(d,10);
   if(total>=75&&(/pieces|chanson/.test(task.id)))d=Math.max(d,12);
   return Math.min(d,remaining);
@@ -655,7 +659,12 @@ function generatePlan(ref,state=newState(),opts={}){
     // Caps are conservative planning heuristics, not prescriptions.
     const max={leftHand:40,rightHand:50,voice:35,cognitive:65}[k]??40;
     const base=energy==="low"?.65:energy==="high"?1:.85;
-    caps[k]=Math.floor(max*limits[f]*base);
+    // A long day is not a continuous exercise: allow more cumulative work when rested,
+    // but keep the fixed reduced limits for fatigue, including work already logged today.
+    const dailyMinutes=Math.min(240,minutes+today.reduce((n,h)=>n+h.minutes,0));
+    const extra=Math.max(0,(dailyMinutes-60)/60);
+    const scale=(f==="fresh"||f==="normal")&&energy!=="low"?1+Math.min(k==="voice"?.65:2,extra):1;
+    caps[k]=Math.floor(max*limits[f]*base*scale);
     dayLoad[k]=today.reduce((a,h)=>a+(h.loads?.[k]??0),0);
   }
   let remaining=minutes,blocks=[],used=new Set(),sessionLoad={},covered=new Set(todayDomains),
@@ -664,6 +673,9 @@ function generatePlan(ref,state=newState(),opts={}){
   const activeDomains=DOMAINS.filter(d=>tasks.some(t=>t.domain===d&&Object.keys(loadOf(t)).every(k=>fatigue[k]!=="unavailable"&&dayLoad[k]+t.minMinutes*loadOf(t)[k]<=caps[k])));
   const weights=sharesFor(activeDomains);
   const planned=Object.fromEntries(DOMAINS.map(d=>[d,0]));
+  const targets=Object.fromEntries(DOMAINS.map(d=>[d,minutes*(weights[d]??0)*.90]));
+  const balanced=minutes>=60;
+  const fraction=d=>targets[d]>0?planned[d]/targets[d]:Infinity;
   const reasons=[];
   const maxContinuous=energy==="low"?15:25;
   function canFit(t,d){
@@ -710,6 +722,7 @@ function generatePlan(ref,state=newState(),opts={}){
     if(r.never)v+=({"fm.notes.reconnaitre":5,"fm.rythme.pulse":4,"chant.justesse":6,"cb.archet":4,"ga.accords.ouverts":6}[t.id]??0);
     if(minutes>=30&&d!=="Bonus"&&planned[d]>=minutes*(weights[d]??0))v-=28;
     if(minutes>=45&&d!=="Bonus")v+=Math.min(14,Math.max(0,minutes*(weights[d]??0)-planned[d]));
+    if(balanced&&d!=="Bonus"&&targets[d]>0)v+=150*ceil(1-fraction(d),-1,1);
     // A task done today is normally not repeated: deliberate repetition belongs inside a block.
     if(today.some(h=>h.taskId===t.taskId))v-=55;
     if(Object.keys(loadOf(t)).some(k=>previous[k]))v-=10;
@@ -730,6 +743,11 @@ function generatePlan(ref,state=newState(),opts={}){
   }
   while(remaining>=3){
     let pool=candidates(false).filter(x=>x.t.priority!=="P2"||eligibleBonus());
+    if(balanced){
+      // A scheduled revision in one subject must not starve another subject's practice.
+      const seen=new Set(pool.map(x=>x.t.taskId));
+      pool.push(...candidates(true).filter(x=>x.t.priority!=="P2"&&!seen.has(x.t.taskId)&&fraction(x.t.domain)<.8&&!today.some(h=>h.taskId===x.t.taskId)));
+    }
     if(!pool.length)pool=candidates(true).filter(x=>x.t.priority!=="P2"||eligibleBonus());
     if(!pool.length){
       // A pause may remove sequencing conflicts but cannot reset accumulated daily load.
@@ -788,6 +806,7 @@ function generatePlan(ref,state=newState(),opts={}){
   }
   if(remaining>0)reasons.push("Le temps restant reste libre : pas de remplissage artificiel.");
   if(activeDomains.length<DOMAINS.length)reasons.push("Une ou plusieurs disciplines sont indisponibles ou ont atteint leur limite de charge.");
+  if(balanced)for(const d of activeDomains)if(planned[d]+5<targets[d])reasons.push(d+" : "+planned[d]+" min sur une cible indicative de "+Math.round(targets[d])+" min ; charge disponible, exercices et échéances pris en compte.");
   const excludedDue=tasks.filter(t=>t.priority==="P0"&&!used.has(t.taskId)&&!today.some(h=>h.taskId===t.taskId)&&(review(t,s,date).never||review(t,s,date).due>=0));
   return {version:VERSION,date,requestedMinutes:minutes,plannedMinutes:minutes-remaining,freeMinutes:remaining,
      exerciseMinutes:blocks.filter(b=>b.type==="exercise").reduce((n,b)=>n+b.minutes,0),
@@ -2573,7 +2592,7 @@ function todayHistory(){return db.state.history.filter(h=>h.date===dateNow());}
 function pendingIndex(){return db.session?.plan.blocks.findIndex((b,i)=>!db.session.results[i])??-1;}
 function settingsChanged(){save();updateSettingsSummary();$('settingsStatus').textContent='Modifications prêtes. Génère pour les appliquer.';}
 function drawSettings(){const s=db.settings;
-$('minutes').value=s.minutes;$('durations').innerHTML=[15,30,45,60,90,120].map(n=>'<button type="button" aria-pressed="'+(s.minutes===n)+'" data-min="'+n+'">'+n+' min</button>').join('');
+$('minutes').value=s.minutes;$('durations').innerHTML=[15,30,45,60,90,120,180].map(n=>'<button type="button" aria-pressed="'+(s.minutes===n)+'" data-min="'+n+'">'+n+' min</button>').join('');
 $('energy').innerHTML=[['low','Faible'],['normal','Normale'],['high','Haute']].map(([v,n])=>'<button type="button" aria-pressed="'+(s.energy===v)+'" data-energy="'+v+'">'+n+'</button>').join('');
 $('fatigue').innerHTML=[['leftHand','Main gauche'],['rightHand','Main droite / archet'],['voice','Voix'],['cognitive','Concentration']].map(([k,l])=>'<label>'+l+'<select data-fatigue="'+k+'">'+[['fresh','Fraîche'],['normal','Normale'],['tired','Fatiguée'],['unavailable','Indisponible']].map(([v,n])=>'<option value="'+v+'" '+(s.fatigue[k]===v?'selected':'')+'>'+n+'</option>').join('')+'</select></label>').join('');
 $('domains').innerHTML=[...DOMAINS,'Bonus'].map(d=>'<label><input type="checkbox" data-domain="'+esc(d)+'" '+(s.availableDomains.includes(d)?'checked':'')+'> '+esc(d)+'</label>').join('');$('bonus').checked=s.allowBonus;}
@@ -4364,7 +4383,7 @@ const PWA=(()=>{
   el('pwaManual').hidden=standalone();
   el('pwaUpdate').hidden=!waiting;
   el('pwaCheck').disabled=!registration;
-  el('pwaUpdateInfo').textContent=waiting?'Nouvelle version prête. Termine ta séance avant de l’appliquer.':'Version 16.3 · les mises à jour sont vérifiées à l’ouverture.';
+  el('pwaUpdateInfo').textContent=waiting?'Nouvelle version prête. Termine ta séance avant de l’appliquer.':'Version 16.4 · les mises à jour sont vérifiées à l’ouverture.';
  }
  function open(){if(el('moreDialog').open)el('moreDialog').close();if(!D.open)D.showModal();render();}
  el('pwaOpen').onclick=open;
