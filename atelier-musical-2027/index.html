@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#204d3d">
-<title>Atelier musical — Progression 2027 · v16.2</title>
+<title>Atelier musical — Progression 2027 · v16.3</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icons/icon-192.svg">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
@@ -181,10 +181,11 @@ dialog{overscroll-behavior:contain}
 </style>
 <style>.metro-panel summary{cursor:pointer;padding:3px 0}.metro-fields{margin-top:12px}.metro-ladder{margin:12px 0;font-size:.88rem}.metro-ladder>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.metro-ladder button{min-width:45px;padding:7px}.metro-beats{display:flex;gap:6px;margin:12px 0}.metro-beat{display:flex;flex:1;min-width:0;flex-direction:column;align-items:center;gap:6px;padding:7px 2px;border:1px solid currentColor;border-radius:8px;font-weight:650}.metro-beat>span{display:flex;flex-wrap:wrap;justify-content:center;gap:3px}.metro-beat i{display:block;width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.28}.metro-beat.metro-current{background:#204d3d;color:#fff}.metro-beat i.metro-current{background:#fff;opacity:1}.metro-panel .study-actions{display:flex;flex-wrap:wrap;gap:8px}</style>
 <style>.chant-memory h3{margin:0 0 8px}.chant-memory .cp-field{margin:9px 0}.cm-count{display:flex;justify-content:space-between;gap:8px;font-size:.85rem;color:var(--muted);margin:10px 0 4px}.cm-progress{height:6px;border-radius:4px;background:linear-gradient(to right,#377a60 var(--cm-fill,0%),#d8e4de var(--cm-fill,0%));margin-bottom:14px}.cm-attempt{border:1px solid #c9d9d0;border-radius:10px;padding:12px;background:var(--paper,#fff)}.cm-attempt h4{margin:0 0 6px}.cm-attempt p{overflow-wrap:anywhere;white-space:pre-wrap}.cm-attempt #cmCue{margin:8px 0;padding:8px 10px;border-left:3px solid #377a60}.chant-memory .study-actions{display:flex;flex-wrap:wrap;gap:7px}.chant-memory details{margin:14px 0;border-top:1px solid #d5dfd9;padding-top:10px}.chant-memory summary{cursor:pointer}.chant-memory audio{width:100%;margin:7px 0}.cm-ratings{margin-top:12px}.cm-ratings b{display:block;margin-bottom:8px}.cm-navigation{display:flex;justify-content:space-between;gap:7px;margin:12px 0}.chant-memory #cmReport{width:100%}.chant-memory input[type=file]{max-width:100%}</style>
+<style>.jazz-panel h3{margin:0 0 8px}.jazz-panel details{margin:12px 0}.jazz-panel summary{cursor:pointer;font-weight:650}.jazz-panel textarea{width:100%;font-family:monospace}.jazz-panel .study-actions{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.jazz-chords{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.jazz-chords>div{border:1px solid #c9d9cf;border-radius:10px;padding:10px;display:grid;gap:5px}.jazz-chords strong{font-size:clamp(22px,6vw,32px);overflow-wrap:anywhere}.jazz-chords span{font-size:.85em;color:var(--muted)}.jazz-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.jazz-measure{display:grid;text-align:left;gap:3px;padding:6px;min-width:0;overflow-wrap:anywhere}.jazz-measure small{font-size:.72em}.jazz-measure.jazz-now{background:#204d3d;color:#fff;opacity:1}.jazz-neck{margin:12px 0}.jazz-neck-scroll{overflow-x:auto;padding-bottom:5px}.jazz-neck-table{display:grid;grid-template-columns:38px repeat(13,minmax(41px,1fr));gap:3px;min-width:610px;text-align:center;align-items:center}.jazz-note{min-height:37px;padding:3px;min-width:0;font-size:12px;background:#f4f4ef;border:1px solid #d5dad3;color:#4b5c53}.jazz-note.jazz-root{background:#226a50;color:#fff}.jazz-note.jazz-guide{background:#945014;color:#fff}.jazz-note.jazz-chord{background:#305e9d;color:white}.jazz-note.jazz-scale{background:#dbe1dc;color:#27372e}.jazz-note.jazz-approach{background:#714a85;color:#fff}.jazz-pcs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.jazz-explain{border-left:3px solid #377a60;padding:7px 10px;background:#e8f0e9;border-radius:5px;line-height:1.45;color:#294837}.jazz-explain p{margin:4px 0}.jazz-checks{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.jazz-checks label{display:flex;align-items:center;gap:4px}</style>
 </head>
 <body>
 <header>
- <div class="brand"><div class="mark" aria-hidden="true">♫</div><div>Atelier musical <small>Progression 2027 · <span id="appVersion" class="app-version">Version 16.2</span></small></div></div>
+ <div class="brand"><div class="mark" aria-hidden="true">♫</div><div>Atelier musical <small>Progression 2027 · <span id="appVersion" class="app-version">Version 16.3</span></small></div></div>
  <nav class="header-actions" aria-label="Navigation principale">
   <button class="top-button" type="button" id="todayOpen" aria-current="page"><span class="nav-icon" aria-hidden="true">⌂</span><span>Aujourd’hui</span></button>
   <button class="top-button" type="button" id="weekOpen"><span class="nav-icon" aria-hidden="true">▦</span><span>Planifier</span></button>
@@ -204,7 +205,7 @@ dialog{overscroll-behavior:contain}
 <details class="panel history"><summary>Journal d’aujourd’hui <span class="muted" id="historyCount"></span></summary><div id="history"></div></details></div></div></main>
 <dialog class="dialog" id="workDialog" aria-labelledby="workTitle"><div class="modal-top"><div><div class="eyebrow" id="workDomain"></div><h2 id="workTitle"></h2></div><button class="close" id="closeWork" aria-label="Fermer">×</button></div><div id="workContent"></div></dialog>
 <dialog class="dialog" id="toolsDialog" aria-label="Outils musicaux"><div class="modal-top"><div><h2>Outils musicaux</h2><p class="muted">Applications existantes et sources GitHub. Les liens ne transmettent pas les résultats.</p></div><button class="close" data-close="toolsDialog" aria-label="Fermer">×</button></div><div id="toolsList"></div></dialog><dialog class="dialog" id="adaptiveDialog" aria-label="Atelier adaptatif"><div class="dialog-head"><div><h2>Atelier adaptatif</h2><p class="muted" id="adContext"></p></div><button id="adClose" class="secondary">Fermer</button></div><div class="ad-controls"><div class="field"><label for="adMode">Compétence</label><select id="adMode"></select></div><div class="field" id="adFocusWrap" hidden><label for="adFocus">Geste à isoler</label><select id="adFocus"></select></div><div class="field" id="adRootWrap" hidden><label for="adRoot">Note de départ approximative (registre confortable)</label><select id="adRoot"><option value="48">Do3</option><option value="55">Sol3</option><option value="60" selected>Do4</option><option value="67">Sol4</option></select></div><div class="field"><label for="adLevel">Difficulté</label><select id="adLevel"><option value="auto">Automatique</option><option value="1">1 · Bases</option><option value="2">2 · Consolidation</option><option value="3">3 · Extension</option></select></div></div><p id="adReason" class="muted"></p><div id="adWeak" class="ad-weak"></div><div class="ad-session"><div class="ad-top"><b id="adCount"></b><span id="adProgress"></span></div><h3 id="adPrompt"></h3><div id="adScore"></div><div class="ad-buttons" id="adListen"></div><div class="ad-buttons" id="adChoices"></div><p id="adFeedback" role="status" aria-live="polite"></p><div class="ad-buttons"><button id="adReveal" class="secondary">Vérifier / afficher les aides</button><button id="adNext" class="primary" disabled>Suivant</button><button id="adReport" class="secondary" disabled>Reporter au bilan</button></div></div><p class="muted">Les réponses de lecture, d’oreille et de théorie sont vérifiées. Rythme, chant et jeu instrumental : auto-évaluation, ou mesure indicative via Analyse audio. Les exercices sont originaux et non des extraits de tes pièces.</p></dialog>
-<dialog class="dialog" id="repDialog" aria-label="Bibliothèque de répertoire" style="width:min(920px,96vw);max-width:96vw"><div class="modal-top"><div><h2>Bibliothèque de répertoire</h2><p class="muted">Les titres actifs et leurs passages alimentent le programme du jour. Confirme les suggestions ou ajoute tes chants du cours.</p></div><button class="close" data-close="repDialog" aria-label="Fermer">×</button></div><div class="rep-tools"><select id="repFilter" aria-label="Catégorie"></select><input id="repSearch" type="search" placeholder="Chercher un titre ou un passage" aria-label="Rechercher"><button class="primary" id="repAdd">+ Titre</button></div><div class="study-import-bar"><button type="button" class="secondary" id="studyImportOpen">Importer des exercices ciblés (.json)</button><small class="muted">Associe une fiche à tes titres existants.</small><input type="file" id="studyFile" accept=".json,application/json" hidden></div><p id="studyImportStatus" role="status" class="muted"></p><section id="studyImportPanel" hidden><div id="studyImportRows"></div><div class="dialog-actions"><button type="button" class="secondary" id="studyImportCancel">Annuler</button><button type="button" class="primary" id="studyImportApply">Importer les fiches</button></div></section><p id="repSummary" class="muted"></p><section id="repEditor" hidden class="rep-editor"><form id="repForm"><h3>Fiche du morceau</h3><div class="rep-tools"><div class="field"><label for="repCategory">Catégorie</label><select id="repCategory"></select></div><div class="field"><label for="repStatus">Statut</label><select id="repStatus"><option value="active">Actif</option><option value="suggested">À confirmer</option><option value="archived">Archivé</option></select></div></div><div class="field"><label for="repName">Titre</label><input id="repName" required maxlength="160" placeholder="Ex. Chant du cours n° 4"></div><div class="field"><label for="repAuthor">Auteur / référence</label><input id="repAuthor" maxlength="160"></div><div class="rep-tools"><div class="field"><label for="repDue">Échéance exacte, si connue</label><input id="repDue" type="date"></div><div class="field"><label for="repTarget">Tempo cible du filage (BPM)</label><input id="repTarget" type="number" min="20" max="300" step="1" placeholder="Facultatif"></div></div><div class="field"><label for="repSource">Support / référence / consignes du professeur</label><textarea id="repSource" maxlength="2000" rows="2"></textarea></div><div class="rep-buttons"><button type="button" class="secondary" id="repCancel">Annuler</button><button class="primary" type="submit">Enregistrer</button></div></form></section><section id="partEditor" hidden class="rep-editor"><form id="partForm"><h3>Passage – <span id="partPiece"></span></h3><div class="field"><label for="partName">Repère (mesures, phrase, section)</label><input id="partName" maxlength="160" required placeholder="Ex. mesures 9–12"></div><div class="field"><label for="partFocus">Difficulté et objectif de travail</label><textarea id="partFocus" maxlength="2000" rows="2" placeholder="Ex. enchaînement, justesse, doigté, rythme"></textarea></div><div class="field"><label for="partTempo">Tempo cible (BPM, si pertinent)</label><input id="partTempo" type="number" min="20" max="300" step="1"></div><div class="rep-buttons"><button type="button" class="secondary" id="partCancel">Annuler</button><button class="primary" type="submit">Enregistrer passage</button></div></form></section><div id="repList"></div><div id="legacyRep"></div></dialog>
+<dialog class="dialog" id="repDialog" aria-label="Bibliothèque de répertoire" style="width:min(920px,96vw);max-width:96vw"><div class="modal-top"><div><h2>Bibliothèque de répertoire</h2><p class="muted">Les titres actifs et leurs passages alimentent le programme du jour. Confirme les suggestions ou ajoute tes chants du cours.</p></div><button class="close" data-close="repDialog" aria-label="Fermer">×</button></div><div class="rep-tools"><select id="repFilter" aria-label="Catégorie"></select><input id="repSearch" type="search" placeholder="Chercher un titre ou un passage" aria-label="Rechercher"><button class="primary" id="repAdd">+ Titre</button></div><div class="study-import-bar"><button type="button" class="secondary" id="jazzCourseAdd">Ajouter les 3 standards vus en cours de jazz</button><small class="muted">Titres uniquement ; aucune grille protégée intégrée.</small></div><div class="study-import-bar"><button type="button" class="secondary" id="studyImportOpen">Importer des exercices ciblés (.json)</button><small class="muted">Associe une fiche à tes titres existants.</small><input type="file" id="studyFile" accept=".json,application/json" hidden></div><p id="studyImportStatus" role="status" class="muted"></p><section id="studyImportPanel" hidden><div id="studyImportRows"></div><div class="dialog-actions"><button type="button" class="secondary" id="studyImportCancel">Annuler</button><button type="button" class="primary" id="studyImportApply">Importer les fiches</button></div></section><p id="repSummary" class="muted"></p><section id="repEditor" hidden class="rep-editor"><form id="repForm"><h3>Fiche du morceau</h3><div class="rep-tools"><div class="field"><label for="repCategory">Catégorie</label><select id="repCategory"></select></div><div class="field"><label for="repStatus">Statut</label><select id="repStatus"><option value="active">Actif</option><option value="suggested">À confirmer</option><option value="archived">Archivé</option></select></div></div><div class="field"><label for="repName">Titre</label><input id="repName" required maxlength="160" placeholder="Ex. Chant du cours n° 4"></div><div class="field"><label for="repAuthor">Auteur / référence</label><input id="repAuthor" maxlength="160"></div><div class="rep-tools"><div class="field"><label for="repDue">Échéance exacte, si connue</label><input id="repDue" type="date"></div><div class="field"><label for="repTarget">Tempo cible du filage (BPM)</label><input id="repTarget" type="number" min="20" max="300" step="1" placeholder="Facultatif"></div></div><div class="field"><label for="repSource">Support / référence / consignes du professeur</label><textarea id="repSource" maxlength="2000" rows="2"></textarea></div><div class="rep-buttons"><button type="button" class="secondary" id="repCancel">Annuler</button><button class="primary" type="submit">Enregistrer</button></div></form></section><section id="partEditor" hidden class="rep-editor"><form id="partForm"><h3>Passage – <span id="partPiece"></span></h3><div class="field"><label for="partName">Repère (mesures, phrase, section)</label><input id="partName" maxlength="160" required placeholder="Ex. mesures 9–12"></div><div class="field"><label for="partFocus">Difficulté et objectif de travail</label><textarea id="partFocus" maxlength="2000" rows="2" placeholder="Ex. enchaînement, justesse, doigté, rythme"></textarea></div><div class="field"><label for="partTempo">Tempo cible (BPM, si pertinent)</label><input id="partTempo" type="number" min="20" max="300" step="1"></div><div class="rep-buttons"><button type="button" class="secondary" id="partCancel">Annuler</button><button class="primary" type="submit">Enregistrer passage</button></div></form></section><div id="repList"></div><div id="legacyRep"></div></dialog>
 <style>
 #audioDialog [hidden]{display:none!important}
 #audioDialog{width:min(980px,96vw);max-width:96vw;max-height:92vh}
@@ -341,9 +342,27 @@ dialog{overscroll-behavior:contain}
   <button type="button" id="progressTabAdaptive" aria-pressed="false" data-page="adaptive">Exercices</button>
   <button type="button" id="progressTabAudio" aria-pressed="false" data-page="audio">Audio</button>
  </nav>
- <div class="pg-period"><p class="pg-sub" id="progressRange"></p><label for="progressPeriod" id="progressPeriodWrap">Période <select id="progressPeriod"><option value="7">7 derniers jours</option><option value="30" selected>30 derniers jours</option><option value="90">90 derniers jours</option><option value="all">Tout l’historique</option></select></label><button type="button" class="secondary" id="progressPrint">Imprimer la vue</button></div>
+ <div class="pg-period"><p class="pg-sub" id="progressRange"></p><label for="progressPeriod" id="progressPeriodWrap">Période <select id="progressPeriod"><option value="7">7 derniers jours</option><option value="30" selected>30 derniers jours</option><option value="90">90 derniers jours</option><option value="all">Tout l’historique</option></select></label><button type="button" class="secondary" id="progressPrint">Imprimer la vue</button><button type="button" class="secondary" id="teacherReportOpen">Rapport professeur</button></div>
  <div class="pg-body" id="progressContent" role="region" aria-label="Données de progression" aria-live="polite"></div>
 </dialog>
+
+<style>
+#teacherReportDialog{width:min(900px,96vw);max-height:94vh;padding:22px;background:#fffefa}
+#teacherReportDialog .teacher-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}
+#teacherReportDialog label{display:flex;flex-direction:column;gap:4px}
+#teacherReportDialog .teacher-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#teacherReportDialog table{border-collapse:collapse;width:100%;font-size:14px}
+#teacherReportDialog th,#teacherReportDialog td{padding:9px 5px;text-align:left;border-bottom:1px solid #dfe4da;vertical-align:top}
+#teacherReportDialog .teacher-table{overflow:auto}
+@media print{body:has(#teacherReportDialog[open]) > :not(#teacherReportDialog){display:none!important}body:has(#teacherReportDialog[open]) > #teacherReportDialog{display:block!important;position:static!important;padding:0!important;width:100%!important;max-width:none!important;max-height:none!important;height:auto!important;overflow:visible!important;margin:0!important;border:0!important}#teacherReportDialog .teacher-controls{display:none!important}#teacherReportDialog .teacher-table{overflow:visible}#teacherReportDialog tr{break-inside:avoid}}
+</style>
+<dialog class="dialog" id="teacherReportDialog" aria-labelledby="teacherTitle">
+<div class="teacher-controls"><div class="pg-head"><h2 id="teacherTitle">Rapport au professeur</h2><button class="close" id="teacherClose" type="button" aria-label="Fermer">×</button></div>
+<div class="teacher-filters"><label>Matière<select id="teacherDomain"></select></label><label>Morceau<select id="teacherPiece"></select></label><label>Du<input type="date" id="teacherFrom"></label><label>Au<input type="date" id="teacherTo"></label></div>
+<label style="display:block"><input type="checkbox" id="teacherNotes"> Inclure mes commentaires de séance</label>
+<div class="teacher-actions"><button type="button" id="teacherPrint">Imprimer / PDF</button><button type="button" class="secondary" id="teacherExport">Télécharger le rapport HTML</button></div>
+<p class="muted">Aucune transmission automatique. Seules les données de la sélection seront incluses.</p></div>
+<div id="teacherPreview" aria-live="polite"></div></dialog>
 
 <style>
 #weekDialog{width:min(1120px,96vw);max-width:96vw;max-height:94vh;padding:0;background:#f7f8f2}
@@ -462,7 +481,7 @@ dialog{overscroll-behavior:contain}
 </dialog>
 
 <dialog class="dialog" id="pwaDialog" aria-labelledby="pwaTitle">
- <div class="modal-top"><div><h2 id="pwaTitle">Installation et mises à jour</h2><p class="muted">Atelier musical · version 16.2</p></div><button class="close" data-close="pwaDialog" aria-label="Fermer">×</button></div>
+ <div class="modal-top"><div><h2 id="pwaTitle">Installation et mises à jour</h2><p class="muted">Atelier musical · version 16.3</p></div><button class="close" data-close="pwaDialog" aria-label="Fermer">×</button></div>
  <div class="backup-card"><h3 id="pwaStatus" role="status">Mode local</h3><p id="pwaDetails" class="muted"></p><button class="primary" type="button" id="pwaInstall" hidden>Installer l’atelier</button><p id="pwaManual" class="muted">Sur Samsung : menu ⋮ de Chrome ou Samsung Internet, puis « Installer l’application » ou « Ajouter à l’écran d’accueil ». Sur ordinateur, utilise l’icône d’installation dans la barre d’adresse ou le menu du navigateur.</p></div>
  <div class="backup-card"><h3>Mises à jour</h3><p id="pwaUpdateInfo" class="muted" role="status"></p><button type="button" id="pwaCheck">Vérifier</button> <button type="button" id="pwaUpdate" hidden>Appliquer et recharger</button></div>
  <div class="backup-card"><h3>Premier démarrage</h3><p class="muted">Pour récupérer les données d’une ancienne version, ouvre Synchronisation ou Sauvegarde et transfert. Importe ta copie JSON ou récupère ta copie nuage avant de travailler.</p></div>
@@ -521,7 +540,7 @@ const SHARES = Object.freeze({"Formation musicale":.34,"Guitare classique":.28,"
 const LIMIT = {fresh:1,normal:.8,tired:.45,unavailable:0};
 const PRIORITY = {P0:38,P1:15,P2:0};
 const DAY = 864e5;
-const REPERTOIRE = /^(fm\.chants\.(memoire|filage)|gc\.pieces\.|ga\.(chanson|chant_jouer)|cb\.pieces|chant\.duos)/;
+const REPERTOIRE = /^(fm\.jazz\.|fm\.chants\.(memoire|filage)|gc\.pieces\.|ga\.(chanson|chant_jouer)|cb\.pieces|chant\.duos)/;
 const ceil = (x,a,b) => Math.max(a,Math.min(b,x));
 function dateKey(input) {
   if(typeof input!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(input)) throw new TypeError("Fournir la date locale AAAA-MM-JJ.");
@@ -547,6 +566,7 @@ function groupOf(c){
   if(c.id.startsWith("fm.notes."))return "fm.notes";
   if(c.id.startsWith("fm.rythme."))return "fm.rythme";
   if(c.id.startsWith("fm.chants."))return "fm.chants";
+  if(c.id.startsWith("fm.jazz."))return "fm.jazz";
   return c.domain;
 }
 function sharesFor(domains){
@@ -1479,6 +1499,34 @@ const REF={
       "mastery": 0,
       "lastPractice": null,
       "tempoReference": null
+    },
+    {
+      "id": "fm.jazz.standard",
+      "domain": "Formation musicale",
+      "group": "Formation générale jazz",
+      "objective": "Comprendre et improviser sur un standard actif",
+      "priority": "P1",
+      "minMinutes": 5,
+      "load": "mixte_instrument",
+      "criterion": "Identifier la fonction des notes et viser une cible sur les changements, puis tenir la grille étudiée sans perdre la pulsation.",
+      "sourceCandidate": "portail/improvguit",
+      "mastery": 0,
+      "lastPractice": null,
+      "tempoReference": null
+    },
+    {
+      "id": "fm.jazz.passage",
+      "domain": "Formation musicale",
+      "group": "Formation générale jazz",
+      "objective": "Isoler un passage harmonique du cours de jazz",
+      "priority": "P1",
+      "minMinutes": 5,
+      "load": "mixte_instrument",
+      "criterion": "Nommer les fonctions et expliquer une résolution ; jouer la séquence travaillée sans perdre le temps.",
+      "sourceCandidate": "portail/improvguit",
+      "mastery": 0,
+      "lastPractice": null,
+      "tempoReference": null
     }
   ],
   "repertoires": {
@@ -1518,8 +1566,210 @@ const REF={
 /* === INTERFACE === */
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-// Repertoire 2027: metadata only; no scores, melodies or protected arrangements.
-const REP_CATEGORIES = Object.freeze({solfege:{label:'Chants de solfège',full:'fm.chants.filage',part:'fm.chants.memoire'},classique:{label:'Guitare classique',full:'gc.pieces.filage',part:'gc.pieces.chantier'},contrebasse:{label:'Contrebasse',full:'cb.pieces',part:'cb.pieces'},accompagnement:{label:'Accompagnement',full:'ga.chanson',part:'ga.chanson'},chant:{label:'Chant et chorale',full:'chant.duos',part:'chant.duos'}});
+/* Noyau harmonique réutilisé d'improvguit (nmulongo-sys/improvguit, 0905eff3), adapté à la validation stricte de l'atelier. */
+const JazzCore=(()=>{
+const NOMS  = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+const FR    = ["Do","Do♯","Ré","Ré♯","Mi","Fa","Fa♯","Sol","Sol♯","La","La♯","Si"];
+const DEGRE = ["1","♭9","9","♭3","3","11","♭5","5","♯5","6","♭7","7"];
+
+const QUALITES = [
+  {a:["m(maj7)","mmaj7","mMaj7","minmaj7","m∆7","m∆","-maj7"], iv:[0,3,7,11]},
+  {a:["maj7","M7","∆7","∆"],            iv:[0,4,7,11]},
+  {a:["m7b5","m7-5","ø","ø7"],          iv:[0,3,6,10]},
+  {a:["dim7","o7","°7"],                iv:[0,3,6,9]},
+  {a:["dim","°"],                       iv:[0,3,6]},
+  {a:["aug","+"],                       iv:[0,4,8]},
+  {a:["maj9","M9"],                     iv:[0,4,7,11,2]},
+  {a:["m9","min9","-9"],                iv:[0,3,7,10,2]},
+  {a:["m11","min11"],                   iv:[0,3,7,10,5]},
+  {a:["m7","min7","-7"],                iv:[0,3,7,10]},
+  {a:["m6","min6"],                     iv:[0,3,7,9]},
+  {a:["m","min","-"],                   iv:[0,3,7]},
+  {a:["7sus4","7sus"],                  iv:[0,5,7,10]},
+  {a:["sus4","sus"],                    iv:[0,5,7]},
+  {a:["sus2"],                          iv:[0,2,7]},
+  {a:["13"],                            iv:[0,4,7,10,9]},
+  {a:["9"],                             iv:[0,4,7,10,2]},
+  {a:["7"],                             iv:[0,4,7,10]},
+  {a:["6"],                             iv:[0,4,7,9]},
+  {a:["5"],                             iv:[0,7]},
+  {a:["","maj","M"],                    iv:[0,4,7]}
+];
+const ALIAS = [];
+QUALITES.forEach(function(q){ q.a.forEach(function(al){ ALIAS.push({al:al, iv:q.iv}); }); });
+ALIAS.sort(function(x,y){ return y.al.length - x.al.length; });
+
+
+function pcDepuisNom(lettre, alter){
+  const base = {C:0,D:2,E:4,F:5,G:7,A:9,B:11}[lettre.toUpperCase()];
+  if(base === undefined) return null;
+  let pc = base;
+  if(alter === "#") pc += 1;
+  if(alter === "b") pc -= 1;
+  return ((pc % 12) + 12) % 12;
+}
+function chercherQualite(suffixe){
+  for(let i=0;i<ALIAS.length;i++){ if(suffixe === ALIAS[i].al) return ALIAS[i].iv; }
+  return null;
+}
+
+
+const extra={'7b9':[0,4,7,10,1],'7#9':[0,4,7,10,3],'7#5':[0,4,8,10],'7b5':[0,4,6,10],'7b13':[0,4,7,10,8],'7#11':[0,4,7,10,6],'7(b9)':[0,4,7,10,1],'7(#9)':[0,4,7,10,3],'7(b13)':[0,4,7,10,8],'7(#11)':[0,4,7,10,6],'7(b9#5)':[0,4,8,10,1],'7(b9b13)':[0,4,7,10,1,8],'add9':[0,4,7,2],'madd9':[0,3,7,2],'min7b5':[0,3,6,10],'M7b5':[0,4,6,11],'m7(b5)':[0,3,6,10]};
+const flats=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+const frFlats=['Do','Ré♭','Ré','Mi♭','Mi','Fa','Sol♭','Sol','La♭','La','Si♭','Si'];
+const mod=n=>((n%12)+12)%12;
+function normal(s){return String(s??'').trim().replace(/♭/g,'b').replace(/♯/g,'#').replace(/Δ/g,'∆').replace(/−/g,'-');}
+function lireAccord(txt){
+ const s=normal(txt),m=s.match(/^([A-Ga-g])([#b]?)([^/]*)(?:\/([A-Ga-g])([#b]?))?$/);
+ if(!m)return null;
+ const pc=pcDepuisNom(m[1],m[2]),suffix=m[3].trim(),iv=chercherQualite(suffix)??(Object.hasOwn(extra,suffix)?extra[suffix]:null);
+ if(!iv)return null;
+ const bass=m[4]?pcDepuisNom(m[4],m[5]):pc;
+ return {sym:m[1].toUpperCase()+m[2]+suffix+(m[4]?'/'+m[4].toUpperCase()+m[5]:''),pc,bass,iv:[...iv],notes:[...new Set(iv.map(n=>mod(pc+n)))],flat:m[2]==='b'||m[5]==='b'};
+}
+const MAX_MESURES = 64;
+
+/* Un emplacement valant « _ » prolonge l'emplacement précédent : on y repousse
+   la MÊME référence d'objet, ce qui suffit à faire un accord tenu plutôt que
+   rejoué (construireTimeline et dureeAccord comparent les accords par référence). */
+const PROLONGE = /^[_.]$/;
+
+/* ⚑ Le marqueur de PARTIE, en tête de mesure : « [A] », « [B] »… Une seule
+   lettre, normalisée en majuscule. Il OUVRE UNE PORTÉE qui court jusqu'au
+   marqueur suivant — ce n'est pas un attribut de mesure, c'est le patron des
+   part markers de Band-in-a-Box (note 01). Sans aucun marqueur tout est en
+   « A », ce qui laisse les grilles d'avant rigoureusement inchangées.
+   ⚠️ Le « * » est refusé ici : c'est le joker d'un GROOVE (« je conviens à
+   toute partie »), pas une partie de grille. Les crochets sont le seul couple
+   de signes qu'aucun autre jeton n'utilise — ni « ^ », ni « . », ni « _ »,
+   ni « % », ni « *n ». */
+const MARQUEUR = /^\[([^\]]*)\]\s*/;
+
+/* "[A] Bbm7 Eb7 | C _ _ G | [B] Abmaj7 *2 | %"
+   -> {mesures:[[accord,...],...], sections:["A","A","B","B"]} ou {erreur}
+   Le nombre d'emplacements d'une mesure ne peut pas dépasser le nombre de temps :
+   au-delà, la correspondance emplacement→temps en perdrait silencieusement. */
+function lireBoucle(txt, battues){
+  const B = Math.max(1, Math.min(MAX_MESURES, Number(battues) || 4));
+  const segments = String(txt).split(/[|\n]+/).map(function(s){ return s.trim(); }).filter(Boolean);
+  if(!segments.length) return {erreur:"Saisis au moins une mesure."};
+  const mesures = [], sections = [];
+  let section = "A";
+  for(let s=0;s<segments.length;s++){
+    let seg = segments[s];
+    const mq = seg.match(MARQUEUR);
+    if(mq){
+      if(!/^[A-Za-z]$/.test(mq[1]))
+        return {erreur:"Marqueur de partie illisible : « [" + mq[1] + "] ». Une seule lettre A-Z est attendue."};
+      section = mq[1].toUpperCase();
+      seg = seg.slice(mq[0].length).trim();
+      /* ⭐ Un marqueur NU est refusé, pas avalé : on croirait poser une partie
+         et on ne poserait rien. Un refus se dit. */
+      if(!seg) return {erreur:"Un marqueur de partie doit porter une mesure : écris « [" + section + "] Cmaj7 »."};
+    }
+    /* une partie commence sur une barre de mesure, jamais au milieu */
+    if(seg.indexOf("[") >= 0 || seg.indexOf("]") >= 0)
+      return {erreur:"Un marqueur de partie s'écrit en tête de mesure (« " + segments[s] + " »)."};
+    let repet = 1;
+    const mult = seg.match(/[*x×]\s*(\d{1,2})\s*$/i);
+    if(mult){ repet = parseInt(mult[1], 10); seg = seg.slice(0, mult.index).trim(); }
+    if(repet < 1 || repet > MAX_MESURES) return {erreur:"Répétition hors bornes dans « " + segments[s] + " »."};
+
+    let contenu;
+    if(seg === "%" || seg === "/" || seg === ""){
+      if(!mesures.length) return {erreur:"« % » ne peut pas ouvrir la boucle."};
+      contenu = mesures[mesures.length - 1];
+    }else{
+      const noms = seg.split(/[\s,]+/).filter(Boolean);
+      if(noms.length > B) return {erreur:B + " emplacements au maximum par mesure à " + B + " temps (« " + segments[s] + " »)."};
+      contenu = [];
+      for(let k=0;k<noms.length;k++){
+        if(PROLONGE.test(noms[k])){
+          /* prolongation depuis l'emplacement précédent, ou depuis la dernière
+             mesure quand « _ » ouvre la mesure (tenue par-dessus la barre) */
+          let ref = null;
+          if(contenu.length) ref = contenu[contenu.length - 1];
+          else if(mesures.length){
+            const prec = mesures[mesures.length - 1];
+            ref = prec.length ? prec[prec.length - 1] : null;
+          }
+          if(!ref) return {erreur:"« _ » ne peut pas ouvrir la boucle (« " + segments[s] + " »)."};
+          contenu.push(ref);
+          continue;
+        }
+        const a = lireAccord(noms[k]);
+        if(!a) return {erreur:"Accord illisible : « " + noms[k] + " »."};
+        contenu.push(a);
+      }
+    }
+    for(let r=0;r<repet;r++){
+      mesures.push(contenu);
+      /* ⚑ la portée court : chaque mesure répétée hérite de la partie
+         courante, y compris les « % » et les « *n ». */
+      sections.push(section);
+      if(mesures.length > MAX_MESURES) return {erreur:MAX_MESURES + " mesures au maximum."};
+    }
+  }
+  return {mesures:mesures, sections:sections};
+}
+
+
+const METERS={'2/4':[2,'noire'],'3/4':[3,'noire'],'4/4':[4,'noire'],'6/4':[6,'noire'],'6/8':[2,'noire pointée'],'9/8':[3,'noire pointée'],'12/8':[4,'noire pointée']};
+function parse(grid,meter){
+ if(typeof grid!=='string'||grid.length>5000||!Object.hasOwn(METERS,meter))return {erreur:'Grille ou mesure invalide.'};
+ const n=METERS[meter][0],r=lireBoucle(normal(grid),n);if(r.erreur)return r;
+ // Non-divisible subdivisions are ambiguous in beat-based practice; require explicit continuations.
+ if(r.mesures.some(m=>n%m.length!==0))return {erreur:'Répartition ambiguë : utilise _ pour prolonger un accord et indique un emplacement par temps.'};
+ return r;
+}
+function timeline(parsed,meter,first=1,last=parsed?.mesures?.length){
+ if(!parsed?.mesures?.length||!Object.hasOwn(METERS,meter)||!Number.isInteger(first)||!Number.isInteger(last)||first<1||last>parsed.mesures.length||first>last)return [];
+ const beats=METERS[meter][0],out=[];
+ for(let n=first-1;n<last;n++){const m=parsed.mesures[n];for(let b=0;b<beats;b++){const a=m[Math.floor(b*m.length/beats)];out.push({bar:n+1,beat:b,section:parsed.sections[n],accord:a});}}
+ return out;
+}
+function next(t,i){
+ if(!t.length)return null;
+ const a=t[i]?.accord;for(let k=1;k<t.length;k++){const b=t[(i+k)%t.length].accord;if(b!==a&&b.sym!==a.sym)return b;}
+ return a;
+}
+function noteName(pc,flat=false,fr=true){return (fr?(flat?frFlats:FR):(flat?flats:NOMS))[mod(pc)];}
+function role(n,a){
+ const d=mod(n-a.pc),inside=a.notes.includes(mod(n));
+ const names=['fondamentale','neuvième mineure','seconde / neuvième','tierce mineure','tierce majeure','quarte / onzième','quinte diminuée','quinte juste','quinte augmentée','sixte / treizième','septième mineure','septième majeure'];
+ let name=names[d];if(d===3&&a.iv.includes(4))name='neuvième augmentée';if(d===9&&/dim7|°7|o7/.test(a.sym))name='septième diminuée';if(d===8&&/b13/.test(a.sym))name='treizième mineure';if(d===6&&/#11/.test(a.sym))name='onzième augmentée';
+ return {d,inside,name};
+}
+function chordName(n,a,fr=true){
+ const p=mod(n),r=role(p,a);if(!r.inside)return noteName(p,a.flat,fr);
+ const letters=['C','D','E','F','G','A','B'],naturals=[0,2,4,5,7,9,11],sol=['Do','Ré','Mi','Fa','Sol','La','Si'];
+ const degrees=[0,1,1,a.iv.includes(4)?1:2,2,3,/#11/.test(a.sym)?3:4,4,/b13/.test(a.sym)?5:4,/dim7|°7|o7/.test(a.sym)?6:5,6,6];
+ const root=letters.indexOf(a.sym[0]),i=(root+degrees[r.d])%7;
+ let diff=mod(p-naturals[i]);if(diff>6)diff-=12;
+ return (fr?sol[i]:letters[i])+(diff<0?'♭'.repeat(-diff):'♯'.repeat(diff));
+}
+function resolution(pc,a,b){
+ if(!b)return null;const p=mod(pc),choices=b.notes.map(n=>{let d=mod(n-p);if(d>6)d-=12;return {pc:n,delta:d,role:role(n,b)};}).sort((x,y)=>Math.abs(x.delta)-Math.abs(y.delta)||([3,4,10,11].includes(y.role.d)?1:0)-([3,4,10,11].includes(x.role.d)?1:0));
+ return choices[0]??null;
+}
+const TUNINGS={guitar:[64,59,55,50,45,40],bass:[43,38,33,28]};
+const GRADES=[{label:'G0 · Ancrage',help:'Repère une fondamentale et garde la pulsation.'},{label:'G1 · Rythme',help:'Une fondamentale par accord : varie seulement le placement et les silences.'},{label:'G2 · Cellule',help:'Crée une phrase avec fondamentale, tierce et quinte de chaque accord.'},{label:'G3 · Cibles',help:'Vise notamment les tierces et septièmes au moment du changement.'},{label:'G4 · Réservoir',help:'Ajoute les notes de la tonalité choisie, sans confondre gamme et accord.'},{label:'G5 · Approches',help:'Approche une cible du prochain accord par mouvement conjoint ; résous la tension.'}];
+function mark(n,a,b,grade,tonic,mode){
+ const r=role(n,a),root=r.d===0,guide=[3,4,10,11].includes(r.d)&&r.inside;
+ if(grade<=1)return root?'root':'';
+ if(grade===2)return r.inside&&[0,3,4,6,7,8].includes(r.d)?root?'root':guide?'guide':'chord':'';
+ if(r.inside)return root?'root':guide?'guide':'chord';
+ if(grade>=5&&b&&b.notes.some(p=>mod(p-n)===1||mod(n-p)===1))return 'approach';
+ const scale=mode==='minor'?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11];
+ if(grade>=4&&Number.isInteger(tonic)&&scale.includes(mod(n-tonic)))return 'scale';
+ return '';
+}
+function val(x){return !!x&&typeof x==='object'&&typeof x.grid==='string'&&Object.hasOwn(METERS,x.meter)&&Number.isInteger(x.bpm)&&x.bpm>=20&&x.bpm<=300&&(x.tonic===null||Number.isInteger(x.tonic)&&x.tonic>=0&&x.tonic<=11)&&['major','minor'].includes(x.mode)&&!parse(x.grid,x.meter).erreur;}
+const TRAINING={grid:'Am7 | Dm7 | G7 | Cmaj7',meter:'4/4',bpm:80,tonic:0,mode:'major'};
+return {parse,lireAccord,timeline,next,noteName,chordName,role,resolution,mark,METERS,GRADES,TUNINGS,val,TRAINING};
+})();
+// Repertoire 2027: metadata and user-entered private chord grids; no built-in protected scores or arrangements.
+const REP_CATEGORIES = Object.freeze({solfege:{label:'Chants de solfège',full:'fm.chants.filage',part:'fm.chants.memoire'},classique:{label:'Guitare classique',full:'gc.pieces.filage',part:'gc.pieces.chantier'},contrebasse:{label:'Contrebasse',full:'cb.pieces',part:'cb.pieces'},accompagnement:{label:'Accompagnement',full:'ga.chanson',part:'ga.chanson'},chant:{label:'Chant et chorale',full:'chant.duos',part:'chant.duos'},jazz:{label:'Standards de jazz (cours)',full:'fm.jazz.standard',part:'fm.jazz.passage'}});
 const REP_SEEDS = [];
 const REP_DATE = d => typeof d==='string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(Date.parse(d)) && new Date(d).toISOString().slice(0,10)===d;
 const REP_TEXT = (s,max=160) => typeof s==='string' && s.length<=max;
@@ -1544,7 +1794,7 @@ const StudyCore=(()=>{
   if(!obj(x)||x.format!=='atelier-pedagogie'||x.version!==1||!Array.isArray(x.pieces)||!x.pieces.length||x.pieces.length>12)return false;
   const keys=new Set();
   return x.pieces.every(p=>{
-   if(!obj(p)||!id(p.key)||keys.has(p.key)||!text(p.title,160)||!['classique','solfege','contrebasse','accompagnement','chant'].includes(p.category)||typeof p.author!=='string'||p.author.length>160||!Array.isArray(p.aliases)||p.aliases.length>12||!p.aliases.every(a=>text(a,160))||!valid(p.study)||!Array.isArray(p.chunks)||!p.chunks.length||p.chunks.length>30)return false;
+   if(!obj(p)||!id(p.key)||keys.has(p.key)||!text(p.title,160)||!['classique','solfege','contrebasse','accompagnement','chant','jazz'].includes(p.category)||typeof p.author!=='string'||p.author.length>160||!Array.isArray(p.aliases)||p.aliases.length>12||!p.aliases.every(a=>text(a,160))||!valid(p.study)||!Array.isArray(p.chunks)||!p.chunks.length||p.chunks.length>30)return false;
    keys.add(p.key);const ids=new Set();
    return p.chunks.every(c=>{if(!obj(c)||!id(c.key)||ids.has(c.key)||!text(c.label,130)||!valid(c.study))return false;ids.add(c.key);return true;});
   });
@@ -1604,8 +1854,8 @@ function validRepertoire(r){
  const ids=new Set();
  for(const p of r.pieces){
   if(!p||!REP_ID(p.id)||ids.has(p.id)||!Object.hasOwn(REP_CATEGORIES,p.category)||!REP_TEXT(p.title)||!p.title.trim()||!REP_TEXT(p.author)||!REP_TEXT(p.source,2000)||!['active','suggested','archived'].includes(p.status)||!(p.deadline===null||REP_DATE(p.deadline))||!REP_BPM(p.target)||!Array.isArray(p.passages))return false;
-  if(Object.hasOwn(p,'study')&&!StudyCore.valid(p.study))return false;ids.add(p.id);const parts=new Set();
-  for(const a of p.passages){if(!a||!REP_ID(a.id)||a.id==='full'||parts.has(a.id)||!REP_TEXT(a.label)||!a.label.trim()||!REP_TEXT(a.focus,2000)||!REP_BPM(a.target)||typeof a.active!=='boolean')return false;if(Object.hasOwn(a,'study')&&!StudyCore.valid(a.study))return false;parts.add(a.id);}
+  if(Object.hasOwn(p,'study')&&!StudyCore.valid(p.study))return false;if(Object.hasOwn(p,'jazzGrid')&&!JazzCore.val(p.jazzGrid))return false;if(Object.hasOwn(p,'jazzCourse')&&typeof p.jazzCourse!=='boolean')return false;ids.add(p.id);const parts=new Set();
+  for(const a of p.passages){if(!a||!REP_ID(a.id)||a.id==='full'||parts.has(a.id)||!REP_TEXT(a.label)||!a.label.trim()||!REP_TEXT(a.focus,2000)||!REP_BPM(a.target)||typeof a.active!=='boolean')return false;if(Object.hasOwn(a,'study')&&!StudyCore.valid(a.study))return false;if(Object.hasOwn(a,'jazzGrid')&&!JazzCore.val(a.jazzGrid))return false;parts.add(a.id);}
  }
  return true;
 }
@@ -1613,16 +1863,25 @@ function repertoireTasks(r){
  if(!validRepertoire(r))throw Error('Bibliothèque invalide.');
  return r.pieces.flatMap(p=>{
   if(p.status!=='active')return [];
-  const c=REP_CATEGORIES[p.category];
-  const make=(a,full=false)=>({id:'rep-'+p.id+'--'+a.id,skillId:full?c.full:c.part,label:p.title+' — '+a.label,deadline:p.deadline,focus:[a.focus,a.target?'Tempo cible : '+a.target+' BPM':''].filter(Boolean).join(' · ')||null,active:true});
-  return [make({id:'full',label:'Filage complet',focus:'',target:p.target},true),...p.passages.filter(a=>a.active).map(a=>make(a))];
+  const cats=[REP_CATEGORIES[p.category],...(p.jazzCourse&&p.category!=='jazz'?[REP_CATEGORIES.jazz]:[])];
+  return cats.flatMap(c=>{
+   const make=(a,full=false)=>({id:'rep-'+p.id+'--'+a.id,skillId:full?c.full:c.part,label:p.title+' — '+a.label,deadline:p.deadline,focus:[a.focus,a.target?'Tempo cible : '+a.target+' BPM':''].filter(Boolean).join(' · ')||null,active:true});
+   const isJazz=c===REP_CATEGORIES.jazz;
+   return [make({id:'full',label:isJazz?'Harmonie & improvisation':'Filage complet',focus:'',target:p.target},true),...p.passages.filter(a=>a.active).map(a=>make(a))];
+  });
  });
 }
 function repertoireTarget(r,taskId){
  if(typeof taskId!=='string')return null;
- for(const p of r.pieces){const c=REP_CATEGORIES[p.category];const full=c.full+'::rep-'+p.id+'--full';if(taskId===full)return {piece:p,part:null,target:p.target,taskId};
-  for(const a of p.passages){if(taskId===c.part+'::rep-'+p.id+'--'+a.id)return {piece:p,part:a,target:a.target,taskId};}
- }return null;
+ for(const p of r.pieces){
+  const cats=[REP_CATEGORIES[p.category],...(p.jazzCourse&&p.category!=='jazz'?[REP_CATEGORIES.jazz]:[])];
+  for(const c of cats){
+   const jazz=c===REP_CATEGORIES.jazz,full=c.full+'::rep-'+p.id+'--full';
+   if(taskId===full)return {piece:p,part:null,target:p.target,taskId,jazz};
+   for(const a of p.passages)if(taskId===c.part+'::rep-'+p.id+'--'+a.id)return {piece:p,part:a,target:a.target,taskId,jazz};
+  }
+ }
+ return null;
 }
 function repertoireStats(state,taskId,target=null){
  const h=(state.history??[]).filter(x=>x.taskId===taskId),last=h.at(-1),s=state.skills?.[taskId];
@@ -2346,10 +2605,10 @@ function remaining(t){return Math.max(0,t.ends?Math.ceil((t.ends-Date.now())/100
 function updateClock(){if(activeIndex===null||!$('workDialog').open)return;const t=timerState(activeIndex),n=remaining(t);if(t.ends&&n===0){t.ends=null;t.remaining=0;save();}if($('clock'))$('clock').textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');if($('timerToggle'))$('timerToggle').textContent=t.ends?'Mettre en pause':n===0?'Recommencer':'Démarrer';}
 setInterval(updateClock,250);
 
-const TOOLS={"atelier-solfege":{"name":"Lecture de notes","url":null,"detail":"Atelier intégré : notes aléatoires en clé de sol ou fa. Pour le rythme, utiliser le métronome."},"metronome":{"name":"Métronome intégré","url":null,"detail":"Disponible dans chaque bloc de pratique, selon le tempo et la mesure du passage."},"M-moriser-chants":{"name":"Mémorisation des chants intégrée","url":null,"detail":"Révision des phrases, enchaînements et filages dans les blocs du répertoire."},"chant-claude":{"name":"Chant & Justesse","url":"https://nmulongo-sys.github.io/chant-claude/","repo":"chant-claude","detail":"Import MusicXML/ABC, adaptation vocale et mesure de justesse."},"portail/oreille":{"name":"Oreille","url":"https://portailrythmique.pages.dev/oreille/","repo":"portail","detail":"Degrés et accords, douze paliers.","status":"Connexion Cloudflare"},"Andantino-jeu":{"name":"Andantino en jeu","url":"https://nmulongo-sys.github.io/Andantino-jeu/","repo":"Andantino-jeu","detail":"Étude Carcassi, gammes et arpèges ; ne pas assimiler à toutes les pièces.","status":"URL de déploiement à confirmer"},"portail/comping":{"name":"Comping intégré","url":null,"detail":"Disponible dans le bloc d’accompagnement, sans journal parallèle."},"portail/improvguit":{"name":"Improvisation et triades","url":"https://portailrythmique.pages.dev/improvguit/","repo":"portail","detail":"Travail des cibles, triades et manche.","status":"Connexion Cloudflare"},"portail/repertoire":{"name":"Répertoire","url":"https://portailrythmique.pages.dev/repertoire/","repo":"portail","detail":"Catalogue et compétences requises.","status":"Connexion Cloudflare"},"tenue-voix":{"name":"Tenue de voix","url":"https://nmulongo-sys.github.io/tenue-voix/","repo":"tenue-voix","detail":"Chant tenu, intonation en cents et consignes personnelles."},"contrebasse-planning-":{"name":"Planning contrebasse","url":"https://nmulongo-sys.github.io/contrebasse-planning-/","repo":"contrebasse-planning-","detail":"Planning existant ; contenu et adéquation à chaque exercice à valider.","status":"URL de déploiement à confirmer"},"Clavier15":{"name":"Clavier 15′","url":"https://nmulongo-sys.github.io/clavier15/","repo":"Clavier15","detail":"25 touches, Web MIDI, bonus.","status":"URL de déploiement à confirmer"},"portail":{"name":"Portail rythmique","url":"https://portailrythmique.pages.dev/","repo":"portail","detail":"Outils, répertoire et statistiques.","status":"Connexion Cloudflare"},"magic-drums":{"name":"Magic Drums","url":"https://nmulongo-sys.github.io/magic-drums/","repo":"magic-drums","detail":"Djembé/dunun, rythmes et échauffements."},"analyse-attaque":{"name":"Analyse d’attaque","url":"https://nmulongo-sys.github.io/analyse-attaque/","repo":"analyse-attaque","detail":"Placement et dynamique au micro."},"portail/leadsheet":{"name":"Feuilles de chant","url":"https://portailrythmique.pages.dev/leadsheet/","repo":"portail","detail":"Grilles et supports personnels.","status":"Connexion Cloudflare"}};
+const TOOLS={"atelier-solfege":{"name":"Lecture de notes","url":null,"detail":"Atelier intégré : notes aléatoires en clé de sol ou fa. Pour le rythme, utiliser le métronome."},"metronome":{"name":"Métronome intégré","url":null,"detail":"Disponible dans chaque bloc de pratique, selon le tempo et la mesure du passage."},"M-moriser-chants":{"name":"Mémorisation des chants intégrée","url":null,"detail":"Révision des phrases, enchaînements et filages dans les blocs du répertoire."},"chant-claude":{"name":"Chant & Justesse","url":"https://nmulongo-sys.github.io/chant-claude/","repo":"chant-claude","detail":"Import MusicXML/ABC, adaptation vocale et mesure de justesse."},"portail/oreille":{"name":"Oreille","url":"https://portailrythmique.pages.dev/oreille/","repo":"portail","detail":"Degrés et accords, douze paliers.","status":"Connexion Cloudflare"},"Andantino-jeu":{"name":"Andantino en jeu","url":"https://nmulongo-sys.github.io/Andantino-jeu/","repo":"Andantino-jeu","detail":"Étude Carcassi, gammes et arpèges ; ne pas assimiler à toutes les pièces.","status":"URL de déploiement à confirmer"},"portail/comping":{"name":"Comping intégré","url":null,"detail":"Disponible dans le bloc d’accompagnement, sans journal parallèle."},"portail/improvguit":{"name":"Harmonie et improvisation intégrées","url":null,"detail":"Grilles privées, cibles et manche pour les standards de formation jazz."},"portail/repertoire":{"name":"Répertoire","url":"https://portailrythmique.pages.dev/repertoire/","repo":"portail","detail":"Catalogue et compétences requises.","status":"Connexion Cloudflare"},"tenue-voix":{"name":"Tenue de voix","url":"https://nmulongo-sys.github.io/tenue-voix/","repo":"tenue-voix","detail":"Chant tenu, intonation en cents et consignes personnelles."},"contrebasse-planning-":{"name":"Planning contrebasse","url":"https://nmulongo-sys.github.io/contrebasse-planning-/","repo":"contrebasse-planning-","detail":"Planning existant ; contenu et adéquation à chaque exercice à valider.","status":"URL de déploiement à confirmer"},"Clavier15":{"name":"Clavier 15′","url":"https://nmulongo-sys.github.io/clavier15/","repo":"Clavier15","detail":"25 touches, Web MIDI, bonus.","status":"URL de déploiement à confirmer"},"portail":{"name":"Portail rythmique","url":"https://portailrythmique.pages.dev/","repo":"portail","detail":"Outils, répertoire et statistiques.","status":"Connexion Cloudflare"},"magic-drums":{"name":"Magic Drums","url":"https://nmulongo-sys.github.io/magic-drums/","repo":"magic-drums","detail":"Djembé/dunun, rythmes et échauffements."},"analyse-attaque":{"name":"Analyse d’attaque","url":"https://nmulongo-sys.github.io/analyse-attaque/","repo":"analyse-attaque","detail":"Placement et dynamique au micro."},"portail/leadsheet":{"name":"Feuilles de chant","url":"https://portailrythmique.pages.dev/leadsheet/","repo":"portail","detail":"Grilles et supports personnels.","status":"Connexion Cloudflare"}};
 const NOTES=['Do','Ré','Mi','Fa','Sol','La','Si'];
 function toolLinks(t){return (t.url?'<a class="tool-link" target="_blank" rel="noopener noreferrer" href="'+esc(t.url)+'">Ouvrir '+esc(t.name)+' ↗</a>':'')+(t.repo?' <a class="tool-link" target="_blank" rel="noopener noreferrer" href="https://github.com/nmulongo-sys/'+esc(t.repo)+'">Source GitHub ↗</a>':'');}
-function blockTool(b,match){if(CompingUI.applies(b))return CompingUI.card(b,match);if(ChantMemoryUI.applies(b,match))return MetroUI.card(b,match)+ChantMemoryUI.card(b,match);const rhythm=/^fm\.rythme\./.test(b.skillId),notes=/^(fm\.notes\.|gc\.gammes|cb\.lecture|cb\.positions)/.test(b.skillId),t=rhythm||b.sourceCandidate==='metronome'?null:TOOLS[b.sourceCandidate];return MetroUI.card(b,match)+'<section class="tool-panel"><b>Outils de travail</b>'+(t?'<p>'+esc(t.detail)+'</p>'+toolLinks(t)+(t.status?'<small>'+esc(t.status)+'</small>':''):'')+(notes?'<button class="secondary" id="showNotation">Exercice de lecture — portée / tablature</button><div id="notationMount"></div>':'')+(/^(fm\.(notes|rythme|chants)|gc\.|cb\.|chant\.)/.test(b.skillId)?'<button class="secondary" onclick="openNotationEngine(\''+esc(b.skillId)+'\')">Ouvrir le moteur de notation</button>':'')+(Adaptive.modeFor(b.skillId)?'<button class="primary" onclick="openAdaptiveBlock()">Exercice adaptatif ciblé</button>':'')+'<button class="secondary" onclick="openAudioBlock()">Analyser une prise audio</button><p class="muted">Les outils intégrés s’utilisent dans le bloc. Si un lien externe reste proposé, reporte le résultat après ta pratique.</p></section>';}
+function blockTool(b,match){if(JazzUI.applies(b))return JazzUI.card(b,match);if(CompingUI.applies(b))return CompingUI.card(b,match);if(ChantMemoryUI.applies(b,match))return MetroUI.card(b,match)+ChantMemoryUI.card(b,match);const rhythm=/^fm\.rythme\./.test(b.skillId),notes=/^(fm\.notes\.|gc\.gammes|cb\.lecture|cb\.positions)/.test(b.skillId),t=rhythm||b.sourceCandidate==='metronome'?null:TOOLS[b.sourceCandidate];return MetroUI.card(b,match)+'<section class="tool-panel"><b>Outils de travail</b>'+(t?'<p>'+esc(t.detail)+'</p>'+toolLinks(t)+(t.status?'<small>'+esc(t.status)+'</small>':''):'')+(notes?'<button class="secondary" id="showNotation">Exercice de lecture — portée / tablature</button><div id="notationMount"></div>':'')+(/^(fm\.(notes|rythme|chants)|gc\.|cb\.|chant\.)/.test(b.skillId)?'<button class="secondary" onclick="openNotationEngine(\''+esc(b.skillId)+'\')">Ouvrir le moteur de notation</button>':'')+(Adaptive.modeFor(b.skillId)?'<button class="primary" onclick="openAdaptiveBlock()">Exercice adaptatif ciblé</button>':'')+'<button class="secondary" onclick="openAudioBlock()">Analyser une prise audio</button><p class="muted">Les outils intégrés s’utilisent dans le bloc. Si un lien externe reste proposé, reporte le résultat après ta pratique.</p></section>';}
 function pitch(o,d){return 12*(o+1)+[0,2,4,5,7,9,11][d];}
 function notePool(inst,clef){const a=[];if(inst==='fm'){const base=clef==='fa'?18:30;for(let n=base-4;n<=base+10;n++)a.push({o:Math.floor(n/7),d:n%7});}else{const strings=inst==='guitare'?[64,59,55,50,45,40]:[43,38,33,28];for(let s=0;s<strings.length;s++)for(let f=0;f<=4;f++)for(let o=1;o<=6;o++)for(let d=0;d<7;d++)if(pitch(o,d)===strings[s]+f+12)a.push({o,d,s,f});}return a;}
 function staff(n,clef){const delta=n.o*7+n.d-(clef==='fa'?18:30),y=100-8*delta;let h='<svg role="img" aria-label="Note à reconnaître, clé de '+esc(clef)+'" viewBox="0 0 310 184" class="notation-svg">';for(let k=0;k<5;k++)h+='<line x1="20" x2="290" y1="'+(100-16*k)+'" y2="'+(100-16*k)+'" stroke="currentColor"/>';h+='<text x="24" y="'+(clef==='fa'?72:99)+'" font-size="'+(clef==='fa'?66:82)+'" font-family="Segoe UI Symbol,serif" fill="currentColor">'+(clef==='fa'?'𝄢':'𝄞')+'</text>';for(let k=-2;k>=delta;k-=2)h+='<line x1="140" x2="180" y1="'+(100-8*k)+'" y2="'+(100-8*k)+'" stroke="currentColor"/>';for(let k=10;k<=delta;k+=2)h+='<line x1="140" x2="180" y1="'+(100-8*k)+'" y2="'+(100-8*k)+'" stroke="currentColor"/>';const x=delta>=4?151:169;return h+'<ellipse cx="160" cy="'+y+'" rx="10" ry="7" transform="rotate(-15 160 '+y+')" fill="currentColor"/><line x1="'+x+'" x2="'+x+'" y1="'+y+'" y2="'+(y+(delta>=4?48:-48))+'" stroke="currentColor" stroke-width="2"/></svg>';}
@@ -2368,12 +2627,12 @@ $('toolsOpen').onclick=()=>{$('toolsList').innerHTML=Object.values(TOOLS).map(t=
 function openWork(i){const s=db.session,b=s?.plan.blocks[i];if(!b||s.results[i])return;activeIndex=i;s.resumeIndex=i;for(const [k,other] of Object.entries(s.timers)){if(+k!==i&&other.ends){other.remaining=remaining(other);other.ends=null;}}const t=timerState(i);save();$('workDomain').textContent=b.type==='pause'?'Récupération':b.domain;$('workTitle').textContent=b.type==='pause'?'Pause courte':b.label;
 const draft=s.drafts[i]??{},repMatch=repertoireTarget(repData(),b.taskId),repGoal=Object.hasOwn(b,'repTarget')?b.repTarget:repMatch?.target??null,tempoField=repMatch?'<div class="field"><label for="workBpm">Tempo réellement joué (BPM, '+esc((repMatch?.part?.study??(CompingUI.applies(b)||!repMatch?.part?repMatch?.piece?.study:null))?.beatUnit??'noire')+', facultatif)'+(repGoal?' · cible '+repGoal:'')+'</label><input id="workBpm" type="number" min="20" max="300" step="1" value="'+esc(draft.bpm??'')+'"></div>':'',timer='<div class="timer"><div class="clock" id="clock">00:00</div><div class="timer-actions"><button class="primary" id="timerToggle">Démarrer</button><button class="secondary" id="timerReset">Réinitialiser</button></div></div>';
 $('workContent').innerHTML=(b.type==='pause'?'<p class="muted">'+esc(b.reason)+'</p>':(b.needsRepertoire?'<div class="note">Choisis un titre ou un passage de tes supports. Enregistre-le dans le répertoire pour personnaliser les prochains programmes.</div>':'')+'<div class="criterion"><b>Objectif de validation</b><br>'+esc(b.criterion)+(b.focus&&!ChantMemoryUI.applies(b,repMatch)?'<br><b>Passage :</b> '+esc(b.focus):'')+'</div>'+(ChantMemoryUI.applies(b,repMatch)?'':StudyUI.card(repMatch))+blockTool(b,repMatch))+timer+(b.type==='pause'?'<div class="dialog-actions"><button class="quiet" id="skipWork">Passer</button><button class="primary" id="saveWork">Pause terminée</button></div>':'<div class="field"><label for="actual">Durée réellement pratiquée (min)</label><input id="actual" type="number" min="1" max="240" step="1" value="'+esc(draft.minutes??b.minutes)+'"></div><div class="field"><label for="outcome">Résultat</label><select id="outcome">'+Object.entries(outcomes).map(([v,n])=>'<option value="'+v+'" '+((draft.outcome??'not_assessed')===v?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select></div>'+tempoField+'<div class="field"><label for="workNote">Note / passage (facultatif)</label><textarea rows="2" id="workNote" placeholder="Ce qui a été bien, ce qu’il faut revoir…">'+esc(draft.note??'')+'</textarea></div><div class="dialog-actions"><button class="quiet" id="skipWork">Passer</button><button class="primary" id="saveWork">Enregistrer le résultat</button></div>');
-MetroUI.mount(b,repMatch,draft);CompingUI.mount(b,repMatch,draft);ChantMemoryUI.mount(b,repMatch,draft);
+MetroUI.mount(b,repMatch,draft);CompingUI.mount(b,repMatch,draft);ChantMemoryUI.mount(b,repMatch,draft);JazzUI.mount(b,repMatch,draft);
 if($('showNotation'))$('showNotation').onclick=()=>{mountNotation(b);$('showNotation').hidden=true;};
 $('timerToggle').onclick=()=>{if(t.ends){t.remaining=remaining(t);t.ends=null;}else{if(t.remaining===0)t.remaining=b.minutes*60;t.ends=Date.now()+t.remaining*1000;}save();updateClock();};$('timerReset').onclick=()=>{t.remaining=b.minutes*60;t.ends=null;save();updateClock();};
 if(b.type==='exercise'){const saveDraft=()=>{s.drafts[i]={...s.drafts[i],minutes:$('actual').value,outcome:$('outcome').value,note:$('workNote').value,bpm:$('workBpm')?.value??''};save();};['actual','outcome','workNote',...(repMatch?['workBpm']:[])].forEach(k=>$(k).oninput=saveDraft);}
 $('skipWork').onclick=()=>{if(s.drafts[i]&&!confirm('Passer ce bloc sans enregistrer son résultat ?'))return;finish('skipped');};$('saveWork').onclick=()=>finish(null);$('workDialog').showModal();updateClock();
-function finish(skip){try{ChantMemoryUI.stop();MetroUI.stop();if(CompingUI.applies(b))CompingUI.stop('Entraînement arrêté.',!skip);let result;if(skip){result={outcome:'skipped',minutes:0};}else if(b.type==='pause'){result={outcome:'pause',minutes:b.minutes};}else{if(!$('actual').checkValidity()||$('actual').value===''){$('actual').reportValidity();return;}if(repMatch&&!$('workBpm').checkValidity()){$('workBpm').reportValidity();return;}const o=$('outcome').value;result={date:s.date,eventId:s.id+':'+i,outcome:o,minutes:$('actual').valueAsNumber,note:$('workNote').value.trim(),newContext:o==='transfer'};db.state=recordResult(db.state,b,result);if(repMatch){const bpm=getBpm("workBpm");annotateRepertoireResult(db.state,b.taskId,result.eventId,bpm,repGoal);result.bpm=bpm;}}s.results[i]=result;delete s.resumeIndex;t.ends=null;save();$('workDialog').close();render();notify(skip?'Bloc passé.':b.type==='pause'?'Pause terminée.':'Résultat enregistré.');}catch(e){notify(e.message);}}
+function finish(skip){try{JazzUI.stop();ChantMemoryUI.stop();MetroUI.stop();if(CompingUI.applies(b))CompingUI.stop('Entraînement arrêté.',!skip);let result;if(skip){result={outcome:'skipped',minutes:0};}else if(b.type==='pause'){result={outcome:'pause',minutes:b.minutes};}else{if(!$('actual').checkValidity()||$('actual').value===''){$('actual').reportValidity();return;}if(repMatch&&!$('workBpm').checkValidity()){$('workBpm').reportValidity();return;}const o=$('outcome').value;result={date:s.date,eventId:s.id+':'+i,outcome:o,minutes:$('actual').valueAsNumber,note:$('workNote').value.trim(),newContext:o==='transfer'};db.state=recordResult(db.state,b,result);if(repMatch){const bpm=getBpm("workBpm");annotateRepertoireResult(db.state,b.taskId,result.eventId,bpm,repGoal);result.bpm=bpm;}}s.results[i]=result;delete s.resumeIndex;t.ends=null;save();$('workDialog').close();render();notify(skip?'Bloc passé.':b.type==='pause'?'Pause terminée.':'Résultat enregistré.');}catch(e){notify(e.message);}}
 }
 $('closeWork').onclick=()=>$('workDialog').close();$('workDialog').onclose=()=>{activeIndex=null;renderResume();};
 const repData=()=>db.repertoire??(db.repertoire=newRepertoire());
@@ -2389,10 +2648,10 @@ function repEvidence(p,a){
 function previewStudy(x){if(!x)return '';return '<details class="study-preview"><summary>Consulter les exercices ciblés</summary><p><b>'+esc(x.range)+'</b> · '+esc(x.goal)+'</p><ol>'+x.steps.map(s=>'<li><b>'+esc(s.title)+'</b> — '+esc(s.instruction)+'</li>').join('')+'</ol><p><b>Réussite :</b> '+esc(x.criterion)+'</p><p><b>Paliers ('+esc(x.beatUnit??'noire')+' BPM) :</b> '+x.tempos.join(' · ')+'</p></details>';}
 function renderRep(){
  const r=repData(),filter=$('repFilter').value,search=$('repSearch').value.trim().toLocaleLowerCase('fr');
- const pieces=r.pieces.filter(p=>(filter==='all'||p.category===filter)&&(!search||[p.title,p.author,...p.passages.map(a=>a.label)].join(' ').toLocaleLowerCase('fr').includes(search)));
+ const pieces=r.pieces.filter(p=>(filter==='all'||p.category===filter||filter==='jazz'&&p.jazzCourse)&&(!search||[p.title,p.author,...p.passages.map(a=>a.label)].join(' ').toLocaleLowerCase('fr').includes(search)));
  const active=r.pieces.filter(p=>p.status==='active');const tasks=repertoireTasks(r);const due=tasks.filter(t=>{const s=db.state.skills[t.skillId+'::'+t.id];return !s?.nextReview||s.nextReview<=dateNow()}).length;
  $('repSummary').textContent=active.length+' titres actifs · '+tasks.length+' unités de travail · '+due+' à découvrir ou revoir';
- $('repList').innerHTML=pieces.map(p=>'<article class="rep-card"><div class="rep-head"><div><small>'+esc(REP_CATEGORIES[p.category].label)+' · '+esc(repStatus(p))+'</small><h3>'+esc(p.title)+'</h3>'+(p.study?'<span class="study-tag">Fiche pédagogique</span>':'')+(p.author?'<small>'+esc(p.author)+'</small>':'')+(p.deadline?'<small>Échéance : '+esc(repFormatDate(p.deadline))+'</small>':'')+'</div><div class="rep-buttons"><button type="button" class="secondary" data-rep-edit="'+esc(p.id)+'">Modifier</button><button type="button" class="'+(p.status==='active'?'secondary':'primary')+'" data-rep-toggle="'+esc(p.id)+'">'+(p.status==='active'?'Archiver':p.status==='suggested'?'Confirmer / activer':'Réactiver')+'</button></div></div>'+(p.status==='active'?'<div class="rep-part"><b>Filage complet</b>'+repEvidence(p,null)+previewStudy(p.study)+'</div>':'')+(p.source?'<p class="muted rep-source">'+esc(p.source)+'</p>':'')+p.passages.map(a=>'<div class="rep-part"><div class="rep-head"><b>'+esc(a.label)+(a.study?' · exercices ciblés':'')+(a.active?'':' (archivé)')+'</b><div class="rep-buttons"><button type="button" class="secondary" data-part-edit="'+esc(p.id)+'|'+esc(a.id)+'">Modifier</button><button type="button" class="secondary" data-part-toggle="'+esc(p.id)+'|'+esc(a.id)+'">'+(a.active?'Archiver':'Réactiver')+'</button></div></div>'+(a.focus?'<p class="muted">'+esc(a.focus)+'</p>':'')+repEvidence(p,a)+previewStudy(a.study)+'</div>').join('')+'<button type="button" class="secondary" data-part-add="'+esc(p.id)+'">'+(['solfege','chant'].includes(p.category)?'+ Phrase / passage':'+ Passage difficile')+'</button></article>').join('')||'<p class="muted">Aucun titre dans cette sélection. Ajoute un chant ou une pièce.</p>';
+ $('repList').innerHTML=pieces.map(p=>'<article class="rep-card"><div class="rep-head"><div><small>'+esc(REP_CATEGORIES[p.category].label)+' · '+esc(repStatus(p))+'</small><h3>'+esc(p.title)+'</h3>'+(p.study?'<span class="study-tag">Fiche pédagogique</span>':'')+(p.jazzCourse||p.category==='jazz'?'<span class="study-tag">Jazz'+(p.jazzGrid?' · grille prête':' · grille à fournir')+'</span>':'')+(p.author?'<small>'+esc(p.author)+'</small>':'')+(p.deadline?'<small>Échéance : '+esc(repFormatDate(p.deadline))+'</small>':'')+'</div><div class="rep-buttons"><button type="button" class="secondary" data-rep-edit="'+esc(p.id)+'">Modifier</button><button type="button" class="'+(p.status==='active'?'secondary':'primary')+'" data-rep-toggle="'+esc(p.id)+'">'+(p.status==='active'?'Archiver':p.status==='suggested'?'Confirmer / activer':'Réactiver')+'</button></div></div>'+(p.status==='active'?'<div class="rep-part"><b>Filage complet</b>'+repEvidence(p,null)+previewStudy(p.study)+'</div>':'')+(p.source?'<p class="muted rep-source">'+esc(p.source)+'</p>':'')+p.passages.map(a=>'<div class="rep-part"><div class="rep-head"><b>'+esc(a.label)+(a.study?' · exercices ciblés':'')+(a.active?'':' (archivé)')+'</b><div class="rep-buttons"><button type="button" class="secondary" data-part-edit="'+esc(p.id)+'|'+esc(a.id)+'">Modifier</button><button type="button" class="secondary" data-part-toggle="'+esc(p.id)+'|'+esc(a.id)+'">'+(a.active?'Archiver':'Réactiver')+'</button></div></div>'+(a.focus?'<p class="muted">'+esc(a.focus)+'</p>':'')+repEvidence(p,a)+previewStudy(a.study)+'</div>').join('')+'<button type="button" class="secondary" data-part-add="'+esc(p.id)+'">'+(['solfege','chant'].includes(p.category)?'+ Phrase / passage':'+ Passage difficile')+'</button></article>').join('')||'<p class="muted">Aucun titre dans cette sélection. Ajoute un chant ou une pièce.</p>';
  $('legacyRep').innerHTML=db.instances.length?'<h3>Anciennes entrées conservées</h3>'+db.instances.map(x=>'<div class="rep-item"><div><b>'+esc(x.label)+'</b><small>'+esc(x.skillId)+(x.active===false?' · archivé':'')+'</small></div><button class="secondary" data-toggle-rep="'+esc(x.id)+'">'+(x.active===false?'Réactiver':'Archiver')+'</button></div>').join(''):'';
 }
 function editRep(p=null,restoring=false){if(!restoring&&!allowRepSwitch())return;$('partEditor').hidden=true;repEdit=p?.id??null;$('repEditor').hidden=false;$('repCategory').disabled=!!p;$('repCategory').value=p?.category??($('repFilter').value==='all'?'solfege':$('repFilter').value);$('repName').value=p?.title??'';$('repAuthor').value=p?.author??'';$('repDue').value=p?.deadline??'';$('repTarget').value=p?.target??'';$('repSource').value=p?.source??'';$('repStatus').value=p?.status??'active';$('repName').focus();if(!restoring)captureRepDraft();}
@@ -2400,6 +2659,16 @@ function editPart(p,a=null,restoring=false){if(!restoring&&!allowRepSwitch())ret
 $('repFilter').innerHTML='<option value="all">Toutes les catégories</option>'+Object.entries(REP_CATEGORIES).map(([v,c])=>'<option value="'+v+'">'+esc(c.label)+'</option>').join('');
 $('repCategory').innerHTML=Object.entries(REP_CATEGORIES).map(([v,c])=>'<option value="'+v+'">'+esc(c.label)+'</option>').join('');
 $('repOpen').onclick=()=>{renderRep();$('repDialog').showModal();restoreRepDraft();};
+$('jazzCourseAdd').onclick=()=>{
+ if(!allowRepSwitch())return;
+ const norm=t=>String(t).normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g,'').replace(/^(oh|o)(whenthesaints)/,'$2');
+ const titles=[['When the Saints Go Marching In','Traditionnel','whenthesaintsgomarchingin'],["Bag’s Groove",'Milt Jackson','bagsgroove'],['Fly Me to the Moon','Bart Howard','flymetothemoon']];
+ const r=repData();for(const [title,author,key] of titles){
+  const existing=r.pieces.find(p=>norm(p.title)===key||key==='whenthesaintsgomarchingin'&&norm(p.title)==='whenthesaints');
+  if(existing){existing.jazzCourse=true;existing.status='active';}else r.pieces.push({id:uid(),title,author,category:'jazz',status:'active',deadline:null,source:'Titre vu en formation générale jazz ; grille du cours à renseigner.',target:null,passages:[]});
+ }
+ $('repFilter').value='jazz';$('repSearch').value='';repDirty();notify('Standards associés au répertoire sans dupliquer les titres existants.');
+};
 $('repFilter').onchange=renderRep;$('repSearch').oninput=renderRep;$('repAdd').onclick=()=>editRep();$('repCancel').onclick=()=>{if(confirm('Annuler le brouillon de ce titre ?')){$('repEditor').hidden=true;clearRepDraft();}};$('partCancel').onclick=()=>{if(confirm('Annuler le brouillon de ce passage ?')){$('partEditor').hidden=true;clearRepDraft();}};
 const getBpm=id=>$(id).value===''?null:$(id).valueAsNumber;
 $('repForm').onsubmit=e=>{e.preventDefault();const p=repData().pieces.find(x=>x.id===repEdit),title=$('repName').value.trim();if(!title)return;const vals={title,author:$('repAuthor').value.trim(),deadline:$('repDue').value||null,target:getBpm('repTarget'),source:$('repSource').value.trim(),status:$('repStatus').value};if(p)Object.assign(p,vals);else repData().pieces.push({id:uid(),category:$('repCategory').value,...vals,passages:[]});$('repEditor').hidden=true;clearRepDraft(false);repDirty();};
@@ -2418,7 +2687,7 @@ $('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if
 
 const NOTATION_ENGINE_HTML = "<!doctype html>\n<html lang=\"fr\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"initial-skill\" content=\"\"><title>Atelier musical · Notation</title>\n<style>\n:root{color-scheme:light;--bg:#f4f3ef;--paper:#fff;--ink:#172a2c;--muted:#607473;--line:#d9e2dd;--accent:#256e62;--soft:#e3efea}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}button,input,select{font:inherit}button,select,input[type=number]{border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);padding:9px 12px}button{cursor:pointer;font-weight:650}button:hover{border-color:var(--accent)}button.primary{background:var(--accent);color:white;border-color:var(--accent)}button:disabled{opacity:.5;cursor:default}header{background:#173e39;color:#fff;padding:22px max(20px,calc((100vw - 1300px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}header h1{font-size:clamp(20px,3vw,30px);margin:0;letter-spacing:-.7px}header p{margin:3px 0 0;color:#c4ddd4;font-size:13px}header span{font-size:12px;color:#c4ddd4;white-space:nowrap}main{max-width:1340px;margin:auto;padding:22px;display:grid;grid-template-columns:310px minmax(0,1fr);gap:20px;align-items:start}.panel,.scorepane{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px}.sidebar{display:grid;gap:14px}.panel h2{font-size:15px;margin:0 0 12px}.field{display:grid;gap:5px;margin:10px 0}.field label,.label{font-size:12px;font-weight:650;color:var(--muted)}select,input[type=file]{min-width:0;width:100%}input[type=file]{font-size:12px}.split{display:grid;grid-template-columns:1fr 1fr;gap:8px}.btnrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.hint{font-size:12px;color:var(--muted);margin:8px 0 0}.warning{font-size:13px;background:#fff2d6;padding:10px 12px;border-radius:8px;color:#775118}.scorehead{display:flex;justify-content:space-between;align-items:start;gap:10px;flex-wrap:wrap}.scorehead h2{font-size:24px;line-height:1.2;margin:0 0 6px;letter-spacing:-.55px}.scorehead p{font-size:13px;color:var(--muted);margin:0}.toolbar{background:var(--soft);border-radius:12px;margin:16px 0;padding:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.toolbar .field{margin:0;flex:0 1 auto}.toolbar input[type=number]{width:75px}.tempo{display:flex;align-items:center;gap:7px}.tempo input{width:85px}.check{display:flex;align-items:center;gap:6px;font-size:13px}.measurelist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:12px}.measure{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:4px;overflow-x:auto}.measure.active{border:2px solid #e26f24;padding:3px}.measure svg{min-width:345px!important}.progress{height:5px;background:#d2dfd8;border-radius:8px;overflow:hidden;flex:1;min-width:70px}.progress div{height:100%;width:0;background:var(--accent)}.details{font-size:12px;color:var(--muted);padding:6px 12px;line-height:1.5}.hide{display:none!important}.status{min-height:20px;color:var(--muted);font-size:12px}.foot{margin-top:12px;font-size:12px;color:var(--muted)}:focus-visible{outline:3px solid #d99748;outline-offset:2px}@media(max-width:850px){main{grid-template-columns:1fr;padding:12px;gap:12px}.sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}.scorepane{padding:12px}}@media(max-width:540px){.sidebar{grid-template-columns:1fr}.panel{padding:13px}header{padding:14px}header span{display:none}.scorehead h2{font-size:21px}}@media print{header,.sidebar,.toolbar,.foot,.status{display:none}main{display:block;padding:0}.scorepane{border:0}.measure{break-inside:avoid}.measurelist{grid-template-columns:1fr 1fr}}\n</style></head>\n<body><header><div><h1>Atelier de notation</h1><p>Formation musicale · Guitare classique · Contrebasse · Chant</p></div><span>Moteur commun 1.0</span></header>\n<main><aside class=\"sidebar\">\n<section class=\"panel\"><h2>Créer un exercice</h2><div class=\"field\"><label for=\"skill\">Compétence</label><select id=\"skill\"></select></div><div class=\"split\"><div class=\"field\"><label for=\"difficulty\">Difficulté</label><select id=\"difficulty\"><option value=\"1\">1 · Base</option><option value=\"2\">2 · Variation</option><option value=\"3\">3 · Défi</option></select></div><div class=\"field\"><label for=\"count\">Mesures</label><input id=\"count\" type=\"number\" min=\"1\" max=\"32\" value=\"8\"></div></div><button class=\"primary\" id=\"generate\" style=\"width:100%\">Nouvel exercice</button><p class=\"hint\">Exercices originaux, jamais des extraits de ton répertoire.</p></section>\n<section class=\"panel\"><h2>Ma partition</h2><div class=\"field\"><label for=\"file\">Importer MusicXML (.xml, .musicxml)</label><input type=\"file\" id=\"file\" accept=\".xml,.musicxml,text/xml,application/xml\"></div><div class=\"field hide\" id=\"partField\"><label for=\"part\">Partie</label><select id=\"part\"></select></div><div id=\"importStatus\" class=\"status\" role=\"status\">Le fichier reste dans ton navigateur.</div><p class=\"hint\">MusicXML non compressé, partie et première portée sélectionnées. Pas d’enregistrement automatique.</p></section>\n<section class=\"panel\"><h2>Aides à la lecture</h2><div class=\"field\"><label for=\"instrument\">Instrument</label><select id=\"instrument\"><option value=\"fm\">Solfège / chant</option><option value=\"guitare\">Guitare classique</option><option value=\"contrebasse\">Contrebasse</option></select></div><div class=\"field hide\" id=\"conventionField\"><label for=\"convention\">Octave des notes de la partition</label><select id=\"convention\"><option value=\"written\">Écrite (sonne une octave plus bas)</option><option value=\"sounding\">Réelle (sans transposition)</option></select></div><div class=\"field\"><label for=\"aids\">Niveau d’aide</label><select id=\"aids\"><option value=\"3\">3 · Toutes les aides</option><option value=\"2\">2 · Sans noms ni doigtés</option><option value=\"1\">1 · Portée et rythme</option><option value=\"0\">0 · Portée seule</option></select></div><label class=\"check\"><input type=\"checkbox\" id=\"showTab\" checked> Tablature / cordes</label><label class=\"check\"><input type=\"checkbox\" id=\"showRhythm\" checked> Visualisation rythmique</label><label class=\"check\"><input type=\"checkbox\" id=\"showNames\" checked> Noms des notes</label><label class=\"check\"><input type=\"checkbox\" id=\"showFingers\" checked> Doigtés / repères</label><p class=\"hint\">Descends progressivement de 3 à 0. Le texte des mesures reste accessible.</p></section>\n</aside><section class=\"scorepane\"><div class=\"scorehead\"><div><h2 id=\"scoreTitle\"></h2><p id=\"scoreMeta\"></p></div><button id=\"print\" title=\"Imprimer les mesures sélectionnées\">Imprimer</button></div><div class=\"toolbar\">\n<div class=\"field\"><label for=\"from\">De (n° de rang)</label><input type=\"number\" id=\"from\" min=\"1\" value=\"1\"></div><div class=\"field\"><label for=\"to\">À</label><input type=\"number\" id=\"to\" min=\"1\" value=\"8\"></div><button id=\"all\">Tout</button><div class=\"field\"><label for=\"tempo\">Tempo (noire/min)</label><div class=\"tempo\"><input id=\"tempo\" type=\"number\" min=\"30\" max=\"240\" value=\"72\"></div></div><button id=\"play\" class=\"primary\">▶ Suivre</button><button id=\"stop\" disabled>■ Arrêter</button><label class=\"check\"><input type=\"checkbox\" id=\"loop\" checked> Boucler</label><div class=\"progress\" aria-hidden=\"true\"><div id=\"progressBar\"></div></div></div>\n<div id=\"warnings\" class=\"warning hide\" role=\"status\"></div><div class=\"status\" id=\"playStatus\" aria-live=\"polite\">Défilement visuel silencieux : travaille au tempo de ton choix.</div><div id=\"measurelist\" class=\"measurelist\"></div><p id=\"legend\" class=\"foot\"></p></section></main>\n<script>\n/* Atelier musical — moteur de notation, v1.0. Sans dépendance ni son. */\nconst VERSION = '1.0.0';\nconst INSTRUMENTS = {\n  fm: {label:'Formation musicale',clef:'G',tuning:[],transpose:0},\n  guitare: {label:'Guitare classique',clef:'G',tuning:[64,59,55,50,45,40],transpose:-12},\n  contrebasse: {label:'Contrebasse',clef:'F',tuning:[43,38,33,28],transpose:-12}\n};\nconst STEPS = ['C','D','E','F','G','A','B'];\nconst NAMES = ['Do','Ré','Mi','Fa','Sol','La','Si'];\nconst SEMI = [0,2,4,5,7,9,11];\nconst TYPES = {whole:4,half:2,quarter:1,eighth:.5,'16th':.25,'32nd':.125};\nconst ch = (n,k) => Array.from(n?.children??[]).find(x=>x.localName===k);\nconst kids = (n,k) => Array.from(n?.children??[]).filter(x=>x.localName===k);\nconst val = (n,k,d='') => ch(n,k)?.textContent?.trim() || d;\nconst num = (n,k,d=0) => Number(val(n,k,String(d)));\nconst esc = s => String(s??'').replace(/[&<>\"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'})[x]);\nfunction pitch(step,octave,alter=0){\n  if(!STEPS.includes(step)||!Number.isInteger(octave)||!Number.isInteger(alter))throw Error('Hauteur non prise en charge.');\n  return {step,octave,alter,midi:12*(octave+1)+SEMI[STEPS.indexOf(step)]+alter};\n}\nconst noteName = p => p ? NAMES[STEPS.indexOf(p.step)]+({'-2':'♭♭','-1':'♭','0':'','1':'♯','2':'♯♯'}[p.alter]??'')+p.octave : 'Silence';\nconst diatonic = p => p.octave*7+STEPS.indexOf(p.step);\nfunction placements(p,instrument='guitare',convention='written'){\n  const inst=INSTRUMENTS[instrument];\n  if(!p||!inst)return [];\n  const sounding=p.midi+(convention==='written'?inst.transpose:0);\n  return inst.tuning.map((open,i)=>({string:i+1,fret:sounding-open})).filter(x=>x.fret>=0&&x.fret<=(instrument==='contrebasse'?12:19));\n}\nfunction annotate(score,instrument,convention='written'){\n  let prev=null;\n  return {...score,measures:score.measures.map(m=>{\n    const active=[];\n    return {...m,events:m.events.map(e=>{\n    if(!e.pitch)return {...e,placement:null};\n    const options=placements(e.pitch,instrument,convention);\n    const explicit=options.find(x=>x.string===e.technical?.string&&x.fret===e.technical?.fret);\n    const free=options.filter(x=>!active.some(a=>a.end>e.start+1e-8&&a.start<=e.start+1e-8&&a.string===x.string));\n    const chosen=(explicit&&free.includes(explicit)?explicit:null)??free.sort((a,b)=>{\n      const cost=x=>x.fret*.6+(prev?Math.abs(x.fret-prev.fret)+Math.abs(x.string-prev.string)*.5:0);\n      return cost(a)-cost(b);\n    })[0]??null;\n    if(chosen){prev=chosen;active.push({string:chosen.string,start:e.start,end:e.start+e.duration});}\n    const suggestedFinger=instrument==='guitare'&&chosen&&chosen.fret<=4?String(chosen.fret):null;\n    return {...e,placement:chosen,placementSource:explicit&&chosen===explicit?'import':'suggestion',alternatives:options,suggestedFinger};\n  })};})};\n}\nfunction parseMusicXML(xml,partIndex=0,Parser=globalThis.DOMParser){\n  if(!Parser)throw Error('DOMParser requis (navigateur).');\n  if(typeof xml!=='string'||xml.length>8_000_000)throw Error('Fichier XML absent ou trop volumineux (8 Mo max).');\n  if(/<!ENTITY/i.test(xml))throw Error('Entités XML personnalisées non autorisées.');\n  // Common MusicXML DOCTYPE is harmless; no external resource is needed.\n  const doc=new Parser().parseFromString(xml,'application/xml');\n  if(doc.getElementsByTagName('parsererror').length)throw Error('MusicXML invalide.');\n  const root=doc.documentElement;\n  if(root.localName!=='score-partwise')throw Error('Seul MusicXML score-partwise non compressé est pris en charge.');\n  const parts=kids(root,'part');\n  if(!parts.length||!parts[partIndex])throw Error('Partie introuvable.');\n  const names=kids(ch(root,'part-list'),'score-part');\n  const partList=parts.map((p,i)=>({id:p.getAttribute('id'),name:val(names.find(n=>n.getAttribute('id')===p.getAttribute('id')),'part-name','Partie '+(i+1))}));\n  const warnings=new Set();\n  let divisions=1, beats=4,beatType=4,clef='G',fifths=0,tempo=80;\n  const measures=kids(parts[partIndex],'measure').map((m,index)=>{\n    let cursor=0,lastOnset=0,events=[],max=0,staff=1;\n    const attrs=ch(m,'attributes');\n    if(attrs){\n      divisions=num(attrs,'divisions',divisions);\n      if(!(divisions>0))throw Error('Divisions invalides.');\n      const time=ch(attrs,'time'); beats=num(time,'beats',beats);beatType=num(time,'beat-type',beatType);\n      if(!Number.isFinite(beats)||beats<=0||!Number.isFinite(beatType)||beatType<=0)throw Error('Mesure irrégulière non prise en charge.');\n      const c=ch(attrs,'clef');clef=val(c,'sign',clef);fifths=num(ch(attrs,'key'),'fifths',fifths);\n      if(!['G','F'].includes(clef)){warnings.add('Clé autre que sol/fa : affichage en clé de sol.');clef='G';}\n      if(num(attrs,'staves',1)>1)warnings.add('Seule la première portée de la partie est affichée.');\n    }\n    for(const n of Array.from(m.children)){\n      if(n.localName==='direction'){\n        const t=ch(n,'sound')?.getAttribute('tempo');if(t&&Number(t)>0)tempo=Number(t);\n      }\n      if(n.localName==='backup'||n.localName==='forward'){\n        cursor+=(n.localName==='backup'?-1:1)*num(n,'duration')/divisions;\n        if(cursor<-.00001)throw Error('Retour temporel invalide.');\n        max=Math.max(max,cursor);continue;\n      }\n      if(n.localName!=='note')continue;\n      if(ch(n,'grace')){warnings.add('Ornements et notes de grâce ignorés.');continue;}\n      const chord=!!ch(n,'chord'), start=chord?lastOnset:cursor;\n      const duration=num(n,'duration')/divisions;\n      if(!Number.isFinite(duration)||duration<=0)throw Error('Durée MusicXML invalide.');\n      if(!chord){lastOnset=start;cursor+=duration;}\n      max=Math.max(max,start+duration);\n      staff=num(n,'staff',1);if(staff!==1)continue;\n      const pn=ch(n,'pitch'),rest=!!ch(n,'rest');\n      if(!pn&&!rest){warnings.add('Notes non déterminées ignorées.');continue;}\n      const p=pn?pitch(val(pn,'step'),num(pn,'octave'),num(pn,'alter')):null;\n      const tech=ch(ch(n,'notations'),'technical'), tuplet=ch(n,'time-modification');\n      if(ch(n,'beam'))warnings.add('Ligatures affichées en hampes et crochets indépendants.');\n      if(ch(m,'barline'))warnings.add('Reprises et renvois non développés : ordre écrit conservé.');\n      const type=val(n,'type',Object.keys(TYPES).find(k=>TYPES[k]===duration)||'quarter');\n      if(!TYPES[type])warnings.add('Valeurs très longues ou très courtes simplifiées graphiquement.');\n      events.push({id:index+'-'+events.length,start,duration,pitch:p,type,dots:kids(n,'dot').length,\n        voice:val(n,'voice','1'),accidental:val(n,'accidental'),tieStart:kids(n,'tie').some(x=>x.getAttribute('type')==='start'),\n        tieStop:kids(n,'tie').some(x=>x.getAttribute('type')==='stop'),\n        tuplet:tuplet?{actual:num(tuplet,'actual-notes'),normal:num(tuplet,'normal-notes')}:null,\n        technical:{string:num(tech,'string',0),fret:num(tech,'fret',-1),fingering:val(tech,'fingering')}});\n    }\n    return {number:m.getAttribute('number')??String(index+1),beats,beatType,clef,fifths,length:Math.max(max,m.getAttribute('implicit')==='yes'?0:beats*4/beatType),events};\n  });\n  if(!measures.length)throw Error('Aucune mesure trouvée.');\n  return {title:val(ch(root,'work'),'work-title',val(root,'movement-title','Partition importée')),partList,partIndex,tempo,measures,warnings:[...warnings],source:'import'};\n}\nconst EXERCISES = [\n  {id:'fm.notes.reconnaitre',label:'Lecture de notes — clé de sol',instrument:'fm',kind:'notes'},\n  {id:'fm.notes.continu',label:'Lecture continue',instrument:'fm',kind:'notes'},\n  {id:'fm.notes.fs',label:'Lecture — clé de fa',instrument:'fm',kind:'bass'},\n  {id:'fm.notes.registre',label:'Lignes supplémentaires',instrument:'fm',kind:'ledger'},\n  {id:'fm.rythme.pulse',label:'Pulsation — noires',instrument:'fm',kind:'pulse'},\n  {id:'fm.rythme.binaire',label:'Rythmes binaires',instrument:'fm',kind:'binary'},\n  {id:'fm.rythme.ternaire',label:'Rythmes ternaires (6/8 et triolets)',instrument:'fm',kind:'ternary'},\n  {id:'fm.rythme.syncopes',label:'Syncopes',instrument:'fm',kind:'sync'},\n  {id:'fm.rythme.mesures',label:'Mesures variées',instrument:'fm',kind:'meters'},\n  {id:'fm.chants.dechiffrage',label:'Chant — déchiffrage original',instrument:'fm',kind:'sing'},\n  {id:'gc.gammes',label:'Guitare — gamme de Do',instrument:'guitare',kind:'scale'},\n  {id:'gc.arpeges',label:'Guitare — arpèges de triade',instrument:'guitare',kind:'arpeggio'},\n  {id:'gc.main_gauche',label:'Guitare — déplacements',instrument:'guitare',kind:'scale'},\n  {id:'cb.lecture',label:'Contrebasse — lecture clé de fa',instrument:'contrebasse',kind:'bass'},\n  {id:'cb.positions',label:'Contrebasse — repérage sur le manche',instrument:'contrebasse',kind:'bass'},\n  {id:'chant.intervalles',label:'Chant — intervalles progressifs',instrument:'fm',kind:'sing'},\n  {id:'chant.justesse',label:'Chant — justesse et notes tenues',instrument:'fm',kind:'sing'}\n];\nconst makePitch = d => pitch(STEPS[((d%7)+7)%7],Math.floor(d/7));\nconst patternEvent = (dur,type,dots=0,rest=false,tuplet=null) => ({dur,type,dots,rest,tuplet});\nconst q=()=>patternEvent(1,'quarter'),e=()=>patternEvent(.5,'eighth'),h=()=>patternEvent(2,'half'),dq=()=>patternEvent(1.5,'quarter',1),s=()=>patternEvent(.25,'16th'),r=()=>patternEvent(.5,'eighth',0,true);\nfunction generateExercise(skillId,{count=8,difficulty=1,seed=Date.now()}={}){\n  const ex=EXERCISES.find(x=>x.id===skillId);if(!ex)throw Error('Compétence sans exercice automatique : importer un support personnel.');\n  count=Math.max(1,Math.min(32,Math.trunc(count)));difficulty=Math.max(1,Math.min(3,Math.trunc(difficulty)));\n  let state=Number(seed)>>>0;const rand=n=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return Math.floor(state/4294967296*n);};\n  const clef=ex.kind==='bass'?'F':'G';\n  let pos=0,prev=clef==='F'?23:30;\n  const measures=Array.from({length:count},(_,i)=>{\n    let beats=4,beatType=4,pat=[q(),q(),q(),q()];\n    if(ex.kind==='binary')pat=(difficulty===1?[[q(),e(),e(),q(),q()],[h(),e(),e(),q()]]:[[dq(),e(),s(),s(),e(),q()],[r(),e(),q(),e(),e(),q()]])[rand(2)];\n    if(ex.kind==='ternary'){\n      if(difficulty>1&&i%2){const t=()=>patternEvent(1/3,'eighth',0,false,{actual:3,normal:2});pat=[t(),t(),t(),q(),t(),t(),t(),q()];}\n      else {beats=6;beatType=8;pat=rand(2)?[dq(),e(),e(),e()]:[e(),e(),e(),dq()];}\n    }\n    if(ex.kind==='meters'){beats=[2,3,4][i%3];pat=Array.from({length:beats},q);}\n    if(ex.kind==='sync')pat=rand(2)?[e(),q(),e(),e(),q(),e()]:[r(),q(),e(),dq(),e()];\n    if(ex.kind==='sing'&&difficulty===1)pat=[h(),h()];\n    let start=0;\n    const events=pat.map((v,j)=>{\n      let d=30;\n      if(ex.kind==='scale'){d=28+[0,1,2,3,4,5,6,7,6,5,4,3,2,1][pos++%14];}\n      else if(ex.kind==='arpeggio'){d=[28,30,32,35][(pos++)%4];}\n      else if(ex.kind==='bass'){const pool=ex.instrument==='contrebasse'?[19,20,21,22,23,24,25,26]:[18,19,20,21,22,23,24,25,26];d=pool[rand(pool.length)];}\n      else if(ex.kind==='ledger')d=[26,27,28,29,30,38,39,40,41][rand(9)];\n      else if(ex.kind==='notes')d=28+rand(8+difficulty*2);\n      else if(ex.kind==='sing'){d=Math.max(28,Math.min(35,prev+rand(2*difficulty+1)-difficulty));prev=d;}\n      const event={id:i+'-'+j,start,duration:v.dur,type:v.type,dots:v.dots,pitch:v.rest?null:makePitch(d),voice:'1',technical:{},tuplet:v.tuplet};start+=v.dur;return event;\n    });\n    return {number:String(i+1),beats,beatType,clef,fifths:0,length:beats*4/beatType,events};\n  });\n  return {title:ex.label,skillId,instrument:ex.instrument,source:'original',tempo:72,measures,warnings:[],seed};\n}\nfunction sliceScore(score,from=1,to=score.measures.length){\n  return {...score,measures:score.measures.slice(Math.max(0,from-1),Math.max(from,to))};\n}\nfunction timeline(score){\n  let offset=0;return score.measures.flatMap(m=>{const out=m.events.map(e=>({...e,measure:m.number,at:offset+e.start}));offset+=m.length;return out;});\n}\nconst line=(x,y,x2,y2,stroke='currentColor',w=1)=>'<line x1=\"'+x+'\" y1=\"'+y+'\" x2=\"'+x2+'\" y2=\"'+y2+'\" stroke=\"'+stroke+'\" stroke-width=\"'+w+'\"/>';\nconst txt=(x,y,t,extra='')=>'<text x=\"'+x+'\" y=\"'+y+'\" '+extra+'>'+esc(t)+'</text>';\nconst keySigns={sharp:'♯',flat:'♭',natural:'♮','double-sharp':'𝄪','flat-flat':'𝄫'};\nfunction renderMeasure(m,{instrument='fm',aids=3,showTab=true,rhythm=true,showNames=true,showFingers=true,highlight=null}={}){\n  const inst=INSTRUMENTS[instrument]??INSTRUMENTS.fm, tab=showTab&&aids>=2&&inst.tuning.length;\n  const left=104+Math.abs(m.fifths)*11,top=74,space=14,bottom=top+4*space;\n  const times=[...new Set(m.events.map(e=>e.start))].sort((a,b)=>a-b);\n  const width=Math.max(440,Math.round(times.length*43+left+32),Math.round(m.length*85+left)),right=width-24;\n  const xAt=t=>left+(right-left-18)*t/Math.max(m.length,.25);\n  const tabTop=194,tabBottom=tabTop+(tab?inst.tuning.length-1:0)*20;\n  const ry=tab?tabBottom+67:204,height=ry+(rhythm&&aids>=1?68:0);\n  const base=m.clef==='F'?18:30; // G2 bottom for F, E4 bottom for G\n  const yAt=p=>bottom-(diatonic(p)-base)*space/2;\n  let out='<svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Mesure '+esc(m.number)+'\" viewBox=\"0 0 '+width+' '+height+'\" style=\"width:100%;min-width:0;display:block;font-family:system-ui,sans-serif\">';\n  out+=txt(12,21,'Mesure '+m.number,'font-size=\"12\" font-weight=\"600\" fill=\"currentColor\"');\n  for(let i=0;i<5;i++)out+=line(18,top+i*space,right,top+i*space);\n  out+=line(right,top,right,bottom);\n  out+=txt(24,m.clef==='F'?top+34:bottom-4,m.clef==='F'?'𝄢':'𝄞','font-size=\"63\" fill=\"currentColor\" font-family=\"Noto Music,Segoe UI Symbol,serif\"');\n  if(m.fifths){\n    const pattern=m.fifths>0?[8,5,9,6,3,7,4]:[4,7,3,6,2,5,1];\n    for(let i=0;i<Math.min(7,Math.abs(m.fifths));i++)out+=txt(54+i*11,bottom-(pattern[i]-(m.clef==='F'?2:0))*space/2+6,m.fifths>0?'♯':'♭','font-size=\"21\" fill=\"currentColor\"');\n  }\n  out+=txt(left-27,top+24,m.beats,'font-size=\"21\" font-weight=\"700\" fill=\"currentColor\" text-anchor=\"middle\"')+txt(left-27,top+47,m.beatType,'font-size=\"21\" font-weight=\"700\" fill=\"currentColor\" text-anchor=\"middle\"');\n  if(tab){inst.tuning.forEach((v,i)=>{out+=line(45,tabTop+i*20,right,tabTop+i*20,'#8796a6');out+=txt(10,tabTop+i*20+4,['Do','Do♯','Ré','Mi♭','Mi','Fa','Fa♯','Sol','Sol♯','La','Si♭','Si'][v%12],'font-size=\"11\" fill=\"currentColor\"');});}\n  if(rhythm&&aids>=1){\n    out+=txt(12,ry-15,'Rythme','font-size=\"11\" fill=\"currentColor\"');\n    const pulse=m.beatType===8&&m.beats%3===0?1.5:4/m.beatType;\n    for(let t=0;t<m.length-.00001;t+=pulse){out+=line(xAt(t)-9,ry-8,xAt(t)-9,ry+37,'#a8b4bf');out+=txt(xAt(t),ry+49,Math.round(t/pulse)+1,'font-size=\"11\" fill=\"currentColor\"');}\n  }\n  const accidentals=new Map();\n  for(const ev of m.events){\n    let x=xAt(ev.start),y=ev.pitch?yAt(ev.pitch):top+2*space;\n    const active=highlight!==null&&ev.start<=highlight+1e-6&&ev.start+ev.duration>highlight+1e-6;\n    const color=active?'#e26f24':'currentColor';\n    if(active)out+='<rect x=\"'+(x-12)+'\" y=\"28\" width=\"25\" height=\"'+(height-39)+'\" rx=\"8\" fill=\"#e26f24\" opacity=\".14\"/>';\n    if(ev.pitch){\n      for(let ly=bottom+space;ly<=y+.1;ly+=space)out+=line(x-11,ly,x+11,ly,color);\n      for(let ly=top-space;ly>=y-.1;ly-=space)out+=line(x-11,ly,x+11,ly,color);\n      const keyOrder=m.fifths>0?'FCGDAEB':'BEADGCF',initial=keyOrder.slice(0,Math.abs(m.fifths)).includes(ev.pitch.step)?Math.sign(m.fifths):0;\n      const k=ev.pitch.step+ev.pitch.octave,prior=accidentals.get(k)??initial;\n      const acc=keySigns[ev.accidental]??(ev.pitch.alter!==prior?({'-2':'𝄫','-1':'♭','0':'♮','1':'♯','2':'𝄪'}[ev.pitch.alter]??''):'');\n      if(acc)out+=txt(x-19,y+6,acc,'font-size=\"21\" fill=\"'+color+'\"');\n      accidentals.set(k,ev.pitch.alter);\n      const open=['whole','half'].includes(ev.type),up=y>=top+2*space,stemX=x+(up?6:-6),end=y+(up?-32:32);\n      out+='<ellipse cx=\"'+x+'\" cy=\"'+y+'\" rx=\"'+(ev.type==='whole'?8:6.5)+'\" ry=\"4.3\" transform=\"rotate(-16 '+x+' '+y+')\" fill=\"'+(open?'var(--paper,#fff)':color)+'\" stroke=\"'+color+'\" stroke-width=\"1.7\"/>';\n      if(ev.type!=='whole'){out+=line(stemX,y,stemX,end,color,1.5);const flags={'eighth':1,'16th':2,'32nd':3}[ev.type]??0;for(let f=0;f<flags;f++){const yy=end+(up?f*7:-f*7);out+='<path d=\"M '+stemX+' '+yy+' q '+(up?15:15)+' '+(up?10:-10)+' 8 '+(up?20:-20)+'\" fill=\"none\" stroke=\"'+color+'\" stroke-width=\"2\"/>';}}\n      for(let d=0;d<ev.dots;d++)out+='<circle cx=\"'+(x+12+d*5)+'\" cy=\"'+(y-3)+'\" r=\"2\" fill=\"'+color+'\"/>';\n      if(ev.tieStart)out+='<path d=\"M '+(x+5)+' '+(y+8)+' q 18 12 36 0\" fill=\"none\" stroke=\"'+color+'\"/>';\n      if(aids>=3&&showNames)out+=txt(x,166,noteName(ev.pitch),'font-size=\"11\" text-anchor=\"middle\" fill=\"'+color+'\"');\n      if(tab&&ev.placement){const py=tabTop+(ev.placement.string-1)*20;out+='<rect x=\"'+(x-11)+'\" y=\"'+(py-10)+'\" width=\"22\" height=\"19\" rx=\"4\" fill=\"var(--paper,#fff)\"/>'+txt(x,py+5,ev.placement.fret,'font-size=\"15\" font-weight=\"700\" text-anchor=\"middle\" fill=\"'+color+'\"');}\n      else if(tab)out+=txt(x,tabTop-8,'?', 'font-size=\"12\" fill=\"#c65e39\" text-anchor=\"middle\"');\n      if(tab&&aids>=3&&showFingers&&(ev.technical?.fingering||ev.suggestedFinger!==null&&ev.suggestedFinger!==undefined))out+=txt(x,tabBottom+18,ev.technical?.fingering||ev.suggestedFinger+'*','font-size=\"11\" fill=\"currentColor\" text-anchor=\"middle\"');\n    }else{\n      const rest={whole:'𝄻',half:'𝄼',quarter:'𝄽',eighth:'𝄾','16th':'𝄿','32nd':'𝅀'}[ev.type]??'𝄽';\n      out+=txt(x,y+8,rest,'font-size=\"28\" text-anchor=\"middle\" font-family=\"Noto Music,Segoe UI Symbol,serif\" fill=\"'+color+'\"');\n      for(let d=0;d<ev.dots;d++)out+='<circle cx=\"'+(x+12+d*5)+'\" cy=\"'+(y-3)+'\" r=\"2\" fill=\"'+color+'\"/>';\n    }\n    if(aids>=1&&rhythm){const w=Math.max(3,xAt(ev.start+ev.duration)-x-3);out+='<rect x=\"'+(x-8)+'\" y=\"'+(ry+(Number(ev.voice)-1||0)*13)+'\" width=\"'+w+'\" height=\"10\" rx=\"3\" fill=\"'+(ev.pitch?'#519c91':'none')+'\" stroke=\"#519c91\" '+(!ev.pitch?'stroke-dasharray=\"3 2\"':'')+'/>';if(ev.tuplet)out+=txt(x,ry+26,ev.tuplet.actual,'font-size=\"11\" fill=\"currentColor\"');}\n  }\n  return out+'</svg>';\n}\n\n<\/script>\n<script>\nconst $=id=>document.getElementById(id);\nlet score,xmlText='',annotated,selected=[],playing=false,frame=0,started=0,lastPaint=-1,activeIndex=-1;\nconst initialSkill=document.querySelector('meta[name=initial-skill]').content;\nfor(const ex of EXERCISES){let o=document.createElement('option');o.value=ex.id;o.textContent=ex.label;$('skill').append(o);}\nconst exactSkill=EXERCISES.some(e=>e.id===initialSkill);\nif(exactSkill)$('skill').value=initialSkill;\nelse if(initialSkill.startsWith('gc.'))$('skill').value='gc.gammes';\nelse if(initialSkill.startsWith('cb.'))$('skill').value='cb.lecture';\nelse if(initialSkill.startsWith('chant.'))$('skill').value='chant.justesse';\nconst clamp=(v,a,b)=>Math.max(a,Math.min(b,Number(v)||a));\nfunction stop(){playing=false;cancelAnimationFrame(frame);$('play').disabled=false;$('stop').disabled=true;$('progressBar').style.width='0%';activeIndex=-1;lastPaint=-1;}\nfunction resetRange(){const n=score.measures.length;$('from').max=n;$('to').max=n;$('from').value=1;$('to').value=n;$('tempo').value=clamp(score.tempo,30,240);}\nfunction make(){stop();score=generateExercise($('skill').value,{count:+$('count').value,difficulty:+$('difficulty').value});$('instrument').value=score.instrument;$('convention').value='written';$('partField').classList.add('hide');$('importStatus').textContent='Exercice original généré.';resetRange();render();}\nfunction importPart(index){stop();const candidate=parseMusicXML(xmlText,index);score=candidate;$('part').replaceChildren();candidate.partList.forEach((p,i)=>{const opt=document.createElement('option');opt.value=i;opt.textContent=p.name;$('part').append(opt);});$('part').value=index;$('partField').classList.toggle('hide',candidate.partList.length<2);$('importStatus').textContent=candidate.measures.length+' mesures importées. Vérifie l’instrument et la convention d’octave.';resetRange();render();}\nfunction options(highlight=null){return {instrument:$('instrument').value,aids:+$('aids').value,showTab:$('showTab').checked,rhythm:$('showRhythm').checked,showNames:$('showNames').checked,showFingers:$('showFingers').checked,highlight};}\nfunction render(){\n  const instrument=$('instrument').value;\n  $('conventionField').classList.toggle('hide',instrument==='fm');\n  const from=clamp(Math.trunc(+$('from').value),1,score.measures.length),to=clamp(Math.trunc(+$('to').value),from,score.measures.length);$('from').value=from;$('to').value=to;\n  annotated=annotate(score,instrument,$('convention').value);selected=sliceScore(annotated,from,to).measures;\n  $('scoreTitle').textContent=score.title;$('scoreMeta').textContent=(score.source==='import'?'MusicXML importé':'Exercice original')+' · '+score.measures.length+' mesures · '+INSTRUMENTS[instrument].label;\n  const warnings=[...score.warnings];if(instrument!=='fm'&&selected.some(m=>m.events.some(e=>e.pitch&&!e.placement)))warnings.push('Certaines notes sont hors de la plage de doigté proposée : repère « ? ».');\n  if(score.source==='import'&&selected.some(m=>m.events.some(e=>e.technical?.string&&e.placementSource!=='import')))warnings.push('Certains repères importés ne correspondent pas à l’accordage ou à la convention choisie.');\n  $('warnings').textContent=warnings.join(' · ');$('warnings').classList.toggle('hide',!warnings.length);\n  $('measurelist').replaceChildren(...selected.map((m,i)=>{\n    const node=document.createElement('article');node.className='measure';node.id='measure-'+i;\n    node.innerHTML=renderMeasure(m,options());\n    if(instrument!=='fm'&&+$('aids').value>=3&&$('showFingers').checked&&$('showTab').checked){\n      const details=document.createElement('div');details.className='details';const groups=[...new Set(m.events.filter(e=>e.placement).map(e=>'C'+e.placement.string+' · '+(instrument==='guitare'?'case ':'+')+e.placement.fret+(instrument==='contrebasse'?' demi-tons':'')+(e.placementSource==='import'?' (importé)':'')))];\n      const frets=m.events.filter(e=>e.placement&&e.placement.fret>0).map(e=>e.placement.fret);\n      const position=instrument==='guitare'&&frets.length?(Math.max(...frets)<=4?'Position I possible · ':'Zone de travail : cases '+Math.min(...frets)+'–'+Math.max(...frets)+' · '):'';\n      details.textContent=position+groups.join(' / ');node.append(details);\n    }return node;\n  }));\n  $('legend').textContent=instrument==='contrebasse'?'Contrebasse : chiffres = demi-tons au-dessus de la corde à vide, et non frettes ni positions conventionnelles. Les doigtés importés restent visibles au niveau 3.':instrument==='guitare'?'Guitare : chiffres sur les cordes = cases ; doigtés 0–4 marqués * = suggestions de première position. Les doigtés sans astérisque proviennent du fichier.':'La bande rythmique représente les durées réelles : les silences sont en pointillés. En 6/8 les pulsations sont des noires pointées.';\n}\nfunction refresh(){stop();render();$('playStatus').textContent='Prêt · mesures '+$('from').value+' à '+$('to').value;}\nfunction tick(now){\n  if(!playing)return;\n  const total=selected.reduce((sum,m)=>sum+m.length,0),bpm=clamp($('tempo').value,30,240),absolute=(now-started)*bpm/60000;\n  if(absolute>=total&&!$('loop').checked){stop();render();$('playStatus').textContent='Passage terminé.';return;}\n  const beat=absolute%total;let offset=0,i=0;\n  while(i<selected.length-1&&beat>=offset+selected[i].length){offset+=selected[i].length;i++;}\n  const local=beat-offset;\n  const key=i+':'+selected[i].events.filter(e=>e.start<=local&&e.start+e.duration>local).map(e=>e.id).join(',');\n  if(key!==lastPaint){if(activeIndex!==i&&activeIndex>=0){const prev=$('measure-'+activeIndex);prev.classList.remove('active');prev.querySelector('svg').outerHTML=renderMeasure(selected[activeIndex],options());}\n    const node=$('measure-'+i);node.classList.add('active');node.querySelector('svg').outerHTML=renderMeasure(selected[i],options(local));\n    if(activeIndex!==i){node.scrollIntoView({block:'nearest',behavior:'smooth'});$('playStatus').textContent='Mesure '+selected[i].number;}\n    activeIndex=i;lastPaint=key;\n  }\n  $('progressBar').style.width=(beat/total*100)+'%';frame=requestAnimationFrame(tick);\n}\n$('generate').onclick=make;\n$('file').onchange=async()=>{const file=$('file').files[0];if(!file)return;try{if(/\\.mxl$/i.test(file.name))throw Error('Décompresse le fichier .mxl et importe son MusicXML.');if(file.size>8_000_000)throw Error('Fichier trop volumineux.');const text=await file.text();parseMusicXML(text,0);xmlText=text;importPart(0);}catch(err){$('importStatus').textContent=err.message;}};\n$('part').onchange=()=>{try{importPart(+$('part').value);}catch(err){$('importStatus').textContent=err.message;}};\nfor(const id of ['from','to','instrument','convention','aids','showTab','showRhythm','showNames','showFingers','tempo'])$(id).onchange=refresh;\n$('all').onclick=()=>{$('from').value=1;$('to').value=score.measures.length;refresh();};\n$('play').onclick=()=>{refresh();playing=true;started=performance.now();$('play').disabled=true;$('stop').disabled=false;frame=requestAnimationFrame(tick);};\n$('stop').onclick=refresh;$('print').onclick=()=>{refresh();window.print();};make();\nif(initialSkill&&!exactSkill)$('importStatus').textContent='Pas encore d’exercice automatique pour '+initialSkill+' : importe ta partition. Un exercice voisin est affiché en attendant.';\n<\/script></body></html>\n";
 function openNotationEngine(skill=''){
-  ChantMemoryUI.stop();MetroUI.stop();CompingUI.stop();
+  JazzUI.stop();ChantMemoryUI.stop();MetroUI.stop();CompingUI.stop();
   const allowed=/^[a-z0-9._]+$/.test(skill)?skill:'';
   document.getElementById('notationEngineFrame').srcdoc=NOTATION_ENGINE_HTML.replace('name="initial-skill" content=""','name="initial-skill" content="'+allowed+'"');
   document.getElementById('notationEngineDialog').showModal();
@@ -2457,7 +2726,7 @@ const AD=(()=>{
  return {open};
 })();
 $('adaptiveOpen').onclick=()=>AD.open();
-function openAdaptiveBlock(){ChantMemoryUI.stop();MetroUI.stop();CompingUI.stop();const b=db.session?.plan.blocks[activeIndex];if(b&&Adaptive.modeFor(b.skillId))AD.open(b);}
+function openAdaptiveBlock(){JazzUI.stop();ChantMemoryUI.stop();MetroUI.stop();CompingUI.stop();const b=db.session?.plan.blocks[activeIndex];if(b&&Adaptive.modeFor(b.skillId))AD.open(b);}
 
 // Ce module tourne dans le scope de l'Atelier; AudioAnalysis est le noyau DSP.
 const AudioLab=(()=>{
@@ -2537,7 +2806,7 @@ const AudioLab=(()=>{
  return {open};
 })();
 $('audioOpen').onclick=()=>AudioLab.open();
-function openAudioBlock(){ChantMemoryUI.stop();MetroUI.stop();CompingUI.stop();const b=db.session?.plan.blocks[activeIndex];if(b?.type==='exercise')AudioLab.open(b);}
+function openAudioBlock(){JazzUI.stop();ChantMemoryUI.stop();MetroUI.stop();CompingUI.stop();const b=db.session?.plan.blocks[activeIndex];if(b?.type==='exercise')AudioLab.open(b);}
 
 const ProgressEngine=(()=>{
 // Atelier musical : calculs du tableau longitudinal. Aucun état modifié.
@@ -3443,7 +3712,7 @@ const PulseClock=(()=>{
       for(let k=0;k<64&&cfg.zero+scheduled*cfg.interval<time+120;k++,scheduled++){
        const n=scheduled;if(cfg.zero+n*cfg.interval<time-40)continue;
        if(cfg.limit>0&&cfg.zero+n*cfg.interval>=cfg.startAt+cfg.limit*1000)continue;
-       const p=step(cfg,n);if(p.audible)beep(r.audio,Math.max(r.audio.currentTime+.005,audioZero+n*cfg.interval/1000),p.accent,p.main);
+       const p=step(cfg,n),when=Math.max(r.audio.currentTime+.005,audioZero+n*cfg.interval/1000);if(p.audible&&cfg.click!==false)beep(r.audio,when,p.accent,p.main);handlers.schedule?.(r.audio,when,p);
       }
      }
      if(index>=0&&index!==last){last=index;handlers.step?.(step(cfg,index));}
@@ -3670,6 +3939,151 @@ const ChantMemoryUI=(()=>{
  $('workDialog').addEventListener('close',()=>{release();panel=null;context=null;});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAudio();});
  return {card,mount,stop:stopAudio,applies:C.eligible};
+})();
+
+
+/* Improvisation et formation générale jazz : pas de corpus musical public.
+   Le morceau, le brouillon et le résultat restent ceux de l'atelier. */
+const JazzUI=(()=>{
+ const C=JazzCore;
+ let panel=null,context=null,parsed=null,seq=[],position=0,run=null,lastRun=null,selected=null,playedTotal=0,lastNeckKey='',lastMeasuresKey='';
+ const el=id=>{const e=$(id);return e&&panel?.contains(e)?e:null;};
+ const applies=b=>b?.type==='exercise'&&(/^fm\.jazz\./.test(b.skillId)||b.skillId==='ga.accords.renversements');
+ const opt=(v,n)=>'<option value="'+esc(v)+'">'+esc(n)+'</option>';
+ function card(b,match){
+  const has=!!match,source=has?(match.part??match.piece):null;
+  return '<section class="tool-panel jazz-panel" id="jazzPanel"><h3>Formation jazz — harmonie & improvisation</h3>'+(has?'<p><b>'+esc(match.piece.title)+'</b>'+(match.part?' · '+esc(match.part.label):'')+'</p>':'<p>Exercice harmonique libre (pas une transcription de standard). Pour rattacher tes résultats à un titre, active-le dans le répertoire jazz.</p><button class="secondary" type="button" id="jazzRep">Ouvrir les standards du cours</button>')+
+   '<details id="jazzGridDetails" '+(!source?.jazzGrid?'open':'')+'><summary>Grille et tonalité</summary><label class="cp-field" for="jazzGrid">Accords fournis par toi — une mesure par barre<textarea id="jazzGrid" rows="3" maxlength="5000" placeholder="Exercice : Dm7 | G7 | Cmaj7 | Cmaj7"></textarea></label><p class="muted">Sépare les mesures avec | ou un saut de ligne. _ prolonge le temps, % répète une mesure. 64 mesures au maximum. Aucun standard n’est reconstitué automatiquement.</p>'+
+   '<div class="cp-fields"><label class="cp-field" for="jazzMeter">Mesure<select id="jazzMeter">'+Object.keys(C.METERS).map(x=>opt(x,x)).join('')+'</select></label><label class="cp-field" for="jazzBpm">Tempo <span id="jazzUnit"></span><input id="jazzBpm" type="number" min="20" max="300" step="1" value="60"></label><label class="cp-field" for="jazzTonic">Tonique<select id="jazzTonic">'+opt('','Non fixée')+Array.from({length:12},(_,i)=>opt(i,C.noteName(i,false,false))).join('')+'</select></label><label class="cp-field" for="jazzMode">Mode<select id="jazzMode">'+opt('major','Majeur')+opt('minor','Mineur')+'</select></label></div>'+
+   '<div class="study-actions"><button type="button" class="secondary" id="jazzApply">Appliquer la grille</button>'+(has?'<button type="button" class="secondary" id="jazzSave">Enregistrer dans ce morceau</button>':'<button type="button" class="secondary" id="jazzExercise">Charger exercice VI–II–V–I</button>')+'</div><p class="muted" id="jazzGridStatus" role="status"></p></details>'+
+   '<div class="cp-fields"><label class="cp-field" for="jazzInstrument">Instrument<select id="jazzInstrument">'+opt('guitar','Guitare')+opt('bass','Contrebasse / basse')+opt('voice','Voix / théorie')+'</select></label><label class="cp-field" for="jazzGrade">Contrainte<select id="jazzGrade">'+C.GRADES.map((g,i)=>opt(i,g.label)).join('')+'</select></label></div><p class="muted" id="jazzInstruction"></p>'+
+   '<div class="jazz-chords"><div><small>Accord actuel</small><strong id="jazzCurrent">—</strong><span id="jazzRole"></span></div><div><small>Accord suivant</small><strong id="jazzNext">—</strong><span id="jazzPosition"></span></div></div><div class="jazz-grid" id="jazzMeasures"></div>'+
+   '<div class="jazz-neck" id="jazzNeck"></div><p id="jazzLegend" class="muted">Vert : fondamentale · orange : tierce / septième · bleu : autre note d’accord · gris : gamme · violet : approche</p><div id="jazzExplain" class="jazz-explain" role="status">Choisis une note pour comprendre sa fonction.</div>'+
+   '<div class="cp-fields"><label class="cp-field" for="jazzFirst">Boucle de mesure<input id="jazzFirst" type="number" step="1" min="1" value="1"></label><label class="cp-field" for="jazzLast">à mesure<input id="jazzLast" type="number" step="1" min="1" value="1"></label></div><div class="jazz-checks"><label><input id="jazzClick" type="checkbox" checked> Clic</label><label><input id="jazzBass" type="checkbox" checked> Basse two feel</label><label><input id="jazzPad" type="checkbox" checked> Accords</label><label><input id="jazzAlternate" type="checkbox"> Un tour écoute / un tour jeu</label></div>'+
+   '<div class="study-actions"><button class="secondary" type="button" id="jazzPrev">← Accord</button><button class="primary" type="button" id="jazzStart">Démarrer</button><button class="secondary" type="button" id="jazzForward">Accord →</button></div><p id="jazzStatus" class="muted" role="status"></p><button type="button" class="secondary" id="jazzReport" disabled>Reporter le travail au bilan</button><p class="muted">Un décompte, puis la grille fournie. L’écoute et la pratique ne constituent pas une mesure automatique de ta maîtrise.</p></section>';
+ }
+ function set(id,s){const e=el(id);if(e)e.textContent=s;}
+ function settings(){
+  const t=el('jazzTonic')?.value??'';
+  return {grid:el('jazzGrid').value.trim(),meter:el('jazzMeter').value,bpm:Number(el('jazzBpm').value),tonic:t===''?null:Number(t),mode:el('jazzMode').value};
+ }
+ function load(x){
+  el('jazzGrid').value=x.grid;el('jazzMeter').value=x.meter;el('jazzBpm').value=String(x.bpm);el('jazzTonic').value=x.tonic===null?'':String(x.tonic);el('jazzMode').value=x.mode;
+ }
+ function current(){return seq[position]?.accord??null;}
+ function upcoming(){return C.next(seq,position);}
+ function tone(audio,t,midi,duration,vol,kind='sine'){
+  const o=audio.createOscillator(),g=audio.createGain();o.type=kind;o.frequency.value=440*2**((midi-69)/12);
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+Math.max(.04,duration));
+  o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+Math.max(.05,duration)+.015);
+ }
+ function accomp(audio,when,p,c){
+  if(p.isCount||!p.main)return;
+  const n=p.bar*c.beats+Math.floor(p.inside/c.div),index=n%seq.length,row=seq[index],a=row.accord,listen= !c.alternate||Math.floor(n/seq.length)%2===0;
+  if(!listen)return;
+  const beat=60/c.bpm;
+  if(c.bass&&(row.beat===0||row.beat===Math.floor(c.beats/2))){
+   const pc=row.beat===0?a.bass:(a.iv.includes(7)?(a.pc+7)%12:a.bass);
+   tone(audio,when,36+pc,beat*.68,.12,'triangle');
+  }
+  if(c.pad&&(index===0||row.beat===0||a!==seq[index-1]?.accord)){
+   let count=1;while(index+count<seq.length&&seq[index+count].bar===row.bar&&seq[index+count].accord===a)count++;
+   for(const pc of a.notes.slice(0,5))tone(audio,when,60+pc,Math.min(3,beat*count*.85),.025,'sine');
+  }
+ }
+ function closeRun(reason='Arrêté.'){
+  if(!run)return;const r=run;run=null;PulseClock.stop(r);
+  const elapsed=r.startAt==null?0:Math.max(0,Math.floor((performance.now()-r.startAt)/1000));
+  if(elapsed){playedTotal+=elapsed;lastRun={seconds:elapsed,bpm:r.bpm,meter:r.meter,first:r.first,last:r.last,grade:r.grade,instrument:r.instrument,unit:C.METERS[r.meter][1]};}
+  if(el('jazzStart'))el('jazzStart').textContent='Démarrer';if(el('jazzReport'))el('jazzReport').disabled=!lastRun;set('jazzStatus',reason+(elapsed?' '+elapsed+' s au chrono.':''));
+  lock(false);if(panel?.isConnected)render();
+ }
+ function lock(on){for(const id of ['jazzGrid','jazzMeter','jazzBpm','jazzTonic','jazzMode','jazzApply','jazzSave','jazzExercise','jazzInstrument','jazzGrade','jazzFirst','jazzLast','jazzPrev','jazzForward','jazzClick','jazzBass','jazzPad','jazzAlternate']){const e=el(id);if(e)e.disabled=on;}}
+ function dimensions(){
+  const first=Number(el('jazzFirst').value),last=Number(el('jazzLast').value);
+  return {first,last};
+ }
+ function reslice(){
+  const x=settings(),{first,last}=dimensions();seq=C.timeline(parsed,x.meter,first,last);position=0;
+  if(!seq.length){set('jazzStatus','Limites invalides. Choisis des mesures comprises dans la grille.');el('jazzStart').disabled=true;}else{el('jazzStart').disabled=false;set('jazzStatus','Prêt.');}
+  render();
+ }
+ function apply(save=false){
+  closeRun();const x=settings(),r=C.parse(x.grid,x.meter);
+  if(r.erreur||!C.val(x)){parsed=null;seq=[];position=0;set('jazzGridStatus',r.erreur??'Tempo ou tonalité invalide.');el('jazzStart').disabled=true;render();return false;}
+  parsed=r;el('jazzFirst').max=el('jazzLast').max=String(r.mesures.length);el('jazzFirst').value='1';el('jazzLast').value=String(r.mesures.length);
+  set('jazzUnit','('+C.METERS[x.meter][1]+')');set('jazzGridStatus',r.mesures.length+' mesure(s) chargée(s).');
+  reslice();
+  if(save&&context?.match){
+   // Store private user-entered harmony on the actual piece or passage, never in the published source.
+   const target=context.match.part??context.match.piece,previous=target.jazzGrid;
+   target.jazzGrid={...x};
+   if(!saveData()){if(previous===undefined)delete target.jazzGrid;else target.jazzGrid=previous;set('jazzGridStatus','Sauvegarde impossible. Grille seulement utilisée dans ce bloc.');return false;}
+   set('jazzGridStatus','Grille enregistrée dans ce '+(context.match.part?'passage.':'morceau.'));
+  }
+  return true;
+ }
+ function saveData(){return save();}
+ function explain(n){
+  selected=n;const a=current(),b=upcoming();if(!a)return;
+  const r=C.role(n,a),q=b?C.role(n,b):null,v=C.resolution(n,a,b);
+  el('jazzExplain').innerHTML='<b>'+esc(C.chordName(n,a))+' — '+esc(a.sym)+'</b><p>'+esc(r.name+(r.inside?' · note d’accord':' · hors accord'))+'</p>'+
+   (q?'<p>Sur '+esc(b.sym)+' : '+esc(q.name+(q.inside?' · note commune':' · tension potentielle'))+'.</p>':'')+
+   (v&&b?'<p>Vers '+esc(b.sym)+' : '+esc(C.chordName(v.pc,b))+' ('+esc(v.role.name)+') — '+(v.delta===0?'note conservée':esc(Math.abs(v.delta)+' demi-ton'+(Math.abs(v.delta)>1?'s':'')+(v.delta>0?' vers l’aigu':' vers le grave')))+'.</p>':'');
+ }
+ function neck(){
+  const a=current(),b=upcoming(),inst=el('jazzInstrument').value,grade=Number(el('jazzGrade').value),x=settings();
+  set('jazzInstruction',C.GRADES[grade].help+(grade>=4&&x.tonic===null?' Choisis un centre tonal pour afficher la gamme ; les notes d’accord restent indépendantes.':''));
+  if(!a){lastNeckKey='';el('jazzNeck').innerHTML='<p class="muted">Saisis une grille pour afficher les notes.</p>';return;}
+  const key=[a.sym,b?.sym,inst,grade,x.tonic,x.mode].join('|');if(lastNeckKey===key)return;lastNeckKey=key;
+  const cell=(n,extra='')=>{const k=C.mark(n,a,b,grade,x.tonic,x.mode);return '<button type="button" class="jazz-note '+(k?'jazz-'+k:'')+'" data-jazz-pc="'+(n%12)+'" aria-label="'+esc(C.chordName(n,a))+' '+esc(extra)+'">'+(k?esc(C.chordName(n,a)):'·')+'</button>';};
+  if(inst==='voice'){el('jazzNeck').innerHTML='<div class="jazz-pcs">'+Array.from({length:12},(_,i)=>cell(i)).join('')+'</div>';}
+  else{const tunes=C.TUNINGS[inst];el('jazzNeck').innerHTML='<div class="jazz-neck-scroll"><div class="jazz-neck-table"><span></span>'+Array.from({length:13},(_,i)=>'<small>'+i+'</small>').join('')+tunes.map(n=>'<b>'+esc(C.chordName(n,a))+'</b>'+Array.from({length:13},(_,f)=>cell(n+f,(inst==='bass'?'demi-ton ':'case ')+f)).join('')).join('')+'</div></div>'+(inst==='bass'?'<p class="muted">Les chiffres sont des demi-tons depuis la corde à vide, pas des cases ni des doigtés de contrebasse.</p>':'');}
+  if(selected!==null)explain(selected);
+ }
+ function render(){
+  const a=current(),b=upcoming(),row=seq[position];set('jazzCurrent',a?.sym??'—');set('jazzNext',b?.sym??'—');set('jazzPosition',row?'Mesure '+row.bar+' · temps '+(row.beat+1):'');
+  const x=settings();set('jazzRole',a&&x.tonic!==null?'Fondamentale à '+((a.pc-x.tonic+12)%12)+' demi-ton(s) du centre choisi':'');
+  const key=parsed?x.grid+'|'+x.meter+'|'+row?.bar+'|'+!!run:'';if(parsed&&lastMeasuresKey!==key){lastMeasuresKey=key;el('jazzMeasures').innerHTML=parsed.mesures.map((m,i)=>'<button type="button" class="secondary jazz-measure '+(row?.bar===i+1?'jazz-now':'')+'" data-jazz-bar="'+(i+1)+'" '+(run?'disabled':'')+'><small>'+esc(parsed.sections[i])+' · '+(i+1)+'</small><b>'+esc(m.map(y=>y.sym).filter((v,j,arr)=>j===0||arr[j-1]!==v).join(' / '))+'</b></button>').join('');}
+  else if(!parsed){lastMeasuresKey='';el('jazzMeasures').innerHTML='';}
+  if(!a){selected=null;el('jazzExplain').textContent='Choisis une note pour comprendre sa fonction.';}neck();
+ }
+ function move(dir){
+  if(!seq.length||run)return;const a=current();for(let n=1;n<=seq.length;n++){const i=(position+dir*n+seq.length)%seq.length;if(seq[i].accord!==a&&seq[i].accord.sym!==a.sym){position=i;break;}}render();
+ }
+ async function start(){
+  if(run){closeRun();render();return;}if(!seq.length)return;
+  const x=settings();if(!C.val(x)){set('jazzStatus','Applique d’abord les réglages valides.');return;}
+  const limits=dimensions(),beats=C.METERS[x.meter][0],bass=el('jazzBass').checked,pad=el('jazzPad').checked,click=el('jazzClick').checked,alternate=el('jazzAlternate').checked;
+  const c={...limits,bpm:x.bpm,meter:x.meter,beats,div:1,mode:click||bass||pad?'beats':'visual',click,bass,pad,alternate,limit:0,countIn:1,startAt:null,grade:Number(el('jazzGrade').value),instrument:el('jazzInstrument').value};
+  MetroUI.stop();ChantMemoryUI.stop();run=c;position=0;lock(true);el('jazzStart').textContent='Arrêter';set('jazzStatus','Décompte d’une mesure.');
+  try{await PulseClock.start(c,{schedule:(audio,when,p)=>{if(run===c)accomp(audio,when,p,c);},step:p=>{if(run!==c)return;if(p.isCount){set('jazzStatus','Décompte · temps '+(p.inside+1));return;}const n=p.bar*c.beats+p.inside;position=n%seq.length;render();set('jazzStatus','Tour '+(Math.floor(n/seq.length)+1)+(c.alternate?(Math.floor(n/seq.length)%2===0?' · j’écoute':' · je joue, sans accompagnement'):'')+' · mesure '+seq[position].bar);},end:r=>{if(run===c){closeRun(r);render();}}});}
+  catch(e){if(run===c){closeRun('Son indisponible : désactive les pistes pour le mode visuel.');render();}}
+ }
+ function report(){
+  if(!lastRun||!context)return;const f=$('workNote'),bpm=$('workBpm'),r=lastRun;
+  if(f){f.value+=(f.value?'\n':'')+'[Jazz] '+C.GRADES[r.grade].label+' · '+({guitar:'guitare',bass:'basse',voice:'voix / théorie'}[r.instrument])+' · mesures '+r.first+'–'+r.last+' · '+r.bpm+' BPM ('+r.unit+') · '+playedTotal+' s de travail minuté. Auto-évaluation à renseigner.';f.dispatchEvent(new Event('input'));}
+  const expected=(context.match?.part?.study??(!context.match?.part?context.match?.piece?.study:null))?.beatUnit??'noire';
+  if(bpm&&r.unit===expected){bpm.value=String(r.bpm);bpm.dispatchEvent(new Event('input'));}
+  lastRun=null;playedTotal=0;el('jazzReport').disabled=true;set('jazzStatus','Travail reporté au bilan. Évalue le résultat et la durée réellement pratiquée.');
+ }
+ function mount(b,match){
+  closeRun();panel=$('jazzPanel');context=null;parsed=null;seq=[];position=0;selected=null;lastRun=null;playedTotal=0;lastNeckKey='';lastMeasuresKey='';if(!panel)return;
+  context={b,match};const src=match?(match.part??match.piece):null,x=src?.jazzGrid;
+  load(x&&C.val(x)?x:match?{grid:'',meter:'4/4',bpm:src.target??60,tonic:null,mode:'major'}:C.TRAINING);
+  if(b.skillId==='ga.accords.renversements')el('jazzGrade').value='2';else el('jazzGrade').value='0';
+  if(el('jazzRep'))el('jazzRep').onclick=()=>{$('workDialog').close();$('repFilter').value='jazz';$('repOpen').click();};
+  el('jazzApply').onclick=()=>apply();if(el('jazzSave'))el('jazzSave').onclick=()=>apply(true);if(el('jazzExercise'))el('jazzExercise').onclick=()=>{load(C.TRAINING);apply();};
+  for(const id of ['jazzGrid','jazzMeter','jazzTonic','jazzMode','jazzBpm'])el(id).oninput=()=>{closeRun();parsed=null;seq=[];position=0;el('jazzStart').disabled=true;set('jazzGridStatus','Réglages modifiés : applique la grille avant de jouer.');render();};
+  el('jazzFirst').onchange=reslice;el('jazzLast').onchange=reslice;el('jazzInstrument').onchange=neck;el('jazzGrade').onchange=neck;
+  el('jazzPrev').onclick=()=>move(-1);el('jazzForward').onclick=()=>move(1);el('jazzStart').onclick=start;el('jazzReport').onclick=report;
+  el('jazzNeck').onclick=e=>{const q=e.target.closest('[data-jazz-pc]');if(q)explain(Number(q.dataset.jazzPc));};
+  el('jazzMeasures').onclick=e=>{const q=e.target.closest('[data-jazz-bar]');if(!q||run)return;const i=seq.findIndex(x=>x.bar===Number(q.dataset.jazzBar));if(i>=0){position=i;render();}};
+  if(el('jazzGrid').value.trim())apply();else{el('jazzStart').disabled=true;set('jazzGridStatus','Ajoute les accords de ton support de cours.');render();}
+ }
+ $('workDialog').addEventListener('close',()=>{closeRun();panel=null;context=null;});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)closeRun('Entraînement interrompu : écran masqué.');});
+ return {applies,card,mount,stop:closeRun};
 })();
 
 /* Les données importées restent locales et, si activée, dans la synchronisation privée. */
@@ -3950,7 +4364,7 @@ const PWA=(()=>{
   el('pwaManual').hidden=standalone();
   el('pwaUpdate').hidden=!waiting;
   el('pwaCheck').disabled=!registration;
-  el('pwaUpdateInfo').textContent=waiting?'Nouvelle version prête. Termine ta séance avant de l’appliquer.':'Version 16.2 · les mises à jour sont vérifiées à l’ouverture.';
+  el('pwaUpdateInfo').textContent=waiting?'Nouvelle version prête. Termine ta séance avant de l’appliquer.':'Version 16.3 · les mises à jour sont vérifiées à l’ouverture.';
  }
  function open(){if(el('moreDialog').open)el('moreDialog').close();if(!D.open)D.showModal();render();}
  el('pwaOpen').onclick=open;
@@ -3977,6 +4391,63 @@ const PWA=(()=>{
  }
  return {start};
 })();
+/* Rapport local de travail : jamais une note académique ni un envoi automatique. */
+const TeacherReportCore=(()=>{
+ const jazz='Formation générale jazz';
+ const outcomes={not_assessed:'Non évalué',difficult:'Difficile',assisted:'Avec aide',success:'Réussi',transfer:'Transfert'};
+ const dateOK=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
+ const subject=h=>h.skillId.startsWith('fm.jazz.')?jazz:h.domain;
+ function build(history,resolve,labels,filters){
+  const {from,to,domain='',piece='',notes=false}=filters;
+  if(!dateOK(from)||!dateOK(to)||from>to)throw Error('Choisis une période valide.');
+  const rows=(history??[]).filter(h=>h&&dateOK(h.date)&&h.date>=from&&h.date<=to&&typeof h.skillId==='string'&&typeof h.taskId==='string'&&typeof h.domain==='string'&&Number.isFinite(h.minutes)&&h.minutes>0&&Object.hasOwn(outcomes,h.outcome)).map(h=>({h,match:resolve(h.taskId)})).filter(({h,match})=>(!domain||subject(h)===domain)&&(!piece||match?.piece.id===piece)).sort((a,b)=>a.h.date.localeCompare(b.h.date));
+  const result={count:rows.length,days:new Set(rows.map(r=>r.h.date)).size,minutes:0,counts:Object.fromEntries(Object.keys(outcomes).map(k=>[k,0])),groups:[],comments:[]},groups=new Map();
+  for(const {h,match} of rows){
+   const key=h.taskId,title=match?match.piece.title+(match.part?' — '+match.part.label:' — intégralité'):(labels[h.skillId]??h.skillId);
+   if(!groups.has(key))groups.set(key,{title,subject:subject(h),minutes:0,count:0,latest:null,bpm:null,difficulties:0});
+   const g=groups.get(key);g.minutes+=h.minutes;g.count++;g.latest={date:h.date,outcome:outcomes[h.outcome]};if(['difficult','assisted'].includes(h.outcome))g.difficulties++;
+   if(Number.isFinite(h.repertoireBpm)&&h.repertoireBpm>0)g.bpm={value:h.repertoireBpm,date:h.date};
+   result.minutes+=h.minutes;result.counts[h.outcome]++;
+   if(notes&&typeof h.note==='string'&&h.note.trim())result.comments.push({title,date:h.date,text:h.note});
+  }
+  result.groups=[...groups.values()].sort((a,b)=>a.subject.localeCompare(b.subject)||a.title.localeCompare(b.title));
+  return result;
+ }
+ return {build,outcomes,subject,jazz};
+})();
+const TeacherReportUI=(()=>{
+ const D=$('teacherReportDialog'),C=TeacherReportCore;
+ const labels=Object.fromEntries(REF.competencies.map(c=>[c.id,c.label]));
+ const opt=(v,n)=>'<option value="'+esc(v)+'">'+esc(n)+'</option>';
+ const fmt=d=>d.split('-').reverse().join('/');
+ const mins=n=>Math.round(n*10)/10;
+ let report='';
+ function render(){
+  try{
+   const domain=$('teacherDomain').value,piece=$('teacherPiece').value,from=$('teacherFrom').value,to=$('teacherTo').value,notes=$('teacherNotes').checked;
+   const r=C.build(db.state.history,id=>repertoireTarget(repData(),id),labels,{domain,piece,from,to,notes});
+   const title=piece?repData().pieces.find(p=>p.id===piece)?.title??'Morceau sélectionné':'Tous les morceaux et exercices';
+   report='<h1>Rapport de travail musical</h1><p>'+esc(domain||'Toutes les matières')+' · '+esc(title)+'<br>'+fmt(from)+' – '+fmt(to)+'</p><p><strong>'+mins(r.minutes)+' min</strong> · '+r.count+' blocs travaillés · '+r.days+' jours de pratique</p><p>'+Object.entries(r.counts).map(([k,v])=>esc(C.outcomes[k])+': '+v).join(' · ')+'</p><p><small>Bilan de pratique déclaré par l’élève ; les résultats ne constituent pas une note du professeur.</small></p>';
+   report+=r.groups.length?'<div class="teacher-table"><table><thead><tr><th>Travail</th><th>Durée / blocs</th><th>Dernier résultat</th><th>Dernier tempo saisi</th><th>À consolider</th></tr></thead><tbody>'+r.groups.map(g=>'<tr><td>'+esc(g.title)+'<br><small>'+esc(g.subject)+'</small></td><td>'+mins(g.minutes)+' min / '+g.count+'</td><td>'+esc(g.latest.outcome)+'<br>'+fmt(g.latest.date)+'</td><td>'+(g.bpm?g.bpm.value+' BPM<br>'+fmt(g.bpm.date):'—')+'</td><td>'+g.difficulties+' bloc(s) difficile(s) ou avec aide</td></tr>').join('')+'</tbody></table></div>':'<p>Aucun travail enregistré pour cette sélection.</p>';
+   if(r.comments.length)report+='<h2>Commentaires de séance</h2><ul>'+r.comments.map(x=>'<li><strong>'+fmt(x.date)+' · '+esc(x.title)+'</strong><br>'+esc(x.text)+'</li>').join('')+'</ul>';
+   $('teacherPreview').innerHTML=report;
+  }catch(e){report='';$('teacherPreview').textContent=e.message;}
+  $('teacherExport').disabled=$('teacherPrint').disabled=!report;
+ }
+ function open(){
+  const domains=[...new Set([...DOMAINS,C.jazz,...db.state.history.filter(h=>typeof h?.skillId==='string'&&typeof h.domain==='string').map(C.subject)])];
+  $('teacherDomain').innerHTML=opt('','Toutes les matières')+domains.map(x=>opt(x,x)).join('');
+  $('teacherPiece').innerHTML=opt('','Tous les morceaux et exercices')+[...repData().pieces].sort((a,b)=>a.title.localeCompare(b.title)).map(p=>opt(p.id,p.title+(p.status==='archived'?' (archivé)':''))).join('');
+  const now=dateNow();$('teacherTo').value=now;$('teacherFrom').value=new Date(Date.parse(now+'T00:00:00Z')-29*86400000).toISOString().slice(0,10);$('teacherNotes').checked=false;
+  $('progressDialog').close();render();D.showModal();
+ }
+ $('teacherReportOpen').onclick=open;$('teacherClose').onclick=()=>D.close();
+ for(const id of ['teacherDomain','teacherPiece','teacherFrom','teacherTo','teacherNotes'])$(id).onchange=render;
+ $('teacherPrint').onclick=()=>{if(report)window.print();};
+ $('teacherExport').onclick=()=>{if(!report)return;const page='<!doctype html><html lang="fr"><meta charset="utf-8"><title>Rapport de travail musical</title><style>body{font:15px system-ui;max-width:900px;margin:30px auto;padding:15px;color:#24352e}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;border-bottom:1px solid #bbb;vertical-align:top}tr{break-inside:avoid}@media print{body{margin:0;padding:0}}</style><body>'+report+'</body></html>';const url=URL.createObjectURL(new Blob([page],{type:'text/html;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='rapport-musical-'+$('teacherTo').value+'.html';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);};
+ return {open};
+})();
+
 PWA.start();
 
 </script>
