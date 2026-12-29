@@ -24,6 +24,6 @@ const b={...c,mode:'visual',limit:1,countIn:0};await pulse.start(b,{end:r=>ended
 assert.equal(ended[0],'Métronome remplacé.');assert.equal(timers.size,1);assert.equal(audioClosed,1);
 const prev=events.length;advance(50);assert.equal(timers.size,0);assert.equal(ended[1],'Durée terminée.');assert.equal(events.length,prev);
 assert(html.includes('MetroUI.mount(b,repMatch,draft)'));
-assert.equal((html.match(/PulseClock\.start\(/g)||[]).length,2);
+assert.equal((html.match(/PulseClock\.start\(/g)||[]).length,3);
 assert(!html.includes('github.io/metronome/'));assert(!html.includes('pages.dev/comping/'));
 assert(!html.includes('studyMetronome'));console.log('Métronome partagé : contrôles syntaxiques et tests de parcours réussis.');
