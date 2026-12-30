@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#204d3d">
-<title>Atelier musical — Progression 2027 · v16.5</title>
+<title>Atelier musical — Progression 2027 · v16.6</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icons/icon-192.svg">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
@@ -205,10 +205,36 @@ dialog{overscroll-behavior:contain}
 #discoveryPractice[hidden],#discoveryList[hidden]{display:none!important}
 @media(max-width:520px){.discovery-panel-head{flex-direction:column}.discovery-panel-head button{width:100%}.discovery-goal button{width:100%}}
 </style>
-</head>
+<style>
+#workDialog{width:min(820px,97vw);padding:14px;max-height:96dvh;scrollbar-gutter:auto}
+#workDialog .modal-top{margin:0 0 8px}#workTitle{font-size:clamp(16px,3vw,21px)}
+#workContent .practiceDock{position:sticky;top:-14px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px;margin:0;background:#e6efe6;border:1px solid #ccdccc}
+.practiceDock .clock{font-size:clamp(22px,5vw,36px);line-height:1;font-variant-numeric:tabular-nums}
+.practiceDock .timer-actions{display:flex;gap:5px;margin:0;align-items:center;order:3}
+.practiceDock button{padding:10px;min-height:44px}
+.practiceDock .dockTempo{display:flex;flex-direction:row;align-items:center;gap:5px}
+.practiceDock #metroBpm{width:72px;font-size:17px;padding:5px}
+#workDialog #metroPanel{padding:6px 10px;margin:6px 0;background:white;display:flex;flex-direction:column}
+#workDialog #metroPanel>summary,#workDialog #metroStart,#workDialog [hidden]{display:none!important}
+#metroPanel>details{order:4}#metroPanel summary,#workContent details summary{cursor:pointer;color:var(--green);font-weight:600;padding:7px 0}
+#workDialog #metroBeats{margin:3px 0}#workDialog .metro-beat{padding:3px;flex-direction:row;justify-content:center}
+#workDialog #metroStatus{margin:3px 0;font-size:13px}
+#metroReport:disabled{display:none}#metroReport{align-self:start;padding:5px;font-size:12px}
+.playStrip{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;padding:6px 0}
+.playStrip select{font:inherit;padding:5px;background:white;border-radius:6px;border:1px solid var(--line)}
+#playCue:not(:empty){padding:8px 10px;background:#eff5ea;border-left:3px solid #204d3d;font-size:15px;line-height:1.35}
+#playKey{text-align:center;font-size:12px;color:#40584b}
+#moves{justify-content:start}#moves button,.practiceScore button{font-size:13px;padding:6px 9px;min-height:36px}
+#playStaff svg{display:block;max-height:28dvh;min-width:0!important}
+#playNeck svg{display:block;max-height:18dvh;width:100%}
+#playNotes{font-size:13px;min-height:23px;text-align:center;color:#204d3d;font-weight:650}
+#playHint,#playImport{font-size:13px;color:var(--muted)}#playFile{max-width:100%}
+#workDialog .criterion{margin:10px 0}
+@media(max-width:550px){#workDialog{padding:10px}#workContent .practiceDock{top:-10px;gap:4px;padding:6px}.practiceDock .dockTempo{font-size:0}.practiceDock #metroUnit{display:none}.practiceDock #metroBpm{width:58px}.practiceDock .dockTempo:after{content:"BPM";font-size:10px}.practiceDock button{padding:7px}.playStrip{font-size:12px}}
+</style></head>
 <body>
 <header>
- <div class="brand"><div class="mark" aria-hidden="true">♫</div><div>Atelier musical <small>Progression 2027 · <span id="appVersion" class="app-version">Version 16.5</span></small></div></div>
+ <div class="brand"><div class="mark" aria-hidden="true">♫</div><div>Atelier musical <small>Progression 2027 · <span id="appVersion" class="app-version">Version 16.6</span></small></div></div>
  <nav class="header-actions" aria-label="Navigation principale">
   <button class="top-button" type="button" id="todayOpen" aria-current="page"><span class="nav-icon" aria-hidden="true">⌂</span><span>Aujourd’hui</span></button>
   <button class="top-button" type="button" id="weekOpen"><span class="nav-icon" aria-hidden="true">▦</span><span>Planifier</span></button>
@@ -522,7 +548,7 @@ dialog{overscroll-behavior:contain}
 </dialog>
 
 <dialog class="dialog" id="pwaDialog" aria-labelledby="pwaTitle">
- <div class="modal-top"><div><h2 id="pwaTitle">Installation et mises à jour</h2><p class="muted">Atelier musical · version 16.5</p></div><button class="close" data-close="pwaDialog" aria-label="Fermer">×</button></div>
+ <div class="modal-top"><div><h2 id="pwaTitle">Installation et mises à jour</h2><p class="muted">Atelier musical · version 16.6</p></div><button class="close" data-close="pwaDialog" aria-label="Fermer">×</button></div>
  <div class="backup-card"><h3 id="pwaStatus" role="status">Mode local</h3><p id="pwaDetails" class="muted"></p><button class="primary" type="button" id="pwaInstall" hidden>Installer l’atelier</button><p id="pwaManual" class="muted">Sur Samsung : menu ⋮ de Chrome ou Samsung Internet, puis « Installer l’application » ou « Ajouter à l’écran d’accueil ». Sur ordinateur, utilise l’icône d’installation dans la barre d’adresse ou le menu du navigateur.</p></div>
  <div class="backup-card"><h3>Mises à jour</h3><p id="pwaUpdateInfo" class="muted" role="status"></p><button type="button" id="pwaCheck">Vérifier</button> <button type="button" id="pwaUpdate" hidden>Appliquer et recharger</button></div>
  <div class="backup-card"><h3>Premier démarrage</h3><p class="muted">Pour récupérer les données d’une ancienne version, ouvre Synchronisation ou Sauvegarde et transfert. Importe ta copie JSON ou récupère ta copie nuage avant de travailler.</p></div>
@@ -1968,7 +1994,7 @@ function annotateRepertoireResult(state,taskId,eventId,bpm,target){
 
 
 const Adaptive=(()=>{
-const {pitch,renderMeasure,annotate,noteName}=(()=>{
+const {pitch,renderMeasure,annotate,noteName,parseMusicXML,generateExercise,EXERCISES}=(()=>{
 /* Atelier musical — moteur de notation, v1.0. Sans dépendance ni son. */
 const VERSION = '1.0.0';
 const INSTRUMENTS = {
@@ -2199,7 +2225,7 @@ function renderMeasure(m,{instrument='fm',aids=3,showTab=true,rhythm=true,showNa
   return out+'</svg>';
 }
 
-return {pitch,renderMeasure,annotate,noteName};})();
+return {pitch,renderMeasure,annotate,noteName,parseMusicXML,generateExercise,EXERCISES};})();
 const MODES={sol:'Lecture en clé de sol',fa:'Lecture en clé de fa',rythme:'Lecture rythmique',intervalle:'Reconnaissance des intervalles',chant:'Reproduction chantée',accord:'Accords et renversements',basse:'Déplacements à la contrebasse',guitare:'Préparation technique guitare'};
 const GUITAR_FOCUS={deplacement:'Déplacements',arpege:'Arpèges et alternance',barre:'Barrés et relâchement',polyphonie:'Équilibre des voix'};
 function modeFor(skill=''){if(/^fm\.notes\.fs|^cb\.lecture/.test(skill))return 'fa';if(/^fm\.notes/.test(skill))return 'sol';if(/^fm\.rythme/.test(skill))return 'rythme';if(skill==='fm.oreille')return 'intervalle';if(/^chant\.(intervalles|justesse)|^fm\.chants\.dechiffrage/.test(skill))return 'chant';if(/^ga\.accords/.test(skill))return 'accord';if(/^cb\.(positions|justesse|cordes)/.test(skill))return 'basse';if(/^gc\.(pieces\.chantier|main_droite|main_gauche|arpeges|barres|polyphonie|gammes)/.test(skill))return 'guitare';return null;}
@@ -2255,7 +2281,7 @@ function recordAdaptive(store,task,q,ok,date){if(!validAdaptive(store))throw Err
 function adaptiveWeakness(store,task,mode){const h=modeHistory(store,task,mode).slice(-48),map=new Map();for(const a of h){const z=map.get(a.target)??{target:a.target,total:0,errors:0};z.total++;z.errors+=a.ok?0:1;map.set(a.target,z);}return [...map.values()].filter(z=>z.errors).sort((a,b)=>b.errors/b.total-a.errors/a.total||b.errors-a.errors).slice(0,4).map(z=>({...z,label:['sol','fa'].includes(mode)?noteName(diat(Number(z.target))):z.target}));}
 function adaptiveSVG(q,help=false){return q.measure?renderMeasure(q.measure,{instrument:q.instrument??'fm',aids:help?3:0,showTab:help,rhythm:help,showNames:help,showFingers:false}):'';}
 
-return {MODES,GUITAR_FOCUS,modeFor,guitarFocus,newAdaptive,validAdaptive,adaptiveLevel,createAdaptive,recordAdaptive,adaptiveWeakness,adaptiveSVG};
+return {pitch,renderMeasure,annotate,noteName,parseMusicXML,generateExercise,EXERCISES,MODES,GUITAR_FOCUS,modeFor,guitarFocus,newAdaptive,validAdaptive,adaptiveLevel,createAdaptive,recordAdaptive,adaptiveWeakness,adaptiveSVG};
 })();
 const AudioAnalysis=(()=>{
 // Atelier musical 2027 · analyse locale, sans dépendance.
@@ -2662,7 +2688,7 @@ $('generate').onclick=()=>generate();$('replan').onclick=()=>{const s=db.session
 $('next').onclick=()=>openWork(resumeIndex());$('blocks').onclick=e=>{if(e.target.dataset.work!==undefined)openWork(+e.target.dataset.work);};
 function timerState(i){const s=db.session;return s.timers[i]??(s.timers[i]={remaining:s.plan.blocks[i].minutes*60,ends:null});}
 function remaining(t){return Math.max(0,t.ends?Math.ceil((t.ends-Date.now())/1000):t.remaining);}
-function updateClock(){if(activeIndex===null||!$('workDialog').open)return;const t=timerState(activeIndex),n=remaining(t);if(t.ends&&n===0){t.ends=null;t.remaining=0;save();}if($('clock'))$('clock').textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');if($('timerToggle'))$('timerToggle').textContent=t.ends?'Mettre en pause':n===0?'Recommencer':'Démarrer';}
+function updateClock(){if(activeIndex===null||!$('workDialog').open)return;const t=timerState(activeIndex),n=remaining(t);if(t.ends&&n===0){t.ends=null;t.remaining=0;save();}if($('clock'))$('clock').textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');if($('timerToggle'))$('timerToggle').textContent=t.ends?'Mettre en pause':n===0?'Recommencer':'Démarrer';Practice.clock(n);}
 setInterval(updateClock,250);
 
 const TOOLS={"atelier-solfege":{"name":"Lecture de notes","url":null,"detail":"Atelier intégré : notes aléatoires en clé de sol ou fa. Pour le rythme, utiliser le métronome."},"metronome":{"name":"Métronome intégré","url":null,"detail":"Disponible dans chaque bloc de pratique, selon le tempo et la mesure du passage."},"M-moriser-chants":{"name":"Mémorisation des chants intégrée","url":null,"detail":"Révision des phrases, enchaînements et filages dans les blocs du répertoire."},"chant-claude":{"name":"Chant & Justesse","url":"https://nmulongo-sys.github.io/chant-claude/","repo":"chant-claude","detail":"Import MusicXML/ABC, adaptation vocale et mesure de justesse."},"portail/oreille":{"name":"Oreille","url":"https://portailrythmique.pages.dev/oreille/","repo":"portail","detail":"Degrés et accords, douze paliers.","status":"Connexion Cloudflare"},"Andantino-jeu":{"name":"Andantino en jeu","url":"https://nmulongo-sys.github.io/Andantino-jeu/","repo":"Andantino-jeu","detail":"Étude Carcassi, gammes et arpèges ; ne pas assimiler à toutes les pièces.","status":"URL de déploiement à confirmer"},"portail/comping":{"name":"Comping intégré","url":null,"detail":"Disponible dans le bloc d’accompagnement, sans journal parallèle."},"portail/improvguit":{"name":"Harmonie et improvisation intégrées","url":null,"detail":"Grilles privées, cibles et manche pour les standards de formation jazz."},"portail/repertoire":{"name":"Répertoire","url":"https://portailrythmique.pages.dev/repertoire/","repo":"portail","detail":"Catalogue et compétences requises.","status":"Connexion Cloudflare"},"tenue-voix":{"name":"Tenue de voix","url":"https://nmulongo-sys.github.io/tenue-voix/","repo":"tenue-voix","detail":"Chant tenu, intonation en cents et consignes personnelles."},"contrebasse-planning-":{"name":"Planning contrebasse","url":"https://nmulongo-sys.github.io/contrebasse-planning-/","repo":"contrebasse-planning-","detail":"Planning existant ; contenu et adéquation à chaque exercice à valider.","status":"URL de déploiement à confirmer"},"Clavier15":{"name":"Clavier 15′","url":"https://nmulongo-sys.github.io/clavier15/","repo":"Clavier15","detail":"25 touches, Web MIDI, bonus.","status":"URL de déploiement à confirmer"},"portail":{"name":"Portail rythmique","url":"https://portailrythmique.pages.dev/","repo":"portail","detail":"Outils, répertoire et statistiques.","status":"Connexion Cloudflare"},"magic-drums":{"name":"Magic Drums","url":"https://nmulongo-sys.github.io/magic-drums/","repo":"magic-drums","detail":"Djembé/dunun, rythmes et échauffements."},"analyse-attaque":{"name":"Analyse d’attaque","url":"https://nmulongo-sys.github.io/analyse-attaque/","repo":"analyse-attaque","detail":"Placement et dynamique au micro."},"portail/leadsheet":{"name":"Feuilles de chant","url":"https://portailrythmique.pages.dev/leadsheet/","repo":"portail","detail":"Grilles et supports personnels.","status":"Connexion Cloudflare"}};
@@ -2691,7 +2717,7 @@ MetroUI.mount(b,repMatch,draft);CompingUI.mount(b,repMatch,draft);ChantMemoryUI.
 if($('showNotation'))$('showNotation').onclick=()=>{mountNotation(b);$('showNotation').hidden=true;};
 $('timerToggle').onclick=()=>{if(t.ends){t.remaining=remaining(t);t.ends=null;}else{if(t.remaining===0)t.remaining=b.minutes*60;t.ends=Date.now()+t.remaining*1000;}save();updateClock();};$('timerReset').onclick=()=>{t.remaining=b.minutes*60;t.ends=null;save();updateClock();};
 if(b.type==='exercise'){const saveDraft=()=>{s.drafts[i]={...s.drafts[i],minutes:$('actual').value,outcome:$('outcome').value,note:$('workNote').value,bpm:$('workBpm')?.value??''};save();};['actual','outcome','workNote',...(repMatch?['workBpm']:[])].forEach(k=>$(k).oninput=saveDraft);}
-$('skipWork').onclick=()=>{if(s.drafts[i]&&!confirm('Passer ce bloc sans enregistrer son résultat ?'))return;finish('skipped');};$('saveWork').onclick=()=>finish(null);$('workDialog').showModal();updateClock();
+$('skipWork').onclick=()=>{if(s.drafts[i]&&!confirm('Passer ce bloc sans enregistrer son résultat ?'))return;finish('skipped');};$('saveWork').onclick=()=>finish(null);Practice.mount(b,repMatch,t);$('workDialog').showModal();$('workDialog').scrollTop=0;updateClock();
 function finish(skip){try{JazzUI.stop();ChantMemoryUI.stop();MetroUI.stop();if(CompingUI.applies(b))CompingUI.stop('Entraînement arrêté.',!skip);let result;if(skip){result={outcome:'skipped',minutes:0};}else if(b.type==='pause'){result={outcome:'pause',minutes:b.minutes};}else{if(!$('actual').checkValidity()||$('actual').value===''){$('actual').reportValidity();return;}if(repMatch&&!$('workBpm').checkValidity()){$('workBpm').reportValidity();return;}const o=$('outcome').value;result={date:s.date,eventId:s.id+':'+i,outcome:o,minutes:$('actual').valueAsNumber,note:$('workNote').value.trim(),newContext:o==='transfer'};db.state=recordResult(db.state,b,result);if(repMatch){const bpm=getBpm("workBpm");annotateRepertoireResult(db.state,b.taskId,result.eventId,bpm,repGoal);result.bpm=bpm;}}s.results[i]=result;delete s.resumeIndex;t.ends=null;save();$('workDialog').close();render();notify(skip?'Bloc passé.':b.type==='pause'?'Pause terminée.':'Résultat enregistré.');}catch(e){notify(e.message);}}
 }
 $('closeWork').onclick=()=>$('workDialog').close();$('workDialog').onclose=()=>{activeIndex=null;renderResume();};
@@ -2705,7 +2731,7 @@ function repEvidence(p,a){
  const z=repertoireStats(db.state,id,target),due=z.nextReview&&z.nextReview<=dateNow();
  return '<div class="rep-evidence"><span class="rep-pill '+(z.mastered?'rep-ok':due?'rep-due':'')+'">'+(z.mastered?'Maîtrisé':z.lastDate?'En travail':'À découvrir')+'</span><span>'+ (target?'Cible '+target+' BPM':'Sans cible BPM')+' · '+(z.best?'meilleur tempo autonome '+z.best+' BPM':'tempo acquis non mesuré')+'</span><span>'+z.successDays+' / 3 jours validés · '+z.minutes+' min · '+(z.nextReview?(due?'À revoir : ':'Révision : ')+repFormatDate(z.nextReview):'Pas encore planifié')+'</span></div>';
 }
-function previewStudy(x){if(!x)return '';return '<details class="study-preview"><summary>Consulter les exercices ciblés</summary><p><b>'+esc(x.range)+'</b> · '+esc(x.goal)+'</p><ol>'+x.steps.map(s=>'<li><b>'+esc(s.title)+'</b> — '+esc(s.instruction)+'</li>').join('')+'</ol><p><b>Réussite :</b> '+esc(x.criterion)+'</p><p><b>Paliers ('+esc(x.beatUnit??'noire')+' BPM) :</b> '+x.tempos.join(' · ')+'</p></details>';}
+function previewStudy(x){if(!x)return '';return '<details class="study-preview"><summary>Consulter les exercices ciblés</summary><p><b>'+esc(x.range)+'</b> · '+esc(x.goal)+'</p><ol>'+x.steps.map(s=>'<li><b>'+esc(s.title.replace(/^coutures?$/i,'Enchaîner deux mesures'))+'</b> — '+esc(s.instruction)+'</li>').join('')+'</ol><p><b>Réussite :</b> '+esc(x.criterion)+'</p><p><b>Paliers ('+esc(x.beatUnit??'noire')+' BPM) :</b> '+x.tempos.join(' · ')+'</p></details>';}
 function renderRep(){
  const r=repData(),filter=$('repFilter').value,search=$('repSearch').value.trim().toLocaleLowerCase('fr');
  const pieces=r.pieces.filter(p=>(filter==='all'||p.category===filter||filter==='jazz'&&p.jazzCourse)&&(!search||[p.title,p.author,...p.passages.map(a=>a.label)].join(' ').toLocaleLowerCase('fr').includes(search)));
@@ -3788,7 +3814,7 @@ const PulseClock=(()=>{
 const MetroUI=(()=>{
  const meters={'2/4':[2,1,'noire'],'3/4':[3,1,'noire'],'4/4':[4,1,'noire'],'6/4':[6,1,'noire'],'6/8':[2,3,'noire pointée'],'9/8':[3,3,'noire pointée'],'12/8':[4,3,'noire pointée']};
  let current=null,panel=null,context=null,last=null;
- const el=id=>{const e=$(id);return e&&panel?.contains(e)?e:null;};
+ const el=id=>{const e=$(id);return e&&panel&&(panel.contains(e)||['metroBpm','metroUnit'].includes(id))?e:null;};
  const studyOf=m=>m?.part?.study??(!m?.part?m?.piece?.study:null);
  const option=(value,label)=>'<option value="'+esc(value)+'">'+esc(label)+'</option>';
  function initial(b,match,draft){
@@ -3800,7 +3826,7 @@ const MetroUI=(()=>{
  function card(b,match){
   const x=studyOf(match),r=x?StudyCore.recommend(x,db.state.history,match.taskId):null;
   return '<details class="tool-panel metro-panel" id="metroPanel" '+(x||/^fm\.rythme\.|^bonus\.caisse/.test(b.skillId)?'open':'')+'><summary><b>Métronome intégré</b></summary>'+
-    '<div class="cp-fields metro-fields"><label class="cp-field" for="metroMeter">Mesure<select id="metroMeter">'+Object.keys(meters).map(m=>option(m,m)).join('')+'</select></label><label class="cp-field" for="metroBpm">Tempo <span id="metroUnit"></span><input id="metroBpm" type="number" inputmode="numeric" min="20" max="300" step="1" value="60"></label>'+
+    '<div class="cp-fields metro-fields"><label class="cp-field" for="metroMeter">Mesure<select id="metroMeter">'+Object.keys(meters).map(m=>option(m,m)).join('')+'</select></label><label class="cp-field" for="metroBpm">Tempo <span id="metroUnit"></span><input id="metroBpm" required type="number" inputmode="numeric" min="20" max="300" step="1" value="60"></label>'+
     '<label class="cp-field" for="metroDiv">Subdivision<select id="metroDiv">'+[1,2,3,4,6].map(v=>option(v,v+' clic'+(v>1?'s':'')+'/temps')).join('')+'</select></label><label class="cp-field" for="metroMode">Clic<select id="metroMode">'+[['sub','Temps et subdivisions'],['beats','Temps seuls'],['gap','2 mesures clic / 2 sans'],['visual','Visuel seul']].map(([v,n])=>option(v,n)).join('')+'</select></label></div>'+
     (r?'<div class="metro-ladder"><span>Paliers du passage ('+esc(x.beatUnit??'noire')+')</span><div>'+x.tempos.map(v=>'<button type="button" class="secondary" data-metro-tempo="'+v+'">'+v+(r.done.includes(v)?' ✓':'')+'</button>').join('')+'</div></div>':'')+
     '<div class="metro-beats" id="metroBeats" aria-hidden="true"></div><div class="study-actions"><button type="button" class="primary" id="metroStart">Démarrer</button><button type="button" class="secondary" id="metroReport" disabled>Reporter le tempo joué</button></div><p class="muted" id="metroStatus" role="status">Prêt.</p></details>';
@@ -3814,7 +3840,7 @@ const MetroUI=(()=>{
  }
  function stop(reason='Arrêté.'){
   if(!current)return;
-  const c=current;current=null;PulseClock.stop(c);
+  const c=current;current=null;PulseClock.stop(c);Practice.stopped();
   const elapsed=c.startAt==null?0:Math.max(0,Math.floor((performance.now()-c.startAt)/1000));
   if(elapsed>0){last={bpm:c.bpm,unit:c.unit,measure:c.measure,seconds:elapsed,div:c.div};}
   if(el('metroStart'))el('metroStart').textContent='Démarrer';
@@ -3825,16 +3851,16 @@ const MetroUI=(()=>{
  async function start(){
   if(current){stop();return;}
   ChantMemoryUI.stop();const q=meter(),bpm=Number(el('metroBpm').value),div=Number(el('metroDiv').value),mode=el('metroMode').value;
-  const c={bpm,beats:q[0],div,mode,limit:0,countIn:1,startAt:null,unit:q[2],measure:el('metroMeter').value};
+  const c={bpm,beats:q[0],div,mode,limit:remaining(timerState(activeIndex)),countIn:1,startAt:null,unit:q[2],measure:el('metroMeter').value};
   if(!PulseClock.valid(c)){el('metroBpm').reportValidity();setStatus('Choisis un tempo entier entre 20 et 300 BPM.');return;}
   current=c;last=null;el('metroReport').disabled=true;el('metroStart').textContent='Arrêter';setStatus('Décompte d’une mesure.');
   try{await PulseClock.start(c,{step:p=>{
-   if(current!==c)return;
+   if(current!==c)return;Practice.step(p,c);
    const beat=Math.floor(p.inside/c.div),sub=p.inside%c.div;
    for(const [i,e] of [...el('metroBeats').children].entries()){e.classList.toggle('metro-current',i===beat);[...e.querySelectorAll('i')].forEach((v,j)=>v.classList.toggle('metro-current',i===beat&&j===sub));}
    // Do not announce every subdivision to screen readers.
    if(sub===0&&beat===0)setStatus(p.isCount?'Décompte.':'Mesure '+(p.bar+1)+(c.mode==='gap'&&p.bar%4>=2?' · sans clic':''));
-  },end:reason=>{if(current===c)stop(reason);}});}catch(e){if(current===c)stop('Son indisponible. Réessaie en mode visuel.');}
+  },elapsed:s=>{if(current===c)Practice.elapsed(s,c);},end:reason=>{if(current===c)stop(reason);}});}catch(e){if(current===c)stop('Son indisponible. Réessaie en mode visuel.');}
  }
  function report(){
   if(!last||!context)return;const f=$('workBpm'),note=$('workNote');
@@ -4052,7 +4078,7 @@ const JazzUI=(()=>{
   }
  }
  function closeRun(reason='Arrêté.'){
-  if(!run)return;const r=run;run=null;PulseClock.stop(r);
+  if(!run)return;const r=run;run=null;PulseClock.stop(r);Practice.stopped();
   const elapsed=r.startAt==null?0:Math.max(0,Math.floor((performance.now()-r.startAt)/1000));
   if(elapsed){playedTotal+=elapsed;lastRun={seconds:elapsed,bpm:r.bpm,meter:r.meter,first:r.first,last:r.last,grade:r.grade,instrument:r.instrument,unit:C.METERS[r.meter][1]};}
   if(el('jazzStart'))el('jazzStart').textContent='Démarrer';if(el('jazzReport'))el('jazzReport').disabled=!lastRun;set('jazzStatus',reason+(elapsed?' '+elapsed+' s au chrono.':''));
@@ -4116,8 +4142,8 @@ const JazzUI=(()=>{
   const x=settings();if(!C.val(x)){set('jazzStatus','Applique d’abord les réglages valides.');return;}
   const limits=dimensions(),beats=C.METERS[x.meter][0],bass=el('jazzBass').checked,pad=el('jazzPad').checked,click=el('jazzClick').checked,alternate=el('jazzAlternate').checked;
   const c={...limits,bpm:x.bpm,meter:x.meter,beats,div:1,mode:click||bass||pad?'beats':'visual',click,bass,pad,alternate,limit:0,countIn:1,startAt:null,grade:Number(el('jazzGrade').value),instrument:el('jazzInstrument').value};
-  MetroUI.stop();ChantMemoryUI.stop();run=c;position=0;lock(true);el('jazzStart').textContent='Arrêter';set('jazzStatus','Décompte d’une mesure.');
-  try{await PulseClock.start(c,{schedule:(audio,when,p)=>{if(run===c)accomp(audio,when,p,c);},step:p=>{if(run!==c)return;if(p.isCount){set('jazzStatus','Décompte · temps '+(p.inside+1));return;}const n=p.bar*c.beats+p.inside;position=n%seq.length;render();set('jazzStatus','Tour '+(Math.floor(n/seq.length)+1)+(c.alternate?(Math.floor(n/seq.length)%2===0?' · j’écoute':' · je joue, sans accompagnement'):'')+' · mesure '+seq[position].bar);},end:r=>{if(run===c){closeRun(r);render();}}});}
+  MetroUI.stop();ChantMemoryUI.stop();run=c;position=0;lock(true);Practice.begin();el('jazzStart').textContent='Arrêter';set('jazzStatus','Décompte d’une mesure.');
+  try{await PulseClock.start(c,{schedule:(audio,when,p)=>{if(run===c)accomp(audio,when,p,c);},step:p=>{if(run!==c)return;Practice.step(p,c);if(p.isCount){set('jazzStatus','Décompte · temps '+(p.inside+1));return;}const n=p.bar*c.beats+p.inside;position=n%seq.length;render();set('jazzStatus','Tour '+(Math.floor(n/seq.length)+1)+(c.alternate?(Math.floor(n/seq.length)%2===0?' · j’écoute':' · je joue, sans accompagnement'):'')+' · mesure '+seq[position].bar);},end:r=>{if(run===c){closeRun(r);render();}}});}
   catch(e){if(run===c){closeRun('Son indisponible : désactive les pistes pour le mode visuel.');render();}}
  }
  function report(){
@@ -4194,7 +4220,7 @@ const StudyUI=(()=>{
  function card(match,withTempo=true){
   const x=studyOf(match);if(!x)return '';
   const r=StudyCore.recommend(x,db.state.history,match.taskId);
-  return '<section class="study-panel"><div class="study-heading"><div><small>Travail sur partition</small><h3>'+esc(x.range)+'</h3></div><b>'+r.current+' BPM</b></div><p>'+esc(x.goal)+'</p><ol class="study-steps">'+x.steps.map(s=>'<li><b>'+esc(s.title)+'</b><p>'+esc(s.instruction)+'</p></li>').join('')+'</ol><div class="study-check"><b>Critère de réussite</b><p>'+esc(x.criterion)+'</p></div>'+'</section>';
+  return '<section class="study-panel"><div class="study-heading"><div><small>Travail sur partition</small><h3>'+esc(x.range)+'</h3></div><b>'+r.current+' BPM</b></div><p>'+esc(x.goal)+'</p><ol class="study-steps">'+x.steps.map(s=>'<li><b>'+esc(s.title.replace(/^coutures?$/i,'Enchaîner deux mesures'))+'</b><p>'+esc(s.instruction)+'</p></li>').join('')+'</ol><div class="study-check"><b>Critère de réussite</b><p>'+esc(x.criterion)+'</p></div>'+'</section>';
  }
  function mount(){}
  el('repDialog').addEventListener('close',reset);
@@ -4342,7 +4368,7 @@ const CompingUI=(()=>{
   const r=selected(),x=r.study,m=C.meterOf(x);let bpm=x?StudyCore.recommend(x,db.state.history,r.taskId).current:r.part?.target??r.piece?.target??60;
   if(first&&context.match&&Number.isInteger(context.draftTempo)&&context.draftTempo>=20&&context.draftTempo<=300)bpm=context.draftTempo;
   dom('cpMeter').value=m;dom('cpTempo').value=String(bpm);refreshMeter();
-  const f=dom('cpFocus');if(f)f.innerHTML=r.piece?'<div class="cp-focus"><b>'+esc(r.part?.label??r.piece.title)+'</b><p>'+esc(x?.goal??r.part?.focus??'Utilise ta grille ou partition et joue le motif choisi.')+'</p>'+(x?'<details><summary>Consignes du passage</summary><ul>'+x.steps.map(s=>'<li><b>'+esc(s.title)+'</b> — '+esc(s.instruction)+'</li>').join('')+'</ul></details>':'')+'</div>':'';
+  const f=dom('cpFocus');if(f)f.innerHTML=r.piece?'<div class="cp-focus"><b>'+esc(r.part?.label??r.piece.title)+'</b><p>'+esc(x?.goal??r.part?.focus??'Utilise ta grille ou partition et joue le motif choisi.')+'</p>'+(x?'<details><summary>Consignes du passage</summary><ul>'+x.steps.map(s=>'<li><b>'+esc(s.title.replace(/^coutures?$/i,'Enchaîner deux mesures'))+'</b> — '+esc(s.instruction)+'</li>').join('')+'</ul></details>':'')+'</div>':'';
  }
  function refreshParts(){
   const e=dom('cpPart'),wrap=dom('cpPartWrap');if(!e||!wrap)return;const p=pieceOptions(repData()).find(x=>x.id===dom('cpSong').value);
@@ -4358,7 +4384,7 @@ const CompingUI=(()=>{
   if(r.limit>0)elapsed=Math.min(elapsed,r.limit);
   const seconds=Math.floor(elapsed);
   if(report&&seconds>0){played+=seconds;lastCompleted=snapshot(r,seconds);}
-  silence();run=null;lock(false);clearHighlight();if(dom('cpStart'))dom('cpStart').textContent='Démarrer';setTime(duration()||0);statusPosition('Prêt · 1 mesure de décompte');
+  silence();run=null;lock(false);clearHighlight();Practice.stopped();if(dom('cpStart'))dom('cpStart').textContent='Démarrer';setTime(duration()||0);statusPosition('Prêt · 1 mesure de décompte');
   setStatus(seconds>0?reason+' '+seconds+' s au chrono.':reason);
   if(report&&seconds>0)writeDraft(reason);
  }
@@ -4368,10 +4394,10 @@ const CompingUI=(()=>{
   if(cells.every(g=>g==='.')){setStatus('Ajoute au moins une attaque au motif.');return;}
   const measure=meter(),q=C.METERS[measure],r=selected(),limit=duration(),mode=dom('cpClick').value;
   const cfg={measure,bpm,unit:q.unit,pattern:currentLabel(),title:r.piece?.title??'Exercice technique libre',part:r.part?.label??'',limit,mode,beats:q.beats,div:q.div,countIn:1,startAt:null};
-  run=cfg;lock(true);dom('cpStart').textContent='Arrêter';setStatus('Décompte d’une mesure, puis joue le motif.');
+  run=cfg;lock(true);Practice.begin();dom('cpStart').textContent='Arrêter';setStatus('Décompte d’une mesure, puis joue le motif.');
   try{
    await PulseClock.start(cfg,{
-    step:p=>{if(run!==cfg)return;clearHighlight();if(p.isCount)statusPosition('Décompte · temps '+(Math.floor(p.inside/cfg.div)+1));else{el('cpCell'+p.inside)?.classList.add('cp-current');statusPosition('Mesure '+(p.bar+1)+' · temps '+(Math.floor(p.inside/cfg.div)+1));}},
+    step:p=>{if(run!==cfg)return;Practice.step(p,cfg);clearHighlight();if(p.isCount)statusPosition('Décompte · temps '+(Math.floor(p.inside/cfg.div)+1));else{el('cpCell'+p.inside)?.classList.add('cp-current');statusPosition('Mesure '+(p.bar+1)+' · temps '+(Math.floor(p.inside/cfg.div)+1));}},
     elapsed:elapsed=>{if(run===cfg)setTime(cfg.limit>0?cfg.limit-elapsed:elapsed);},
     end:reason=>{if(run===cfg)stop(reason);}
    });
@@ -4424,7 +4450,7 @@ const PWA=(()=>{
   el('pwaManual').hidden=standalone();
   el('pwaUpdate').hidden=!waiting;
   el('pwaCheck').disabled=!registration;
-  el('pwaUpdateInfo').textContent=waiting?'Nouvelle version prête. Termine ta séance avant de l’appliquer.':'Version 16.5 · les mises à jour sont vérifiées à l’ouverture.';
+  el('pwaUpdateInfo').textContent=waiting?'Nouvelle version prête. Termine ta séance avant de l’appliquer.':'Version 16.6 · les mises à jour sont vérifiées à l’ouverture.';
  }
  function open(){if(el('moreDialog').open)el('moreDialog').close();if(!D.open)D.showModal();render();}
  el('pwaOpen').onclick=open;
@@ -4511,5 +4537,6 @@ const TeacherReportUI=(()=>{
 PWA.start();
 
 </script>
+<script src="./pratique.js"></script>
 <script src="./discoveries-2027.js"></script>
 </body></html>
