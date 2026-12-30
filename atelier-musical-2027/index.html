@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#204d3d">
-<title>Atelier musical — Progression 2027 · v16.6</title>
+<title>Atelier musical — Progression 2027 · v16.7</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icons/icon-192.svg">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
@@ -231,10 +231,35 @@ dialog{overscroll-behavior:contain}
 #playHint,#playImport{font-size:13px;color:var(--muted)}#playFile{max-width:100%}
 #workDialog .criterion{margin:10px 0}
 @media(max-width:550px){#workDialog{padding:10px}#workContent .practiceDock{top:-10px;gap:4px;padding:6px}.practiceDock .dockTempo{font-size:0}.practiceDock #metroUnit{display:none}.practiceDock #metroBpm{width:58px}.practiceDock .dockTempo:after{content:"BPM";font-size:10px}.practiceDock button{padding:7px}.playStrip{font-size:12px}}
+#workDialog .comping-panel{padding:10px;margin:6px 0}
+#cpOrigin{font-size:13px;font-weight:500;line-height:1.35}
+#cpHands,#cpPulse,.guideBeats{display:flex;gap:7px;align-items:stretch}
+#cpHands .cp-hand{background:#fff;color:var(--ink);border:2px solid #d5dfd6;border-radius:12px;flex:1;min-width:0;padding:5px;text-align:center}
+#cpHands .cp-hand[aria-pressed=true]{background:#e2f0e2;border-color:#20523f}
+.cp-hand svg{display:block;width:100%;height:clamp(108px,17vh,158px)}
+.cp-hand strong{font-size:23px;margin-left:6px}.cp-hand span,.cp-key{font-size:12px}
+.cp-key{text-align:center;padding:5px 0;line-height:1.45}
+#cpPulse span,.guideBeats span{flex:1;text-align:center;border-radius:8px;padding:8px 2px;background:#e6ede6;font-weight:650;font-size:15px}
+#cpPulse .on,.guideBeats .on{background:#194e39;color:white}
+#cpHow,#cpMove,#cpTask,.cp-position{font-size:15px;line-height:1.4;margin:6px 0}
+#cpMove{padding:7px 10px;background:white;border-left:3px solid #ae5426}
+#cpStatus:empty{display:none}.cp-position{color:#406253;font-variant-numeric:tabular-nums}
+#workDialog details>summary{white-space:normal}
+#workDialog .guide{font-size:15px;line-height:1.4;padding:9px 10px;border-left:3px solid #266349;margin:7px 0;background:#f2f7ef}
+.guideBeats{margin:8px 0;flex-wrap:wrap}
+#workDialog .guide small{display:block;font-size:13px;margin-top:6px}
+#workDialog .guide button{margin-top:7px}
+#workDialog .criterion{font-size:14px;line-height:1.4}
+#workDialog .practiceDock{background:#e6efe6}
+#workDialog .practiceDock .timer-actions{display:flex;flex-direction:row;width:auto;flex-wrap:nowrap}
+#workDialog #timerToggle{width:auto}#workDialog #timerReset{width:42px}
+#workDialog .modal-top>div{min-width:0}#workTitle{overflow-wrap:anywhere}
+#workDialog .cp-field{min-width:0}#workDialog select{max-width:100%}
+@media(max-width:480px){#workDialog .practiceDock .timer-actions{gap:3px}#workDialog .practiceDock button{font-size:13px;padding:5px}#workDialog .comping-head{margin-bottom:4px}#workDialog .cp-fields{grid-template-columns:1fr}#workDialog .cp-hand small{display:block}}
 </style></head>
 <body>
 <header>
- <div class="brand"><div class="mark" aria-hidden="true">♫</div><div>Atelier musical <small>Progression 2027 · <span id="appVersion" class="app-version">Version 16.6</span></small></div></div>
+ <div class="brand"><div class="mark" aria-hidden="true">♫</div><div>Atelier musical <small>Progression 2027 · <span id="appVersion" class="app-version">Version 16.7</span></small></div></div>
  <nav class="header-actions" aria-label="Navigation principale">
   <button class="top-button" type="button" id="todayOpen" aria-current="page"><span class="nav-icon" aria-hidden="true">⌂</span><span>Aujourd’hui</span></button>
   <button class="top-button" type="button" id="weekOpen"><span class="nav-icon" aria-hidden="true">▦</span><span>Planifier</span></button>
@@ -548,7 +573,7 @@ dialog{overscroll-behavior:contain}
 </dialog>
 
 <dialog class="dialog" id="pwaDialog" aria-labelledby="pwaTitle">
- <div class="modal-top"><div><h2 id="pwaTitle">Installation et mises à jour</h2><p class="muted">Atelier musical · version 16.6</p></div><button class="close" data-close="pwaDialog" aria-label="Fermer">×</button></div>
+ <div class="modal-top"><div><h2 id="pwaTitle">Installation et mises à jour</h2><p class="muted">Atelier musical · version 16.7</p></div><button class="close" data-close="pwaDialog" aria-label="Fermer">×</button></div>
  <div class="backup-card"><h3 id="pwaStatus" role="status">Mode local</h3><p id="pwaDetails" class="muted"></p><button class="primary" type="button" id="pwaInstall" hidden>Installer l’atelier</button><p id="pwaManual" class="muted">Sur Samsung : menu ⋮ de Chrome ou Samsung Internet, puis « Installer l’application » ou « Ajouter à l’écran d’accueil ». Sur ordinateur, utilise l’icône d’installation dans la barre d’adresse ou le menu du navigateur.</p></div>
  <div class="backup-card"><h3>Mises à jour</h3><p id="pwaUpdateInfo" class="muted" role="status"></p><button type="button" id="pwaCheck">Vérifier</button> <button type="button" id="pwaUpdate" hidden>Appliquer et recharger</button></div>
  <div class="backup-card"><h3>Premier démarrage</h3><p class="muted">Pour récupérer les données d’une ancienne version, ouvre Synchronisation ou Sauvegarde et transfert. Importe ta copie JSON ou récupère ta copie nuage avant de travailler.</p></div>
@@ -1272,7 +1297,7 @@ const REF={
       "priority": "P1",
       "minMinutes": 5,
       "load": "main_gauche",
-      "criterion": "Enchaîner 3 fois les transitions de l'accord cible, sans interrompre la pulsation",
+      "criterion": "Faire trois allers-retours entre les deux accords affichés sans ralentir",
       "sourceCandidate": "portail/comping",
       "mastery": 0,
       "lastPractice": null,
@@ -1650,6 +1675,133 @@ const REF={
   }
 };
 /* === INTERFACE === */
+const Guide=(()=>{
+ const tips={
+ 'fm.notes.reconnaitre':['Nommer les notes','Dis le nom de la note avant de choisir ta réponse. Passe ensuite à la suivante.'],
+ 'fm.notes.continu':['Lecture à voix haute','Lis chaque note au passage du curseur. Si tu hésites, reprends à la pulsation suivante.'],
+ 'fm.notes.fs':['Lire en clé de fa','Dis le nom de chaque note au clic. Au deuxième tour, joue la ligne à la contrebasse.'],
+ 'fm.notes.registre':['Lire hors de la portée','Repère la ligne supplémentaire la plus proche. Nomme les notes dans l’ordre, puis lis au clic.'],
+ 'fm.rythme.pulse':['Garder le tempo','Marque chaque clic avec le pied. Frappe les noires à la main.'],
+ 'fm.rythme.binaire':['Lire le rythme','Compte « 1 et 2 et 3 et 4 et ». Frappe le début de chaque note et laisse passer les silences.'],
+ 'fm.rythme.ternaire':['Deux temps en 6/8','Dis « 1 et puis, 2 et puis ». Marque les deux grands temps du pied et frappe le rythme écrit.'],
+ 'fm.rythme.syncopes':['Tenir les syncopes','Marque les temps au pied et frappe les notes avec les mains. Ne refrappe pas une note tenue.'],
+ 'fm.rythme.mesures':['Reconnaître la mesure','Lis la mesure, frappe le rythme puis écoute le modèle pour comparer.'],
+ 'fm.chants.memoire':['Chanter de mémoire','Choisis une phrase et chante-la sans regarder. Affiche tes repères seulement après le premier essai.'],
+ 'fm.chants.filage':['Chanter sans interruption','Donne-toi la note de départ. Chante jusqu’au bout, puis reprends seulement les passages incertains.'],
+ 'fm.chants.dechiffrage':['Déchiffrer en chantant','Repère la note de départ. Lis le rythme puis chante les quatre mesures sur « la ».'],
+ 'fm.oreille':['Reconnaître un intervalle','Écoute les deux notes. Rechante-les puis sélectionne l’intervalle entendu.'],
+ 'gc.main_droite':['Main droite sur cordes à vide','Un doigt par clic. Laisse la main gauche au repos.',['Pouce · 5','Index · 3','Majeur · 2','Annulaire · 1']],
+ 'gc.arpeges':['Arpège de do majeur','Pose tout l’accord avant le premier clic. Joue les cordes 5, 4, 3 et 2 en laissant sonner.'],
+ 'gc.main_gauche':['Déplacer l’index','Pendant chaque mi à vide, déplace l’index sur la corde 2 vers la case suivante.'],
+ 'gc.barres':['Petit barré','Couvre deux cordes avec l’index en case 2. Joue-les séparément puis relâche pendant les deux silences.'],
+ 'gc.gammes':['Gamme de do majeur','Joue une note par clic en alternant index et majeur de la main droite.'],
+ 'gc.polyphonie':['Faire ressortir le chant','Attaque basse et première note ensemble. Tiens la basse pendant que tu joues la mélodie.'],
+ 'gc.pieces.chantier':['Travailler un passage','Avance geste par geste, puis démarre. Joue la fin d’une mesure et le premier temps de la suivante trois fois.'],
+ 'gc.pieces.filage':['Jouer la pièce entière','Joue du début à la fin sans t’arrêter. Marque ensuite deux endroits où tu peux reprendre.'],
+ 'ga.accords.ouverts':['Accords ouverts','Joue un accord par mesure.'],
+ 'ga.accords.barres':['Barrés','Relâche la pression entre les essais.'],
+ 'ga.accords.septiemes':['Accords de septième','Repère les doigts communs aux deux accords.'],
+ 'ga.accords.renversements':['Renversements','Nomme la fondamentale et la basse. Joue chaque accord en déplaçant le moins de doigts possible.'],
+ 'ga.rythmes':['Accompagner au clic','Commence sur un seul accord de ta grille. Reproduis le motif, puis ajoute les changements d’accord.'],
+ 'ga.chanson':['Accompagner la chanson','Suis les accords de ta grille et conserve le geste affiché. Repars au prochain temps si tu hésites.'],
+ 'ga.chant_jouer':['Chanter et accompagner','Joue une phrase sans chanter. Recommence en parlant les paroles, puis ajoute la mélodie.'],
+ 'cb.archet':['Archet sur ré à vide','Un seul coup d’archet sur deux temps. Change de sens sans couper le son.',['Tire','Continue','Pousse','Continue']],
+ 'cb.cordes':['Passer de ré à sol','Joue les cordes à vide. Prépare le changement de hauteur du bras avant de changer de corde.',['Ré · tire','Ré · pousse','Sol · tire','Sol · pousse']],
+ 'cb.justesse':['Retrouver la note','Joue ré à vide, puis une note travaillée au cours sur cette corde. Reviens à ré et retrouve la même note.',['Ré','Note','Ré','Note']],
+ 'cb.positions':['Changer de position','Choisis deux repères vus au cours sur la même corde. Joue le premier, desserre le pouce, rejoins le second puis reviens.',['Départ','Allège','Arrivée','Retour']],
+ 'cb.lecture':['Lire puis jouer à l’archet','Nomme les notes en clé de fa, puis joue chaque note à l’archet. Les distances du schéma sont indicatives.'],
+ 'cb.pieces':['Reprendre le passage du cours','Repère la première note et le sens d’archet. Enchaîne deux mesures avant d’élargir le passage.'],
+ 'chant.souffle':['Souffle et émission','Respire librement puis fais un « mmm » léger sur une hauteur confortable. Reprends ton souffle dès que nécessaire.'],
+ 'chant.justesse':['Tenir une note','Écoute la note de départ. Chante-la sur « ou », puis réécoute et compare.'],
+ 'chant.intervalles':['Chanter un intervalle','Écoute le modèle, chante les deux notes sur « la », puis compare avec le modèle.'],
+ 'chant.harmonie':['Tenir ta voix','Chante ta phrase seule puis reprends-la en écoutant l’autre voix sur ton support.'],
+ 'chant.phrase':['Articuler une phrase','Dis une phrase en rythme. Reprends-la sur une seule note, puis chante la mélodie.'],
+ 'chant.duos':['Préparer ta partie','Chante ta voix seule, puis reprends l’entrée en écoutant ton partenaire ou ta piste de référence.'],
+ 'bonus.caisse':['Alterner les baguettes','Un coup par temps. Laisse rebondir la baguette.',['Droite','Gauche','Droite','Gauche']],
+ 'bonus.akai':['Repérer do, mi et sol','Trouve le do à gauche de deux touches noires. Joue de la main droite.',['Do · 1','Mi · 3','Sol · 5','Mi · 3']],
+ 'bonus.electrique':['Aller-retour au médiator','Sur la deuxième corde à vide, alterne le sens du médiator.',['↓ Bas','↑ Haut','↓ Bas','↑ Haut']],
+ 'bonus.percu':['Pulsation et accent','Garde le pied régulier. Joue quatre coups en accentuant seulement le premier.',['Fort','Doux','Doux','Doux']],
+ 'fm.jazz.standard':['Suivre la grille','Lis l’accord actif puis vise la note indiquée par la consigne. Anticipe l’accord suivant.'],
+ 'fm.jazz.passage':['Isoler deux accords','Choisis les limites de la boucle et repère les notes communes aux deux accords.']
+ };
+ const inline=id=>['fm.oreille','fm.notes.reconnaitre','fm.rythme.mesures','chant.justesse','chant.intervalles'].includes(id);
+ function fold(label,...nodes){
+  const first=nodes.find(Boolean);if(!first)return;
+  const d=document.createElement('details'),s=document.createElement('summary');s.textContent=label;d.append(s);first.before(d);nodes.filter(Boolean).forEach(n=>d.append(n));return d;
+ }
+ function pulse(p,c){
+  const bar=$('guideBeats');if(!bar)return;
+  const beat=Math.floor(p.inside/c.div);
+  [...bar.children].forEach((e,i)=>e.classList.toggle('on',!p.isCount&&i===beat));
+ }
+ function mount(b,match){
+  const host=$('workContent'),dock=host.querySelector('.practiceDock'),id=b.skillId;
+  if(!dock||b.type==='pause')return;
+  const [title,action,beats]=tips[id]||[b.label,b.focus||b.criterion];
+  const mainTitle=match?.piece?[match.piece.title,match.part?.label].filter(Boolean).join(' · '):title;
+  const criterion=host.querySelector('.criterion'),study=host.querySelector('.study-panel');
+  const pair=$('cpLesson')&&!$('cpLesson').hidden;
+  if(!pair){
+   $('workTitle').textContent=mainTitle;
+   const box=document.createElement('section');box.className='guide';dock.after(box);
+   if(match?.piece&&!$('compingPanel')&&!$('chantMemoryPanel')&&!$('jazzPanel')){
+    const name=document.createElement('b');name.textContent=title;box.append(name,document.createElement('br'));
+   }
+   box.append(document.createTextNode(action));
+   if(beats&&!match){const row=document.createElement('div');row.className='guideBeats';row.id='guideBeats';beats.forEach(t=>{const cell=document.createElement('span');cell.textContent=t;row.append(cell);});box.append(row);}
+   if(criterion){
+    criterion.querySelector('b').textContent='Pour réussir';
+    const end=$('actual')?.closest('.field');if(end)end.before(criterion);
+   }
+  }
+  if(study&&!study.closest('details'))fold('Consignes détaillées du passage',study);
+  const cm=$('chantMemoryPanel'),metro=$('metroPanel'),score=host.querySelector('.practiceScore');
+  if(cm){
+   const guide=host.querySelector('.guide');guide.after(cm);
+   if(score)cm.after(score);
+   if($('cmAudio'))$('cmAudio').addEventListener('play',()=>{if($('clock')&&$('timerToggle').textContent==='Pause')MetroUI.stop();});
+  }
+  if(score&&$('playView').hidden&&!match&&!/^gc\.pieces|^cb\.pieces/.test(id)){
+   $('playImport').open=false;$('playHint').hidden=true;
+  }
+  if(metro&&/^(chant\.|fm\.chants\.)/.test(id)){$('metroMode').value='visual';$('metroStatus').textContent='Décompte visuel. Active le clic dans les réglages si tu le souhaites.';}
+  if($('jazzPanel')){
+   const editor=$('jazzGridDetails'),panel=$('jazzPanel');
+   panel.querySelector('h3').hidden=true;
+   if(!$('jazzStart').disabled)editor.open=false;
+   const controls=$('jazzInstrument').closest('.cp-fields'),loop=$('jazzFirst').closest('.cp-fields');
+   fold('Instrument, niveau et boucle',controls,loop,panel.querySelector('.jazz-checks'));
+   const state=$('jazzStart'),sync=()=>{$('timerToggle').disabled=state.disabled;if(state.disabled)editor.open=true;else editor.open=false;};
+   sync();const watcher=new MutationObserver(sync);watcher.observe(state,{attributes:true,attributeFilter:['disabled']});
+   $('workDialog').addEventListener('close',()=>watcher.disconnect(),{once:true});
+  }
+  if($('inlinePractice')){
+   const hint=document.createElement('small');hint.textContent='Démarrer lance le chrono. Tu peux explorer les questions avant de le lancer.';host.querySelector('.guide').append(hint);
+   const dialog=$('adaptiveDialog'),here=$('inlinePractice'),session=dialog.querySelector('.ad-session'),controls=dialog.querySelector('.ad-controls');
+   AD.open(b,true);
+   const marker=document.createComment('session');session.before(marker);here.append(session);
+   const cfg=document.createElement('details');cfg.innerHTML='<summary>Niveau et réglages</summary>';here.append(cfg);
+   const original=[controls,$('adReason'),$('adWeak')];original.forEach(e=>cfg.append(e));
+   $('workDialog').addEventListener('close',()=>{
+    marker.replaceWith(session);original.forEach(e=>session.before(e));dialog.dispatchEvent(new Event('close'));
+   },{once:true});
+  }
+  if($('actual')){
+   const end=document.createElement('h3');end.textContent='Bilan du bloc';end.style.scrollMarginTop='120px';end.tabIndex=-1;
+   $('actual').closest('.field').before(end);
+   const report=document.createElement('button');report.type='button';report.className='secondary';report.textContent='Bilan';
+   report.onclick=()=>{Practice.pause();end.focus({preventScroll:true});end.scrollIntoView({block:'start'});};
+   dock.querySelector('.timer-actions').append(report);
+  }
+ }
+ function label(b){
+   const t=tips[b.skillId]?.[0];
+   return !t||b.taskId?.includes('::rep-')||b.focus?b.label:t;
+ }
+ return {mount,inline,pulse,tips,label};
+})();
+
+
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Noyau harmonique réutilisé d'improvguit (nmulongo-sys/improvguit, 0905eff3), adapté à la validation stricte de l'atelier. */
@@ -2672,7 +2824,7 @@ const pct=total?Math.round(handled/total*100):0;$('progress').setAttribute('aria
 let dist={};p.blocks.forEach(b=>{const d=b.type==='pause'?'Pause':b.domain;dist[d]=(dist[d]||0)+b.minutes});if(p.freeMinutes)dist.Libre=p.freeMinutes;
 $('distribution').innerHTML=Object.entries(dist).map(([d,m])=>'<span style="flex:'+m+';background:'+colors[d]+'" title="'+esc(d)+': '+m+' min"></span>').join('');
 $('legend').innerHTML=Object.entries(dist).map(([d,m])=>'<span><i class="dot" style="background:'+colors[d]+'"></i>'+esc(short[d]||d)+' '+m+' min</span>').join('');
-$('blocks').innerHTML=p.blocks.map((b,i)=>{const r=s.results[i],state=r?(r.outcome==='skipped'?'skipped':'done'):(i===idx?'current':'');const icon=r?(r.outcome==='skipped'?'–':'✓'):(b.type==='pause'?'Ⅱ':String(i+1).padStart(2,'0'));return '<article class="block '+state+(b.type==='pause'?' pause':'')+'"><div class="index">'+icon+'</div><div>'+(b.type==='pause'?'<h3>Pause</h3><p>'+esc(b.reason)+'</p>':'<div class="domain"><i class="dot" style="background:'+colors[b.domain]+'"></i>'+esc(b.domain)+' · '+esc(REF.competencies.find(c=>c.id===b.skillId)?.group??'')+'</div><h3>'+esc(b.label)+'</h3><div class="reason">'+esc(r?(outcomes[r.outcome]||'Passé')+' · '+r.minutes+' min':b.reason)+'</div>'+(!r&&b.needsRepertoire?'<div class="warn">Titre à choisir dans ton répertoire ou tes partitions.</div>':''))+'</div><div class="block-actions"><span>'+b.minutes+' min</span>'+(r?'': '<button class="'+(i===idx?'primary':'secondary')+'" data-work="'+i+'">'+(b.type==='pause'?'Pause':'Ouvrir')+'</button>')+'</div></article>'}).join('')||'<p class="empty">Aucun bloc compatible avec le temps et les disponibilités sélectionnés.</p>';
+$('blocks').innerHTML=p.blocks.map((b,i)=>{const r=s.results[i],state=r?(r.outcome==='skipped'?'skipped':'done'):(i===idx?'current':'');const icon=r?(r.outcome==='skipped'?'–':'✓'):(b.type==='pause'?'Ⅱ':String(i+1).padStart(2,'0'));return '<article class="block '+state+(b.type==='pause'?' pause':'')+'"><div class="index">'+icon+'</div><div>'+(b.type==='pause'?'<h3>Pause</h3><p>'+esc(b.reason)+'</p>':'<div class="domain"><i class="dot" style="background:'+colors[b.domain]+'"></i>'+esc(b.domain)+' · '+esc(REF.competencies.find(c=>c.id===b.skillId)?.group??'')+'</div><h3>'+esc(Guide.label(b))+'</h3><div class="reason">'+esc(r?(outcomes[r.outcome]||'Passé')+' · '+r.minutes+' min':b.reason)+'</div>'+(!r&&b.needsRepertoire?'<div class="warn">Titre à choisir dans ton répertoire ou tes partitions.</div>':''))+'</div><div class="block-actions"><span>'+b.minutes+' min</span>'+(r?'': '<button class="'+(i===idx?'primary':'secondary')+'" data-work="'+i+'">'+(b.type==='pause'?'Pause':'Ouvrir')+'</button>')+'</div></article>'}).join('')||'<p class="empty">Aucun bloc compatible avec le temps et les disponibilités sélectionnés.</p>';
 $('planNotes').innerHTML=p.notes.map(n=>'<div class="note">'+esc(n)+'</div>').join('');
 $('pending').textContent=p.pendingPriority.length?p.pendingPriority.length+' priorité(s) restent à revoir ultérieurement.':'Aucune priorité non planifiée.';
 $('replan').disabled=idx<0;renderResume();
@@ -2694,7 +2846,7 @@ setInterval(updateClock,250);
 const TOOLS={"atelier-solfege":{"name":"Lecture de notes","url":null,"detail":"Atelier intégré : notes aléatoires en clé de sol ou fa. Pour le rythme, utiliser le métronome."},"metronome":{"name":"Métronome intégré","url":null,"detail":"Disponible dans chaque bloc de pratique, selon le tempo et la mesure du passage."},"M-moriser-chants":{"name":"Mémorisation des chants intégrée","url":null,"detail":"Révision des phrases, enchaînements et filages dans les blocs du répertoire."},"chant-claude":{"name":"Chant & Justesse","url":"https://nmulongo-sys.github.io/chant-claude/","repo":"chant-claude","detail":"Import MusicXML/ABC, adaptation vocale et mesure de justesse."},"portail/oreille":{"name":"Oreille","url":"https://portailrythmique.pages.dev/oreille/","repo":"portail","detail":"Degrés et accords, douze paliers.","status":"Connexion Cloudflare"},"Andantino-jeu":{"name":"Andantino en jeu","url":"https://nmulongo-sys.github.io/Andantino-jeu/","repo":"Andantino-jeu","detail":"Étude Carcassi, gammes et arpèges ; ne pas assimiler à toutes les pièces.","status":"URL de déploiement à confirmer"},"portail/comping":{"name":"Comping intégré","url":null,"detail":"Disponible dans le bloc d’accompagnement, sans journal parallèle."},"portail/improvguit":{"name":"Harmonie et improvisation intégrées","url":null,"detail":"Grilles privées, cibles et manche pour les standards de formation jazz."},"portail/repertoire":{"name":"Répertoire","url":"https://portailrythmique.pages.dev/repertoire/","repo":"portail","detail":"Catalogue et compétences requises.","status":"Connexion Cloudflare"},"tenue-voix":{"name":"Tenue de voix","url":"https://nmulongo-sys.github.io/tenue-voix/","repo":"tenue-voix","detail":"Chant tenu, intonation en cents et consignes personnelles."},"contrebasse-planning-":{"name":"Planning contrebasse","url":"https://nmulongo-sys.github.io/contrebasse-planning-/","repo":"contrebasse-planning-","detail":"Planning existant ; contenu et adéquation à chaque exercice à valider.","status":"URL de déploiement à confirmer"},"Clavier15":{"name":"Clavier 15′","url":"https://nmulongo-sys.github.io/clavier15/","repo":"Clavier15","detail":"25 touches, Web MIDI, bonus.","status":"URL de déploiement à confirmer"},"portail":{"name":"Portail rythmique","url":"https://portailrythmique.pages.dev/","repo":"portail","detail":"Outils, répertoire et statistiques.","status":"Connexion Cloudflare"},"magic-drums":{"name":"Magic Drums","url":"https://nmulongo-sys.github.io/magic-drums/","repo":"magic-drums","detail":"Djembé/dunun, rythmes et échauffements."},"analyse-attaque":{"name":"Analyse d’attaque","url":"https://nmulongo-sys.github.io/analyse-attaque/","repo":"analyse-attaque","detail":"Placement et dynamique au micro."},"portail/leadsheet":{"name":"Feuilles de chant","url":"https://portailrythmique.pages.dev/leadsheet/","repo":"portail","detail":"Grilles et supports personnels.","status":"Connexion Cloudflare"}};
 const NOTES=['Do','Ré','Mi','Fa','Sol','La','Si'];
 function toolLinks(t){return (t.url?'<a class="tool-link" target="_blank" rel="noopener noreferrer" href="'+esc(t.url)+'">Ouvrir '+esc(t.name)+' ↗</a>':'')+(t.repo?' <a class="tool-link" target="_blank" rel="noopener noreferrer" href="https://github.com/nmulongo-sys/'+esc(t.repo)+'">Source GitHub ↗</a>':'');}
-function blockTool(b,match){if(JazzUI.applies(b))return JazzUI.card(b,match);if(CompingUI.applies(b))return CompingUI.card(b,match);if(ChantMemoryUI.applies(b,match))return MetroUI.card(b,match)+ChantMemoryUI.card(b,match);const rhythm=/^fm\.rythme\./.test(b.skillId),notes=/^(fm\.notes\.|gc\.gammes|cb\.lecture|cb\.positions)/.test(b.skillId),t=rhythm||b.sourceCandidate==='metronome'?null:TOOLS[b.sourceCandidate];return MetroUI.card(b,match)+'<section class="tool-panel"><b>Outils de travail</b>'+(t?'<p>'+esc(t.detail)+'</p>'+toolLinks(t)+(t.status?'<small>'+esc(t.status)+'</small>':''):'')+(notes?'<button class="secondary" id="showNotation">Exercice de lecture — portée / tablature</button><div id="notationMount"></div>':'')+(/^(fm\.(notes|rythme|chants)|gc\.|cb\.|chant\.)/.test(b.skillId)?'<button class="secondary" onclick="openNotationEngine(\''+esc(b.skillId)+'\')">Ouvrir le moteur de notation</button>':'')+(Adaptive.modeFor(b.skillId)?'<button class="primary" onclick="openAdaptiveBlock()">Exercice adaptatif ciblé</button>':'')+'<button class="secondary" onclick="openAudioBlock()">Analyser une prise audio</button><p class="muted">Les outils intégrés s’utilisent dans le bloc. Si un lien externe reste proposé, reporte le résultat après ta pratique.</p></section>';}
+function blockTool(b,match){if(Guide.inline(b.skillId)&&!match)return '<section id="inlinePractice"></section>';if(JazzUI.applies(b))return JazzUI.card(b,match);if(CompingUI.applies(b))return CompingUI.card(b,match);if(ChantMemoryUI.applies(b,match))return MetroUI.card(b,match)+ChantMemoryUI.card(b,match);const rhythm=/^fm\.rythme\./.test(b.skillId),notes=/^(fm\.notes\.|gc\.gammes|cb\.lecture|cb\.positions)/.test(b.skillId),t=rhythm||b.sourceCandidate==='metronome'?null:TOOLS[b.sourceCandidate];return MetroUI.card(b,match)+'<section class="tool-panel"><b>Outils de travail</b>'+(t?'<p>'+esc(t.detail)+'</p>'+toolLinks(t)+(t.status?'<small>'+esc(t.status)+'</small>':''):'')+(notes?'<button class="secondary" id="showNotation">Exercice de lecture — portée / tablature</button><div id="notationMount"></div>':'')+(/^(fm\.(notes|rythme|chants)|gc\.|cb\.|chant\.)/.test(b.skillId)?'<button class="secondary" onclick="openNotationEngine(\''+esc(b.skillId)+'\')">Ouvrir le moteur de notation</button>':'')+(Adaptive.modeFor(b.skillId)?'<button class="primary" onclick="openAdaptiveBlock()">Exercice adaptatif ciblé</button>':'')+'<button class="secondary" onclick="openAudioBlock()">Analyser une prise audio</button><p class="muted">Les outils intégrés s’utilisent dans le bloc. Si un lien externe reste proposé, reporte le résultat après ta pratique.</p></section>';}
 function pitch(o,d){return 12*(o+1)+[0,2,4,5,7,9,11][d];}
 function notePool(inst,clef){const a=[];if(inst==='fm'){const base=clef==='fa'?18:30;for(let n=base-4;n<=base+10;n++)a.push({o:Math.floor(n/7),d:n%7});}else{const strings=inst==='guitare'?[64,59,55,50,45,40]:[43,38,33,28];for(let s=0;s<strings.length;s++)for(let f=0;f<=4;f++)for(let o=1;o<=6;o++)for(let d=0;d<7;d++)if(pitch(o,d)===strings[s]+f+12)a.push({o,d,s,f});}return a;}
 function staff(n,clef){const delta=n.o*7+n.d-(clef==='fa'?18:30),y=100-8*delta;let h='<svg role="img" aria-label="Note à reconnaître, clé de '+esc(clef)+'" viewBox="0 0 310 184" class="notation-svg">';for(let k=0;k<5;k++)h+='<line x1="20" x2="290" y1="'+(100-16*k)+'" y2="'+(100-16*k)+'" stroke="currentColor"/>';h+='<text x="24" y="'+(clef==='fa'?72:99)+'" font-size="'+(clef==='fa'?66:82)+'" font-family="Segoe UI Symbol,serif" fill="currentColor">'+(clef==='fa'?'𝄢':'𝄞')+'</text>';for(let k=-2;k>=delta;k-=2)h+='<line x1="140" x2="180" y1="'+(100-8*k)+'" y2="'+(100-8*k)+'" stroke="currentColor"/>';for(let k=10;k<=delta;k+=2)h+='<line x1="140" x2="180" y1="'+(100-8*k)+'" y2="'+(100-8*k)+'" stroke="currentColor"/>';const x=delta>=4?151:169;return h+'<ellipse cx="160" cy="'+y+'" rx="10" ry="7" transform="rotate(-15 160 '+y+')" fill="currentColor"/><line x1="'+x+'" x2="'+x+'" y1="'+y+'" y2="'+(y+(delta>=4?48:-48))+'" stroke="currentColor" stroke-width="2"/></svg>';}
@@ -2717,7 +2869,7 @@ MetroUI.mount(b,repMatch,draft);CompingUI.mount(b,repMatch,draft);ChantMemoryUI.
 if($('showNotation'))$('showNotation').onclick=()=>{mountNotation(b);$('showNotation').hidden=true;};
 $('timerToggle').onclick=()=>{if(t.ends){t.remaining=remaining(t);t.ends=null;}else{if(t.remaining===0)t.remaining=b.minutes*60;t.ends=Date.now()+t.remaining*1000;}save();updateClock();};$('timerReset').onclick=()=>{t.remaining=b.minutes*60;t.ends=null;save();updateClock();};
 if(b.type==='exercise'){const saveDraft=()=>{s.drafts[i]={...s.drafts[i],minutes:$('actual').value,outcome:$('outcome').value,note:$('workNote').value,bpm:$('workBpm')?.value??''};save();};['actual','outcome','workNote',...(repMatch?['workBpm']:[])].forEach(k=>$(k).oninput=saveDraft);}
-$('skipWork').onclick=()=>{if(s.drafts[i]&&!confirm('Passer ce bloc sans enregistrer son résultat ?'))return;finish('skipped');};$('saveWork').onclick=()=>finish(null);Practice.mount(b,repMatch,t);$('workDialog').showModal();$('workDialog').scrollTop=0;updateClock();
+$('skipWork').onclick=()=>{if(s.drafts[i]&&!confirm('Passer ce bloc sans enregistrer son résultat ?'))return;finish('skipped');};$('saveWork').onclick=()=>finish(null);Practice.mount(b,repMatch,t);Guide.mount(b,repMatch);$('workDialog').showModal();$('workDialog').scrollTop=0;updateClock();
 function finish(skip){try{JazzUI.stop();ChantMemoryUI.stop();MetroUI.stop();if(CompingUI.applies(b))CompingUI.stop('Entraînement arrêté.',!skip);let result;if(skip){result={outcome:'skipped',minutes:0};}else if(b.type==='pause'){result={outcome:'pause',minutes:b.minutes};}else{if(!$('actual').checkValidity()||$('actual').value===''){$('actual').reportValidity();return;}if(repMatch&&!$('workBpm').checkValidity()){$('workBpm').reportValidity();return;}const o=$('outcome').value;result={date:s.date,eventId:s.id+':'+i,outcome:o,minutes:$('actual').valueAsNumber,note:$('workNote').value.trim(),newContext:o==='transfer'};db.state=recordResult(db.state,b,result);if(repMatch){const bpm=getBpm("workBpm");annotateRepertoireResult(db.state,b.taskId,result.eventId,bpm,repGoal);result.bpm=bpm;}}s.results[i]=result;delete s.resumeIndex;t.ends=null;save();$('workDialog').close();render();notify(skip?'Bloc passé.':b.type==='pause'?'Pause terminée.':'Résultat enregistré.');}catch(e){notify(e.message);}}
 }
 $('closeWork').onclick=()=>$('workDialog').close();$('workDialog').onclose=()=>{activeIndex=null;renderResume();};
@@ -2806,7 +2958,7 @@ const AD=(()=>{
  }
  function complete(ok){if(done)return;done=true;total++;correct+=ok?1:0;observed.push({level:q.level,measured:q.measured});db.adaptive=Adaptive.recordAdaptive(store(),task(),q,ok,dateNow());save();$('adChoices').querySelectorAll('button').forEach(b=>b.disabled=true);$('adFeedback').textContent=(ok?'Réussi. ':'À retravailler. ')+q.detail;$('adScore').innerHTML=Adaptive.adaptiveSVG(q,true);$('adNext').disabled=false;$('adReveal').disabled=true;$('adCount').textContent='Exercice '+total+' terminé';$('adProgress').textContent=correct+' / '+total+' réussis';$('adReport').disabled=!context;weakness();}
  function reset(){previous=null;total=correct=0;observed=[];$('adReport').disabled=true;if(audio){audio.close().catch(()=>{});audio=null;playingUntil=0;}render();}
- function open(b=null){context=b;fill('adMode',Adaptive.MODES);fill('adFocus',Adaptive.GUITAR_FOCUS);const mode=Adaptive.modeFor(b?.skillId)||'sol';$('adMode').value=mode;$('adMode').disabled=!!b;$('adFocus').value=Adaptive.guitarFocus(b?.skillId,b?.focus);$('adLevel').value='auto';$('adContext').textContent=b?b.label:'Entraînement libre · les réponses alimentent le diagnostic de la compétence.';reset();$('adaptiveDialog').showModal();}
+ function open(b=null,inline=false){context=b;fill('adMode',Adaptive.MODES);fill('adFocus',Adaptive.GUITAR_FOCUS);const mode=Adaptive.modeFor(b?.skillId)||'sol';$('adMode').value=mode;$('adMode').disabled=!!b;$('adFocus').value=Adaptive.guitarFocus(b?.skillId,b?.focus);$('adLevel').value='auto';$('adContext').textContent=b?b.label:'Entraînement libre · les réponses alimentent le diagnostic de la compétence.';reset();if(!inline)$('adaptiveDialog').showModal();}
  $('adMode').onchange=reset;$('adFocus').onchange=reset;$('adLevel').onchange=reset;$('adRoot').onchange=reset;$('adNext').onclick=render;$('adReveal').onclick=()=>{$('adFeedback').textContent=q.detail;$('adScore').innerHTML=Adaptive.adaptiveSVG(q,true);};$('adClose').onclick=()=>$('adaptiveDialog').close();$('adaptiveDialog').addEventListener('close',()=>{if(audio){audio.close().catch(()=>{});audio=null;playingUntil=0;}});
  $('adReport').onclick=()=>{if(!context||!$('workNote')||!total)return;const f=$('workNote'),levels=[...new Set(observed.map(x=>x.level))].join('/');f.value+=(f.value?'\n':'')+'Adaptatif — '+Adaptive.MODES[runMode]+' : '+correct+'/'+total+' réussis (niveaux '+levels+' ; '+(observed.every(x=>x.measured)?'réponses vérifiées':'auto-évaluation')+').';f.dispatchEvent(new Event('input'));$('adReport').disabled=true;notify('Score ajouté au bilan ; valide le résultat du bloc après ta pratique.');$('adaptiveDialog').close();};
  return {open};
@@ -3844,7 +3996,7 @@ const MetroUI=(()=>{
   const elapsed=c.startAt==null?0:Math.max(0,Math.floor((performance.now()-c.startAt)/1000));
   if(elapsed>0){last={bpm:c.bpm,unit:c.unit,measure:c.measure,seconds:elapsed,div:c.div};}
   if(el('metroStart'))el('metroStart').textContent='Démarrer';
-  if(el('metroBeats'))draw();
+  if(el('metroBeats'))draw();if($('guideBeats'))Guide.pulse({inside:0,isCount:true},c);
   if(el('metroReport'))el('metroReport').disabled=!last;
   setStatus(reason+(elapsed?' '+elapsed+' s · '+c.bpm+' BPM ('+c.unit+').':''));
  }
@@ -3855,7 +4007,7 @@ const MetroUI=(()=>{
   if(!PulseClock.valid(c)){el('metroBpm').reportValidity();setStatus('Choisis un tempo entier entre 20 et 300 BPM.');return;}
   current=c;last=null;el('metroReport').disabled=true;el('metroStart').textContent='Arrêter';setStatus('Décompte d’une mesure.');
   try{await PulseClock.start(c,{step:p=>{
-   if(current!==c)return;Practice.step(p,c);
+   if(current!==c)return;Practice.step(p,c);Guide.pulse(p,c);
    const beat=Math.floor(p.inside/c.div),sub=p.inside%c.div;
    for(const [i,e] of [...el('metroBeats').children].entries()){e.classList.toggle('metro-current',i===beat);[...e.querySelectorAll('i')].forEach((v,j)=>v.classList.toggle('metro-current',i===beat&&j===sub));}
    // Do not announce every subdivision to screen readers.
@@ -4309,7 +4461,99 @@ const CompingCore=(()=>{
 })();
 
 /* Un seul programme et un seul journal : ce module ne crée aucun stockage parallèle. */
+/* Formes usuelles. Les chiffres du deuxième champ désignent les doigts proposés. */
+const Duo=(()=>{
+ const shapes={
+ Am:['x02210','002310'],Em:['022000','012000'],Am7:['x02010','002010'],Em7:['020000','020000'],Dm7:['xx0211','000211'],
+ A:['x02220','001230'],D:['xx0232','000132'],E:['022100','023100'],C:['x32010','032010'],G:['320003','210003'],Dm:['xx0231','000231'],
+ A7:['x02020','001020'],D7:['xx0212','000213'],E7:['020100','020100'],G7:['320001','320001'],B7:['x21202','021304'],C7:['x32310','032410'],
+ F:['133211','134211'],Bm:['x24432','013421'],Gm:['355333','134111'],Bb:['x13331','013331'],'F#m':['244222','134111'],'C/E':['032010','032010'],'G/B':['x20003','020003']
+ };
+ const names=['','index','majeur','annulaire','auriculaire'];
+ const kinds={ouverts:n=>!/[7/]/.test(n)&&!['F','Bm','Gm','Bb','F#m'].includes(n),septiemes:n=>n.includes('7'),barres:n=>['F','Bm','Gm','Bb','F#m'].includes(n),renversements:n=>n.includes('/')};
+ function pairs(kind,study){
+  const wanted=kinds[kind];if(!wanted)return [];
+  const text=[study?.goal,...(study?.steps||[]).map(s=>s.instruction)].join(' ').replaceAll('♯','#').replaceAll('♭','b');
+  const found=[];
+  for(const m of text.matchAll(/(?:^|[^\p{L}\d/#])([A-G][#b]?m?7?(?:\/[A-G][#b]?)?)(?![\p{L}\d/#])(?:\s*\(([xX0-9]{6})\))?/gu)){
+   const n=m[1];if(!Object.hasOwn(shapes,n)||found.includes(n))continue;
+   if(m[2]&&m[2].toLowerCase()!==shapes[n][0])continue;
+   if(!m[2]&&n.length===1&&!/accords?|grille/i.test(text))continue;
+   found.push(n);
+  }
+  const options=[];
+  for(let i=0;i<found.length;i++)for(const b of found.slice(i+1)){
+   const a=found[i];
+   if(kind==='ouverts'?wanted(a)&&wanted(b):wanted(a)||wanted(b))options.push([a,b]);
+  }
+  if(options.length)return options;
+  return {ouverts:[['Am','Em'],['C','G'],['D','A']],septiemes:[['Am','Am7'],['Em','Em7'],['D','D7']],barres:[['C','F'],['D','Bm']],renversements:[['C','C/E'],['G','G/B']]}[kind].map(p=>Object.assign(p,{free:true}));
+ }
+ function diagram(n,other){
+  const [frets,fingers]=shapes[n],[target,tf]=shapes[other],start=Math.max(1,Math.max(...frets.replaceAll('x','0').split('').map(Number))-3);
+  let s='<svg viewBox="0 0 157 137" role="img" aria-label="'+n+' '+frets+'">';
+  for(let j=0;j<=4;j++)s+='<path d="M24 '+(24+23*j)+'h110" stroke="#718379" stroke-width="'+(!j&&start===1?4:1)+'"/>';
+  for(let i=0;i<6;i++){
+   const x=24+i*22,f=frets[i],y=24+23*(+f-start+.5);
+   s+='<path d="M'+x+' 24v92" stroke="#68796d"/><text x="'+x+'" y="132" text-anchor="middle" font-size="11">'+(6-i)+'</text>';
+   if(f==='x'||f==='0')s+='<text x="'+x+'" y="16" font-size="16" text-anchor="middle">'+(f==='x'?'×':'○')+'</text>';
+   else s+='<circle cx="'+x+'" cy="'+y+'" r="10" fill="'+(target[i]===f&&tf[i]===fingers[i]?'#15563f':'#a44912')+'"/><text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" font-size="13" fill="white">'+fingers[i]+'</text>';
+  }
+  return s+'</svg>';
+ }
+ function cue(a,b){
+  const [f,d]=shapes[a],[g,e]=shapes[b];
+  const held=[],moves=[];
+  for(let i=0;i<6;i++)if(+g[i]>0){
+   const digit=names[e[i]];
+   if(g[i]===f[i]&&d[i]===e[i])held.push(digit+' sur la corde '+(6-i)+', case '+g[i]);
+   else moves.push(digit+' sur la corde '+(6-i)+', case '+g[i]);
+  }
+  if(a==='Am'&&b==='Em')return 'Garde le majeur sur la corde 4, case 2. Lève l’annulaire et déplace l’index sur la corde 5, case 2.';
+  if(a==='Em'&&b==='Am')return 'Garde le majeur sur la corde 4. Ramène l’index sur la corde 2, case 1 et l’annulaire sur la corde 3, case 2.';
+  return (held.length?'Garde '+held.join(' et ')+'. ':'')+(moves.length?'Prépare '+moves.join(' et ')+'. ':'')+([...d].some(x=>x!=='0'&&!e.includes(x))?'Lève '+[...new Set([...d].filter(x=>x!=='0'&&!e.includes(x)).map(x=>names[x]))].join(' et ')+'.':'');
+ }
+ return {pairs,diagram,cue,shapes};
+})();
+
 const CompingUI=(()=>{
+ let choices=[],duo=null,side=0;
+ function chooseDuo(study){
+  choices=Duo.pairs(context.b.skillId?.split('.').pop(),study);
+  const sel=dom('cpPair');
+  sel.innerHTML=opts(choices.map(([a,b],i)=>({label:a+' → '+b,value:String(i)})),'0');
+  dom('cpPairWrap').hidden=choices.length<2;
+  sel.onchange=()=>{duo=choices[Number(sel.value)];preview();};
+  duo=choices[0];preview();
+ }
+ function preview(){
+  const view=dom('cpLesson'),q=C.METERS[meter()],r=selected();
+  if(!view)return;
+  dom('cpOrigin').textContent=(r.piece?.title||'Exercice libre')+(r.part?' · '+r.part.label:'')+(duo?(duo.free?' · exemple libre, accords de la fiche non identifiés':' · exercice avec les accords de la fiche'):'');
+  dom('cpMeterLabel').textContent=meter()+' · '+(tempo()||'—')+' BPM';
+  if(!duo){view.hidden=true;return;}
+  view.hidden=false;
+  const [a,b]=duo;
+  el('workTitle').textContent=a+' → '+b+' → '+a;
+  const target=el('workContent').querySelector('.criterion');if(target)target.hidden=true;
+  dom('cpHow').textContent=(currentPattern==='pulse'?'Gratte vers le bas à chaque temps. ':'Joue le motif affiché. ')+'Compte jusqu’à '+q.beats+' sur '+a+', puis autant sur '+b+'. Reviens sur '+a+' au 1 suivant.';
+  dom('cpTask').textContent='Réussis 3 allers-retours sans ralentir.'+(context.b.skillId==='ga.accords.barres'?' Relâche la main entre les séries.':context.b.skillId==='ga.accords.septiemes'?' Nomme la fondamentale et la qualité de chaque accord.':context.b.skillId==='ga.accords.renversements'?' Nomme la basse et la fondamentale.':'');
+  dom('cpHands').innerHTML=duo.map((n,i)=>'<button type="button" class="cp-hand" id="cpHand'+i+'"><small></small><strong>'+esc(n)+'</strong>'+Duo.diagram(n,duo[1-i])+'<span>Depuis la corde '+(Duo.shapes[n][0].search(/[^x]/)<0?6:6-Duo.shapes[n][0].search(/[^x]/))+'</span></button>').join('');
+  for(let i=0;i<2;i++)dom('cpHand'+i).onclick=()=>{if(!run)point(i);};
+  dom('cpPulse').innerHTML=Array.from({length:q.beats},(_,i)=>'<span>'+(i+1)+' '+cells.slice(i*q.div,(i+1)*q.div).map(v=>v==='.'?'':C.GESTURES[v].mark).join('')+'</span>').join('');
+  point(0);
+ }
+ function point(i,beat=-1){
+  if(!duo)return;
+  side=i;
+  for(let j=0;j<2;j++){
+   const x=dom('cpHand'+j);
+   x.setAttribute('aria-pressed',String(i===j));x.querySelector('small').textContent=i===j?'À jouer':'Ensuite';
+  }
+  dom('cpMove').textContent='Vers '+duo[1-i]+' · '+Duo.cue(duo[i],duo[1-i]);
+  [...dom('cpPulse').children].forEach((x,j)=>x.classList.toggle('on',beat===j));
+ }
+
  const C=CompingCore,el=$;
  let run=null,panel=null,context=null,cells=[],currentPattern='pulse',played=0,lastCompleted=null;
  const applies=b=>b?.type==='exercise'&&(b.domain==='Accompagnement guitare'||b.sourceCandidate==='portail/comping');
@@ -4319,15 +4563,15 @@ const CompingUI=(()=>{
  function opts(items,selected){return items.map(x=>'<option value="'+esc(x.value)+'" '+(x.value===selected?'selected':'')+'>'+esc(x.label)+'</option>').join('');}
  function card(b,match){
   const items=pieceOptions(repData()),title=match?.piece?.title;
-  return '<section class="comping-panel" id="compingPanel" aria-label="Comping intégré"><div class="comping-head"><div><h3>Comping intégré</h3><span class="muted">Travail de la pulsation et de la main droite</span></div><span class="comping-tag" id="cpMeterLabel">4/4</span></div>'+
+  return '<section class="comping-panel" id="compingPanel" aria-label="Accompagnement"><div class="comping-head"><div><b id="cpOrigin"></b></div><span class="comping-tag" id="cpMeterLabel">4/4</span></div><div id="cpLesson" hidden><p id="cpHow"></p><div id="cpHands"></div><div class="cp-key">1 index · 2 majeur · 3 annulaire · 4 auriculaire<br>○ à vide · × à éviter · vert = garder · orange = déplacer</div><div id="cpPulse"></div><p id="cpMove"></p><b id="cpTask"></b></div><div class="cp-position" id="cpPosition">Démarrer → une mesure de décompte → joue.</div><p id="cpStatus" role="status" class="muted"></p><label id="cpPairWrap" class="cp-field">Autre enchaînement<select id="cpPair"></select></label><details id="cpSettings"><summary>Morceau, tempo et rythme</summary>'+
    (title?'<p class="comping-title">'+esc(title)+(match.part?' · '+esc(match.part.label):'')+'</p>':
     '<div class="cp-fields"><label class="cp-field" for="cpSong">Morceau à travailler<select id="cpSong">'+opts([{value:'',label:'Exercice technique libre'},...items.map(p=>({value:p.id,label:p.title}))],items[0]?.id??'')+'</select></label><label class="cp-field" for="cpPart" id="cpPartWrap" '+(items.length?'':'hidden')+'>Passage<select id="cpPart"><option value="">Morceau entier</option></select></label></div><div id="cpFocus"></div>')+
    '<div class="cp-fields cp-config"><label class="cp-field" for="cpMeter">Mesure<select id="cpMeter">'+opts(Object.keys(C.METERS).map(m=>({value:m,label:m})),'4/4')+'</select></label><label class="cp-field" for="cpTempo">Tempo <span id="cpUnit">(noire)</span><input id="cpTempo" type="number" min="20" max="300" step="1" value="60" inputmode="numeric"></label></div>'+
    '<label class="cp-field" for="cpPattern">Motif de travail<select id="cpPattern"></select></label><p class="cp-detail" id="cpDetail"></p>'+
    '<div class="cp-grid" id="cpGrid" role="group" aria-label="Motif rythmique modifiable"></div><p class="cp-legend">B basse · ↓ bas · ↑ haut · ↓! accent · ● arpège · × étouffé · · silence</p><p class="muted cp-help">Touche une case pour modifier le geste. Motif technique, pas une transcription du morceau.</p>'+
-   '<div class="cp-fields"><label class="cp-field" for="cpClick">Clic<select id="cpClick"><option value="beats">Temps</option><option value="sub">Temps et subdivisions</option><option value="gap">2 mesures avec clic / 2 sans</option><option value="visual">Visuel seul</option></select></label><label class="cp-field" for="cpDuration">Durée<select id="cpDuration"><option value="30">30 s</option><option value="45" selected>45 s</option><option value="60">1 min</option><option value="90">1 min 30</option><option value="120">2 min</option><option value="0">Libre</option></select></label></div>'+
-   '<div class="cp-transport"><div><span class="cp-time" id="cpTime">00:45</span><div class="muted" id="cpPosition">Prêt · 1 mesure de décompte</div></div><button class="primary" type="button" id="cpStart">Démarrer</button></div>'+
-   '<div class="cp-actions"><button class="secondary" type="button" id="cpAnalyze">Analyser le rythme</button></div><p id="cpStatus" role="status" class="muted"></p></section>';
+   '<div class="cp-fields"><label class="cp-field" for="cpClick">Clic<select id="cpClick"><option value="beats">Temps</option><option value="sub">Temps et subdivisions</option><option value="gap">2 mesures avec clic / 2 sans</option><option value="visual">Visuel seul</option></select></label><label class="cp-field" for="cpDuration">Durée<select id="cpDuration"><option value="30">30 s</option><option value="45">45 s</option><option value="60">1 min</option><option value="90">1 min 30</option><option value="120">2 min</option><option value="0" selected>Durée du bloc</option></select></label></div>'+
+   '<div class="cp-transport" hidden><span id="cpTime"></span><button class="primary" type="button" id="cpStart">Démarrer</button></div></details>'+
+   '<div class="cp-actions"><button class="secondary" type="button" id="cpAnalyze">Analyser le rythme</button></div></section>';
  }
  function dom(id){const x=el(id);return x&&panel?.contains(x)?x:null;}
  function selected(){
@@ -4345,8 +4589,8 @@ const CompingUI=(()=>{
  function setStatus(s){const x=dom('cpStatus');if(x)x.textContent=s;}
  function setTime(sec){const x=dom('cpTime');if(x)x.textContent=fmt(Math.max(0,Math.ceil(sec)));}
  function statusPosition(x){const e=dom('cpPosition');if(e)e.textContent=x;}
- function lock(on){for(const id of ['cpSong','cpPart','cpMeter','cpTempo','cpPattern','cpClick','cpDuration','cpAnalyze']){const x=dom(id);if(x)x.disabled=on;}if(panel)panel.querySelectorAll('[data-cp-cell]').forEach(x=>x.disabled=on);}
- function currentLabel(){return C.patterns(meter()).find(p=>p.id===currentPattern)?.name??'Motif personnalisé';}
+ function lock(on){for(const id of ['cpPair','cpSong','cpPart','cpMeter','cpTempo','cpPattern','cpClick','cpDuration','cpAnalyze']){const x=dom(id);if(x)x.disabled=on;}if(panel)panel.querySelectorAll('[data-cp-cell]').forEach(x=>x.disabled=on);}
+ function currentLabel(){return (duo?duo.join(' → ')+' · ':'')+(C.patterns(meter()).find(p=>p.id===currentPattern)?.name??'Motif personnalisé');}
  function draw(){
   const m=meter(),q=C.METERS[m],x=dom('cpGrid');if(!x)return;
   x.className='cp-grid'+(q.div===3?' cp-compound':'');
@@ -4354,7 +4598,7 @@ const CompingUI=(()=>{
    const i=b*q.div+j,g=C.GESTURES[cells[i]]??C.GESTURES['.'];
    return '<button type="button" class="cp-cell '+(cells[i]==='.'?'cp-rest':'')+'" id="cpCell'+i+'" data-cp-cell="'+i+'" aria-label="Temps '+(b+1)+', subdivision '+(j+1)+' : '+esc(g.name)+'" title="'+esc(g.name)+'"><span class="cp-tick">'+(i+1)+'</span><b>'+esc(g.mark)+'</b></button>';
   }).join('')+'</div></div>').join('');
-  cells.forEach((g,i)=>{const a=el('cpCell'+i);if(a)a.onclick=()=>{if(run)return;cells[i]=C.next(cells[i]);currentPattern='custom';dom('cpPattern').value='custom';dom('cpDetail').textContent='Motif personnalisé : travaille avec les gestes choisis.';draw();};});
+  cells.forEach((g,i)=>{const a=el('cpCell'+i);if(a)a.onclick=()=>{if(run)return;cells[i]=C.next(cells[i]);currentPattern='custom';dom('cpPattern').value='custom';dom('cpDetail').textContent='Motif personnalisé : travaille avec les gestes choisis.';draw();preview();};});
  }
  function refreshMeter(pattern){
   const m=meter(),q=C.METERS[m],list=C.patterns(m);
@@ -4362,12 +4606,12 @@ const CompingUI=(()=>{
   dom('cpPattern').innerHTML=opts([...list.map(p=>({value:p.id,label:p.name})),{value:'custom',label:'Motif personnalisé'}],currentPattern);
   dom('cpPattern').value=currentPattern;
   dom('cpUnit').textContent='('+q.unit+')';dom('cpMeterLabel').textContent=m+' · '+q.beats+' temps';dom('cpDetail').textContent=list.find(p=>p.id===currentPattern)?.detail??'';
-  cells=C.grid(m,currentPattern);draw();
+  cells=C.grid(m,currentPattern);draw();preview();
  }
  function focus(first=false){
   const r=selected(),x=r.study,m=C.meterOf(x);let bpm=x?StudyCore.recommend(x,db.state.history,r.taskId).current:r.part?.target??r.piece?.target??60;
   if(first&&context.match&&Number.isInteger(context.draftTempo)&&context.draftTempo>=20&&context.draftTempo<=300)bpm=context.draftTempo;
-  dom('cpMeter').value=m;dom('cpTempo').value=String(bpm);refreshMeter();
+  dom('cpMeter').value=m;dom('cpTempo').value=String(bpm);chooseDuo(x);refreshMeter(duo?'pulse':undefined);
   const f=dom('cpFocus');if(f)f.innerHTML=r.piece?'<div class="cp-focus"><b>'+esc(r.part?.label??r.piece.title)+'</b><p>'+esc(x?.goal??r.part?.focus??'Utilise ta grille ou partition et joue le motif choisi.')+'</p>'+(x?'<details><summary>Consignes du passage</summary><ul>'+x.steps.map(s=>'<li><b>'+esc(s.title.replace(/^coutures?$/i,'Enchaîner deux mesures'))+'</b> — '+esc(s.instruction)+'</li>').join('')+'</ul></details>':'')+'</div>':'';
  }
  function refreshParts(){
@@ -4384,20 +4628,23 @@ const CompingUI=(()=>{
   if(r.limit>0)elapsed=Math.min(elapsed,r.limit);
   const seconds=Math.floor(elapsed);
   if(report&&seconds>0){played+=seconds;lastCompleted=snapshot(r,seconds);}
-  silence();run=null;lock(false);clearHighlight();Practice.stopped();if(dom('cpStart'))dom('cpStart').textContent='Démarrer';setTime(duration()||0);statusPosition('Prêt · 1 mesure de décompte');
+  silence();run=null;lock(false);clearHighlight();if(duo)point(0);Practice.stopped();if(dom('cpStart'))dom('cpStart').textContent='Démarrer';setTime(duration()||0);statusPosition('Prêt · 1 mesure de décompte');
   setStatus(seconds>0?reason+' '+seconds+' s au chrono.':reason);
   if(report&&seconds>0)writeDraft(reason);
  }
  async function start(){
   if(run){stop('Entraînement arrêté.');return;}
-  const bpm=tempo();if(!bpm){setStatus('Choisis un tempo entier entre 20 et 300 BPM.');dom('cpTempo').reportValidity();return;}
+  const bpm=tempo();if(!bpm){dom('cpSettings').open=true;setStatus('Choisis un tempo entier entre 20 et 300 BPM.');dom('cpTempo').reportValidity();return;}
   if(cells.every(g=>g==='.')){setStatus('Ajoute au moins une attaque au motif.');return;}
   const measure=meter(),q=C.METERS[measure],r=selected(),limit=duration(),mode=dom('cpClick').value;
   const cfg={measure,bpm,unit:q.unit,pattern:currentLabel(),title:r.piece?.title??'Exercice technique libre',part:r.part?.label??'',limit,mode,beats:q.beats,div:q.div,countIn:1,startAt:null};
+  const left=remaining(timerState(activeIndex));cfg.limit=Math.min(left,limit||left);
+  if(duo){point(0);dom('cpSettings').open=false;}
   run=cfg;lock(true);Practice.begin();dom('cpStart').textContent='Arrêter';setStatus('Décompte d’une mesure, puis joue le motif.');
   try{
    await PulseClock.start(cfg,{
-    step:p=>{if(run!==cfg)return;Practice.step(p,cfg);clearHighlight();if(p.isCount)statusPosition('Décompte · temps '+(Math.floor(p.inside/cfg.div)+1));else{el('cpCell'+p.inside)?.classList.add('cp-current');statusPosition('Mesure '+(p.bar+1)+' · temps '+(Math.floor(p.inside/cfg.div)+1));}},
+    step:p=>{if(run!==cfg)return;Practice.step(p,cfg);clearHighlight();
+     if(duo&&!p.isCount&&p.inside%cfg.div===0)point(p.bar%2,p.inside/cfg.div);if(p.isCount)statusPosition('Décompte · temps '+(Math.floor(p.inside/cfg.div)+1));else{el('cpCell'+p.inside)?.classList.add('cp-current');statusPosition(duo?'Aller-retour '+(1+Math.floor(p.bar/2))+' · '+duo[p.bar%2]+(p.inside>=(cfg.beats-1)*cfg.div?' → prépare '+duo[1-p.bar%2]:''):'Mesure '+(p.bar+1)+' · temps '+(Math.floor(p.inside/cfg.div)+1));}},
     elapsed:elapsed=>{if(run===cfg)setTime(cfg.limit>0?cfg.limit-elapsed:elapsed);},
     end:reason=>{if(run===cfg)stop(reason);}
    });
@@ -4424,9 +4671,15 @@ const CompingUI=(()=>{
   if(run)stop('Arrêté.',false);panel=el('compingPanel');if(!applies(b)||!panel){panel=null;context=null;return;}
   context={b,match,draftTempo:Number(draft?.bpm)};played=0;lastCompleted=null;cells=[];
   if(dom('cpSong')){const all=pieceOptions(repData());dom('cpSong').value=all[0]?.id??'';refreshParts();dom('cpSong').onchange=()=>{refreshParts();focus();};dom('cpPart').onchange=()=>focus();}
-  focus(true);
-  dom('cpMeter').onchange=()=>refreshMeter();
-  dom('cpPattern').onchange=()=>{const v=dom('cpPattern').value;if(v==='custom'){currentPattern=v;dom('cpDetail').textContent='Motif personnalisé : touche les cases pour les modifier.';return;}currentPattern=v;cells=C.grid(meter(),v);dom('cpDetail').textContent=C.patterns(meter()).find(p=>p.id===v)?.detail??'';draw();};
+  duo=null;focus(true);
+  dom('cpTempo').oninput=preview;
+  dom('cpMeter').onchange=()=>refreshMeter(duo?'pulse':undefined);
+  if(!duo){
+   const grid=dom('cpGrid'),settings=dom('cpSettings');
+   for(const node of [dom('cpPattern').closest('label'),dom('cpDetail'),grid,dom('cpPosition')])settings.before(node);
+   dom('cpDetail').after(Object.assign(document.createElement('small'),{textContent:'↓ bas · ↑ haut · ↓! accent · B basse · ● arpège · × étouffer · · laisser sonner'}));
+  }
+  dom('cpPattern').onchange=()=>{const v=dom('cpPattern').value;if(v==='custom'){currentPattern=v;dom('cpDetail').textContent='Motif personnalisé : touche les cases pour les modifier.';return;}currentPattern=v;cells=C.grid(meter(),v);dom('cpDetail').textContent=C.patterns(meter()).find(p=>p.id===v)?.detail??'';draw();preview();};
   dom('cpDuration').onchange=()=>setTime(duration()||0);
   dom('cpStart').onclick=start;dom('cpAnalyze').onclick=analyze;
  }
@@ -4450,7 +4703,7 @@ const PWA=(()=>{
   el('pwaManual').hidden=standalone();
   el('pwaUpdate').hidden=!waiting;
   el('pwaCheck').disabled=!registration;
-  el('pwaUpdateInfo').textContent=waiting?'Nouvelle version prête. Termine ta séance avant de l’appliquer.':'Version 16.6 · les mises à jour sont vérifiées à l’ouverture.';
+  el('pwaUpdateInfo').textContent=waiting?'Nouvelle version prête. Termine ta séance avant de l’appliquer.':'Version 16.7 · les mises à jour sont vérifiées à l’ouverture.';
  }
  function open(){if(el('moreDialog').open)el('moreDialog').close();if(!D.open)D.showModal();render();}
  el('pwaOpen').onclick=open;
