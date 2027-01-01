@@ -144,7 +144,7 @@ function paint(z,index,at){
  }
  z.at=at;
  $('playCue').textContent=guide?guide[0]:'';
- $('playKey').textContent=guide?.[1].length?'Doigts · 1 index · 2 majeur · 3 annulaire · 4 auriculaire · 0 à vide'+(guide[2]?' · bleu = à préparer':''):str?'Orange = jouer · vert = tenir · chiffres = cases ou positions':'';
+ $('playKey').textContent=guide?.[1]?.length?'Doigts · 1 index · 2 majeur · 3 annulaire · 4 auriculaire · 0 à vide'+(guide[2]?' · bleu = à préparer':''):str?'Orange = jouer · vert = tenir · chiffres = cases ou positions':'';
  $('playMoment').textContent='Temps '+(1+Math.floor(at))+(z.carcassi?' · '+(Math.round(at*3)%3+1)+'/3':' · geste '+(pos+1)+'/'+list.length);
  
  $('playBar').textContent='Mesure '+m.number+' · '+(index+1)+'/'+z.measures.length;
