@@ -105,6 +105,8 @@ function carcassi(N){
     type:d>=24?'whole':d>=12?'half':d>=6?'quarter':d>=2?'eighth':'16th',dots:d===18?1:0,
     technical:string&&fret>=0?{string,fret}:{},tuplet:d===2?{actual:3}:null};
   });
+  // Le triolet décrit les trois attaques, même quand la première résonne sur une autre voix.
+  for(const e of events)if(events.some(v=>v.tuplet?.actual===3&&Math.floor(v.start)===Math.floor(e.start)))e.pulseTuplet=3;
   if(i===7)events.push({pitch:null,start:3,duration:1,type:'quarter',voice:1,dots:0});
   return {number:i+1,beats:4,beatType:4,length:4,clef:'G',fifths:3,events};
  });
@@ -205,12 +207,13 @@ function neck(events,inst,guide){
   const {string,fret}=e.placement;
   if(marks.some(v=>v[0]===string&&v[1]===fret))continue;
   const x=fret?48+(fret-low+.5)*w:34,y=28+(string-1)*15;
-  s+='<circle cx="'+x+'" cy="'+y+'" r="7.5" fill="'+(e.attack?'#b45014':'#204d3d')+'"/><text x="'+x+'" y="'+(y+3.5)+'" text-anchor="middle" font-size="10" fill="white"> '+(marks.length?(fret?'•':'0'):fret)+'</text>';
+  s+='<circle cx="'+x+'" cy="'+y+'" r="7.5" fill="'+(e.attack?'#b45014':'#167052')+'"/><text x="'+x+'" y="'+(y+3.5)+'" text-anchor="middle" font-size="10" fill="white"> '+(marks.length?(fret?'•':'0'):fret)+'</text>';
  }
  for(const [string,fret,finger] of marks){
   const x=48+(fret-low+.5)*w,y=28+(string-1)*15;
-  const hit=events.some(e=>e.attack&&e.placement?.string===string&&e.placement.fret===fret);
-  s+='<circle cx="'+x+'" cy="'+y+'" r="7.5" stroke="'+(guide[2]?'#2864b0':'white')+'" fill="'+(guide[2]?'#eff6ff':hit?'#b45014':'#204d3d')+'"/><text x="'+x+'" y="'+(y+3.5)+'" text-anchor="middle" font-size="11" fill="'+(guide[2]?'#164e8e':'white')+'">'+finger+'</text>';
+  const sounding=events.find(e=>e.placement?.string===string&&e.placement.fret===fret);
+  const hit=sounding?.attack,prepare=guide[2]&&!sounding;
+  s+='<circle cx="'+x+'" cy="'+y+'" r="7.5" stroke="'+(prepare?'#2864b0':'white')+'" fill="'+(prepare?'#eff6ff':hit?'#b45014':sounding?'#167052':'#59635f')+'"/><text x="'+x+'" y="'+(y+3.5)+'" text-anchor="middle" font-size="11" fill="'+(prepare?'#164e8e':'white')+'">'+finger+'</text>';
  }
  return s+'</svg>';
 }
@@ -249,8 +252,9 @@ function paintFragment(z,index,at,options){
   const label=document.createElement('b'),a=Math.floor(p.from+1e-6)+1,b=Math.ceil(p.to-1e-6);
   label.textContent='M. '+p.number+' · temps '+a+(a===b?'':'–'+b);
   cell.append(label);
-  if(p.view.events.some(e=>e.pitch&&e.tieStop&&e.start===0)){
-   const held=document.createElement('small');held.style.display='block';held.textContent='Note tenue à l’entrée · sans nouvelle attaque';cell.append(held);
+  const initial=p.view.events.filter(e=>e.pitch&&e.tieStop&&e.start===0);
+  if(initial.length){
+   const held=document.createElement('small');held.style.display='block';held.textContent='Liaison entrante · '+initial.map(e=>Adaptive.noteName(e.pitch)).join(' + ')+' déjà en résonance';cell.append(held);
   }
   cell.insertAdjacentHTML('beforeend',Adaptive.renderMeasure(p.view,{...options,highlight:p.index===index?at-p.from*p.unit:null}));
   strip.append(cell);
@@ -271,7 +275,7 @@ function pause(){
 }
 function paint(z,index,at){
  const m=z.measures[index];if(!m)return;
- const active=m.events.filter(e=>e.pitch&&e.start<=at+.00001&&e.start+e.duration>at+.00001).map(e=>({...e,attack:!e.tieStop&&Math.abs(e.start-at)<.00001}));
+ const active=m.events.filter(e=>e.pitch&&Adaptive.noteState(e,at)!=='idle').map(e=>({...e,attack:Adaptive.noteState(e,at)==='attack'}));
  const str=z.inst!=='fm';
  let guide=z.carcassi&&gesture(m.number,Math.round(at*3));
  const list=times(m),pos=list.indexOf(at);
@@ -284,6 +288,18 @@ function paint(z,index,at){
   if(m.cue&&(!z.loop||z.loop.parts.find(p=>p.index===index)?.from===0))guide[0]=m.cue;
  }
  z.at=at;
+ const actions=$('playActions');
+ actions.replaceChildren();
+ for(const attack of [true,false]){
+  const notes=active.filter(e=>e.attack===attack);
+  if(!notes.length)continue;
+  const tag=document.createElement('span');tag.className=attack?'attack':'hold';
+  const label=attack?(notes.length>1?'Jouer ensemble':'Jouer'):'Laisser sonner';
+  const reading=z.b?.skillId?.startsWith('fm.notes.');
+  tag.textContent=reading?(attack?'Lire':'Tenir'):label+' · '+notes.map(e=>Adaptive.noteName(e.pitch)).join(' + ');
+  actions.append(tag);
+ }
+ if(!active.length)actions.textContent='Silence';
  $('playCue').textContent=guide?guide[0]:'';
  $('playKey').textContent=guide?.[1]?.length?'Doigts · 1 index · 2 majeur · 3 annulaire · 4 auriculaire · 0 à vide'+(guide[2]?' · bleu = à préparer':''):str?'Orange = jouer · vert = tenir · chiffres = cases ou positions':'';
  $('playMoment').textContent='Temps '+(1+Math.floor(at))+(z.carcassi?' · '+(Math.round(at*3)%3+1)+'/3':' · geste '+(pos+1)+'/'+list.length);
@@ -292,7 +308,7 @@ function paint(z,index,at){
  const options={instrument:z.inst,showTab:str&&$('playTab').checked,showNames:false,showFingers:false,rhythm:false,highlight:at};
  if(z.loop)paintFragment(z,index,at,options);else $('playStaff').innerHTML=Adaptive.renderMeasure(m,options);
  $('playNeck').innerHTML=str?neck(active,z.inst,guide):'';
- $('playNotes').textContent=active.map(e=>Adaptive.noteName(e.pitch)+(str&&e.placement?' · corde '+e.placement.string+' '+(e.placement.fret?(z.inst==='guitare'?'case ':'+ ')+e.placement.fret:'à vide'):'')).join('  /  ')||'Silence';
+ $('playNotes').textContent=str?active.map(e=>Adaptive.noteName(e.pitch)+(str&&e.placement?' · corde '+e.placement.string+' '+(e.placement.fret?(z.inst==='guitare'?'case ':'+ ')+e.placement.fret:'à vide'):'')).join('  /  '):'';
  z.index=index;
 }
 function step(p,c){
@@ -352,7 +368,7 @@ function mount(b,match,t){
  $('metroReport').textContent='Reporter le tempo au bilan';$('metroReport').parentElement.after($('metroReport'));
  const panel=document.createElement('section');panel.className='practiceScore';
  timer.after(metro);metro.after(panel);
- panel.innerHTML='<div id="playHint"></div><div id="playView" hidden><div class="playStrip"><b id="playBar"></b><label>De <select id="playFrom"></select></label><label>à <select id="playTo"></select></label><label><input id="playTab" type="checkbox"> TAB</label></div><div id="playStaff"></div><div class="playStrip"><button type="button" class="secondary" id="prevMove" aria-label="Geste précédent">←</button><b id="playMoment"></b><button type="button" class="secondary" id="nextMove">Suivant →</button></div><div id="playCue"></div><div id="playNeck"></div><div id="playKey"></div><div id="playNotes"></div></div><details id="playImport"><summary>Partition personnelle · MusicXML</summary><input type="file" id="playFile" accept=".xml,.musicxml"><p class="muted">Première partie, première portée. Le fichier reste sur cet appareil.</p><div id="playError" role="status"></div></details>';
+ panel.innerHTML='<div id="playHint"></div><div id="playView" hidden><div class="playStrip"><b id="playBar"></b><label>De <select id="playFrom"></select></label><label>à <select id="playTo"></select></label><label><input id="playTab" type="checkbox"> TAB</label></div><div id="playActions"></div><div id="playStaff"></div><div class="playStrip"><button type="button" class="secondary" id="prevMove" aria-label="Geste précédent">←</button><b id="playMoment"></b><button type="button" class="secondary" id="nextMove">Suivant →</button></div><div id="playCue"></div><div id="playNeck"></div><div id="playKey"></div><div id="playNotes"></div></div><details id="playImport"><summary>Partition personnelle · MusicXML</summary><input type="file" id="playFile" accept=".xml,.musicxml"><p class="muted">Première partie, première portée. Le fichier reste sur cet appareil.</p><div id="playError" role="status"></div></details>';
  const hint=$('playHint'),view=$('playView');
  const isCar=isStudy(match);
  const chantier=b.skillId==='gc.pieces.chantier';
@@ -392,7 +408,7 @@ function mount(b,match,t){
   f.label=title+(f.repeats?' · × '+f.repeats:' · en continu');
   const meter=ms[a].beats+'/'+ms[a].beatType;
   if([...$('metroMeter').options].some(o=>o.value===meter))$('metroMeter').value=meter;
-  $('metroMeter').disabled=true;$('metroMeter').onchange();
+  $('metroMeter').disabled=true;MetroUI.draw();
   const compact=m!=='full';
   const base=Guide.tips[z.b.skillId]?.[1]||'';
   z.instruction=(compact?'Travaille uniquement le fragment affiché.':chantier||z.b.skillId==='cb.pieces'?'Enchaîne les mesures sélectionnées.':base)+' '+(f.repeats?'Après le décompte, joue '+f.repeats+' fois.':'Reprends en boucle après le décompte.');
@@ -444,7 +460,7 @@ function mount(b,match,t){
     const btn=document.createElement('button');btn.type='button';btn.className='secondary';btn.textContent='Mesures '+from+'–'+to;
     btn.onclick=()=>{pause();$('playFrom').value=from;$('playTo').value=to;choose('full',from-1);};links.append(btn);
    }
-   $('playStaff').before(links);
+   $('playActions').before(links);
   }
   if(z.carcassi){
    const links=document.createElement('div');links.id='moves';links.className='playStrip';
@@ -454,11 +470,12 @@ function mount(b,match,t){
     btn.onclick=()=>{pause();$('playFrom').value=a;$('playTo').value=last;choose(n<7?'join':'beat',n-1,k/3);};
     links.append(btn);
    }
-   $('playStaff').before(links);
+   $('playActions').before(links);
   }
   const join=measures.some((m,i)=>m.length>=Fragments.unit(m)&&measures[i+1]&&measures[i+1].length>=Fragments.unit(measures[i+1]));
   mode.querySelector('[value=join]').disabled=!join;
   mode.querySelector('[value=two]').disabled=measures.length===1&&times(measures[0]).length<2;
+  if(z.carcassi)$('metroDiv').value='3';
   if(b.skillId==='cb.pieces')to.value=Math.min(a+1,measures.length);
   if(b.skillId==='gc.pieces.filage'){from.value=1;to.value=measures.length;}
   if(b.skillId==='fm.rythme.syncopes')to.value=a;
