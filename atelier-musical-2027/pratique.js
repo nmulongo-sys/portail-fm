@@ -121,7 +121,43 @@ function neck(events,inst,guide){
  }
  return s+'</svg>';
 }
-if(typeof document==='undefined')return {range,isStudy,carcassi,neck,gesture,times,technique,fingerGuide};
+function transitionActive(){return !!current?.loop;}
+function transition(ms,i){
+ const m=ms[i],next=ms[i+1];
+ if(!m||!next||m.beats!==next.beats||m.beatType!==next.beatType)return null;
+ const meter=m.beats+'/'+m.beatType;
+ if(!['2/4','3/4','4/4','6/4','6/8','9/8','12/8'].includes(meter))return null;
+ const unit=m.beatType===8?1.5:1,start=m.length-unit;
+ if(start<0||next.length<unit)return null;
+ const parts=[m,next].map((bar,k)=>{
+  const offset=k?0:start;
+  const events=bar.events.filter(e=>e.start<offset+unit-1e-6&&e.start+e.duration>offset+1e-6)
+   .map(e=>({...e,start:Math.max(0,e.start-offset),tieStop:e.tieStop||e.start<offset-1e-6,duration:Math.min(e.start+e.duration,offset+unit)-Math.max(offset,e.start)}));
+  return {...bar,length:unit,events};
+ });
+ const steps=parts.flatMap((part,k)=>[...new Set([0,...times(part)])].map(t=>({index:i+k,at:t+(k?0:start),beat:k+t/unit})));
+ return {i,meter,unit,start,parts,steps};
+}
+function paintTransition(z,index,at,options){
+ const {parts,i,start,unit}=z.loop;
+ const k=index-i;
+ const strip=document.createElement('div');
+ strip.style.cssText='display:flex;gap:4px;align-items:stretch';
+ parts.forEach((part,j)=>{
+  const cell=document.createElement('div');
+  cell.style.cssText='flex:1;min-width:0;text-align:center;border-radius:8px;padding:3px;background:'+(j===k?'#e4f2e7':'#f6f7f5');
+  const label=document.createElement('b');
+  label.textContent='M. '+part.number+' · temps '+(j?1:Math.round(start/unit)+1);
+  cell.append(label);
+  cell.insertAdjacentHTML('beforeend',Adaptive.renderMeasure(part,{...options,highlight:j===k?at-(j?0:start):null}));
+  strip.append(cell);
+ });
+ $('playStaff').replaceChildren(strip);
+ $('playBar').textContent='Dernier temps → premier temps · × 3';
+ const steps=z.loop.steps,pos=steps.findIndex(s=>s.index===index&&Math.abs(s.at-at)<1e-6);
+ $('playMoment').textContent='Geste '+(pos+1)+'/'+steps.length;
+}
+if(typeof document==='undefined')return {range,isStudy,transition,carcassi,neck,gesture,times,technique,fingerGuide};
 let current;
 function pause(){
  const z=current;if(!z)return;
@@ -137,8 +173,10 @@ function paint(z,index,at){
  let guide=z.carcassi&&gesture(m.number,Math.round(at*3));
  const list=times(m),pos=list.indexOf(at);
  if(!guide&&z.inst==='guitare'){
-  const dest=pos===list.length-1?z.measures[index+1<+$('playTo').value?index+1:+$('playFrom').value-1]:m;
-  const nextAt=dest===m&&pos<list.length-1?list[pos+1]:times(dest)[0];
+  const steps=z.loop?.steps;
+  const next=steps?.[(steps.findIndex(s=>s.index===index&&Math.abs(s.at-at)<1e-6)+1)%steps.length];
+  const dest=next?z.measures[next.index]:pos===list.length-1?z.measures[index+1<+$('playTo').value?index+1:+$('playFrom').value-1]:m;
+  const nextAt=next?next.at:dest===m&&pos<list.length-1?list[pos+1]:times(dest)[0];
   guide=fingerGuide(active,dest.events.filter(e=>e.start===nextAt&&!e.tieStop));
   if(m.cue)guide[0]=m.cue;
  }
@@ -148,7 +186,8 @@ function paint(z,index,at){
  $('playMoment').textContent='Temps '+(1+Math.floor(at))+(z.carcassi?' · '+(Math.round(at*3)%3+1)+'/3':' · geste '+(pos+1)+'/'+list.length);
  
  $('playBar').textContent='Mesure '+m.number+' · '+(index+1)+'/'+z.measures.length;
- $('playStaff').innerHTML=Adaptive.renderMeasure(m,{instrument:z.inst,showTab:str&&$('playTab').checked,showNames:false,showFingers:false,rhythm:false,highlight:at});
+ const options={instrument:z.inst,showTab:str&&$('playTab').checked,showNames:false,showFingers:false,rhythm:false,highlight:at};
+ if(z.loop)paintTransition(z,index,at,options);else $('playStaff').innerHTML=Adaptive.renderMeasure(m,options);
  $('playNeck').innerHTML=str?neck(active,z.inst,guide):'';
  $('playNotes').textContent=active.map(e=>Adaptive.noteName(e.pitch)+(str&&e.placement?' · corde '+e.placement.string+' '+(e.placement.fret?(z.inst==='guitare'?'case ':'+ ')+e.placement.fret:'à vide'):'')).join('  /  ')||'Silence';
  z.index=index;
@@ -160,6 +199,12 @@ function step(p,c){
 function elapsed(seconds,c){
  const z=current;if(!z?.playing||!z.measures.length||z.pending)return;
  const beat=seconds*c.bpm/60;
+ if(z.loop){
+  const phase=beat%2;
+  const s=z.loop.steps.filter(s=>s.beat<=phase+1e-6).pop();
+  if(z.index!==s.index||z.at!==s.at)paint(z,s.index,s.at);
+  return;
+ }
  const a=+$('playFrom').value-1,b=+$('playTo').value;
  const i=a+Math.floor(beat/c.beats)%(b-a);
  const at=beat%c.beats*(c.unit==='noire pointée'?1.5:1);
@@ -213,8 +258,49 @@ function mount(b,match,t){
  panel.innerHTML='<div id="playHint"></div><div id="playView" hidden><div class="playStrip"><b id="playBar"></b><label>De <select id="playFrom"></select></label><label>à <select id="playTo"></select></label><label><input id="playTab" type="checkbox"> TAB</label></div><div id="playStaff"></div><div class="playStrip"><button type="button" class="secondary" id="prevMove" aria-label="Geste précédent">←</button><b id="playMoment"></b><button type="button" class="secondary" id="nextMove">Suivant →</button></div><div id="playCue"></div><div id="playNeck"></div><div id="playKey"></div><div id="playNotes"></div></div><details id="playImport"><summary>Partition personnelle · MusicXML</summary><input type="file" id="playFile" accept=".xml,.musicxml"><p class="muted">Première partie, première portée. Le fichier reste sur cet appareil.</p><div id="playError" role="status"></div></details>';
  const hint=$('playHint'),view=$('playView');
  const isCar=isStudy(match);
+ const chantier=b.skillId==='gc.pieces.chantier';
+ const picker=document.createElement('select'),toggle=document.createElement('button');
+ const loopRow=document.createElement('div');loopRow.className='playStrip';
+ picker.setAttribute('aria-label','Changement de mesure');toggle.type='button';toggle.className='secondary';
+ loopRow.append(picker,toggle);
+ if(chantier)view.prepend(loopRow);
+ function selectLoop(i){
+  pause();
+  const loop=z.loop=transition(z.measures,i);
+  picker.hidden=!loop;
+  toggle.textContent=loop?'Mesures entières':'Dernier → premier temps × 3';
+  for(const key of ['playFrom','playTo'])$(key).parentElement.hidden=!!loop;
+  for(const key of ['moves','passageLinks'])if($(key))$(key).hidden=!!loop;
+  $('metroMeter').disabled=!!loop;
+  if(loop){
+   picker.value=i;
+   $('metroMeter').value=loop.meter;$('metroMeter').onchange();
+   $('metroStatus').textContent='Après le décompte, joue les deux temps trois fois. Arrêt automatique.';
+   paint(z,i,loop.start);
+  }else{
+   $('metroStatus').textContent='Lecture continue des mesures sélectionnées.';
+   paint(z,+$('playFrom').value-1,0);
+  }
+ }
+ picker.onchange=()=>selectLoop(+picker.value);
+ toggle.onclick=()=>selectLoop(z.loop?-1:+picker.value);
+ function setupLoop(a){
+  const ms=z.measures,options=[];
+  for(let i=0;i<ms.length-1;i++){
+   if(transition(ms,i))options.push(new Option('Mesures '+ms[i].number+' → '+ms[i+1].number,i));
+  }
+  picker.replaceChildren(...options);
+  loopRow.hidden=!options.length;
+  if(!options.length){selectLoop(-1);$('metroStatus').textContent='Il faut deux mesures consécutives de même métrique pour cette boucle.';return;}
+  const target=options.find(o=>+o.value>=a-1)||options.at(-1);
+  selectLoop(+target.value);
+ }
  function move(dir){
   pause();
+  if(z.loop){
+   const steps=z.loop.steps,pos=steps.findIndex(s=>s.index===z.index&&Math.abs(s.at-z.at)<1e-6);
+   const s=steps[(pos+dir+steps.length)%steps.length];paint(z,s.index,s.at);return;
+  }
   const a=+$('playFrom').value-1,b=+$('playTo').value-1;
   let i=z.index,list=times(z.measures[i]),pos=list.indexOf(z.at)+dir;
   if(pos<0||pos>=list.length){
@@ -234,7 +320,8 @@ function mount(b,match,t){
   const [a,last]=range(passage,measures.length);
   for(const id of ['playFrom','playTo'])$(id).replaceChildren(...measures.map((m,i)=>new Option(m.number,i+1)));
   $('playFrom').value=a;$('playTo').value=last;
-  paint(z,a-1,0);
+  z.loop=null;
+  if(!chantier)paint(z,a-1,0);
   $('moves')?.remove();
   $('passageLinks')?.remove();
   const spans=[...passage.matchAll(/(\d+)\s*[-–—à]\s*(\d+)/g)].map(m=>[+m[1],+m[2]]).filter(([a,b])=>a>=1&&a<=b&&b<=measures.length);
@@ -256,6 +343,7 @@ function mount(b,match,t){
    }
    $('playStaff').before(links);
   }
+  if(chantier)setupLoop(a);
  }
  function xml(raw){
   const score=Adaptive.parseMusicXML(raw),ms=Adaptive.annotate(score,z.inst).measures;
@@ -295,16 +383,18 @@ function mount(b,match,t){
   else if(!x){$('metroDiv').value=b.skillId==='fm.rythme.syncopes'?'4':'2';$('metroDiv').onchange();}
   load(Adaptive.annotate(score,z.inst).measures,'Exercice de lecture · 4 mesures');
  }else{hint.textContent=match?'Associe ta partition une fois sur cet appareil.':'Utilise ton support ou ouvre un fichier MusicXML.';$('playImport').open=true;}
+ if(chantier&&!z.measures.length)hint.textContent='Importe la partition MusicXML pour afficher les deux temps et les répéter trois fois. Sans partition, Démarrer lance le métronome seul.';
  if(key)local().catch(()=>{});
  $('playFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;pause();try{if(f.size>8000000)throw Error('8 Mo maximum');const raw=await f.text();if(current!==z)return;xml(raw);z.imported=true;local(raw).catch(()=>{});}catch(err){$('playError').textContent=err.message;}};
  for(const id of ['playFrom','playTo','playTab'])$(id).onchange=()=>{
-  pause();if(+$('playFrom').value>+$('playTo').value)$(id==='playFrom'?'playTo':'playFrom').value=$(id).value;
+  pause();if(z.loop){paint(z,z.index,z.at);return;}if(+$('playFrom').value>+$('playTo').value)$(id==='playFrom'?'playTo':'playFrom').value=$(id).value;
   paint(z,+$('playFrom').value-1,0);
  };
  $('timerToggle').onclick=()=>{
   if(z.playing||t.ends){pause();return;}
   if(!$('metroBpm').reportValidity()||!$('metroBpm').value)return;
   if(!t.remaining)t.remaining=b.minutes*60;
+  if(z.loop)paint(z,z.loop.i,z.loop.start);
   z.playing=z.pending=true;updateClock();$('metroStart').click();
  };
  if(x&&host.querySelector('.study-panel')){
@@ -321,5 +411,5 @@ function close(){pause();current=null;}
 $('workDialog').addEventListener('close',close);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
 new MutationObserver(()=>{if(current&&document.querySelector('dialog[open]:not(#workDialog)'))pause();}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
-return {mount,clock,begin,step,elapsed,stopped,close,pause};
+return {transitionActive,mount,clock,begin,step,elapsed,stopped,close,pause};
 })();

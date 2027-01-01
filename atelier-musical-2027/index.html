@@ -1696,7 +1696,7 @@ const Guide=(()=>{
  'gc.barres':['Petit barré','Couvre deux cordes avec l’index en case 2. Joue-les séparément puis relâche pendant les deux silences.'],
  'gc.gammes':['Gamme de do majeur','Joue une note par clic en alternant index et majeur de la main droite.'],
  'gc.polyphonie':['Faire ressortir le chant','Attaque basse et première note ensemble. Tiens la basse pendant que tu joues la mélodie.'],
- 'gc.pieces.chantier':['Travailler un passage','Avance geste par geste, puis démarre. Joue la fin d’une mesure et le premier temps de la suivante trois fois.'],
+ 'gc.pieces.chantier':['Travailler un passage','Avance geste par geste, puis démarre. Joue le dernier temps et le premier temps de la mesure suivante trois fois.'],
  'gc.pieces.filage':['Jouer la pièce entière','Joue du début à la fin sans t’arrêter. Marque ensuite deux endroits où tu peux reprendre.'],
  'ga.accords.ouverts':['Accords ouverts','Joue un accord par mesure.'],
  'ga.accords.barres':['Barrés','Relâche la pression entre les essais.'],
@@ -3926,7 +3926,9 @@ const PulseClock=(()=>{
   o.connect(g);g.connect(audio.destination);o.start(when);o.stop(when+.045);
  }
  function valid(c){return Number.isInteger(c.bpm)&&c.bpm>=20&&c.bpm<=300&&Number.isInteger(c.beats)&&c.beats>=2&&c.beats<=6&&[1,2,3,4,6].includes(c.div)&&['beats','sub','gap','visual'].includes(c.mode)&&[0,1].includes(c.countIn)&&Number.isFinite(c.limit)&&c.limit>=0;}
- function step(c,n){const inside=n%c.count,isCount=n<c.countIn*c.count,bar=Math.floor((n-c.countIn*c.count)/c.count),main=inside%c.div===0;return {inside,isCount,bar,main,accent:inside===0,audible:c.mode!=='visual'&&(isCount||c.mode!=='gap'||bar%4<2)&&(main||c.mode==='sub'||isCount)};}
+ function step(c,n){const lead=c.countIn*(c.count-(c.transition?c.div:0)),isCount=n<lead;
+  const inside=c.transition&&!isCount?((n-lead)%(2*c.div)+c.count-c.div)%c.count:n%c.count;
+  const bar=Math.floor((n-lead)/(c.transition?2*c.div:c.count)),main=inside%c.div===0;return {inside,isCount,bar,main,accent:inside===0,audible:c.mode!=='visual'&&(isCount||c.mode!=='gap'||bar%4<2)&&(main||c.mode==='sub'||isCount)};}
  async function start(cfg,handlers={}){
   if(!valid(cfg))throw Error('Réglages du métronome invalides.');
   if(active){const prev=active;stop(prev.cfg);prev.handlers.end?.('Métronome remplacé.');}
@@ -3938,7 +3940,7 @@ const PulseClock=(()=>{
    }
    if(active!==r)return;
    cfg.count=cfg.beats*cfg.div;cfg.interval=60000/(cfg.bpm*cfg.div);
-   cfg.zero=now()+120;cfg.startAt=cfg.zero+cfg.countIn*cfg.count*cfg.interval;
+   cfg.zero=now()+120;cfg.startAt=cfg.zero+cfg.countIn*(cfg.count-(cfg.transition?cfg.div:0))*cfg.interval;
    let scheduled=0,last=-1;const audioZero=r.audio?r.audio.currentTime+.12:0;
    function tick(){
     if(active!==r)return;
@@ -4004,15 +4006,22 @@ const MetroUI=(()=>{
   if(current){stop();return;}
   ChantMemoryUI.stop();const q=meter(),bpm=Number(el('metroBpm').value),div=Number(el('metroDiv').value),mode=el('metroMode').value;
   const c={bpm,beats:q[0],div,mode,limit:remaining(timerState(activeIndex)),countIn:1,startAt:null,unit:q[2],measure:el('metroMeter').value};
+  if(Practice.transitionActive()){
+   c.transition=true;
+   c.series=360/bpm;
+   c.limit=Math.min(c.limit,c.series);
+   if(c.mode==='gap')c.mode='beats';
+  }
   if(!PulseClock.valid(c)){el('metroBpm').reportValidity();setStatus('Choisis un tempo entier entre 20 et 300 BPM.');return;}
-  current=c;last=null;el('metroReport').disabled=true;el('metroStart').textContent='Arrêter';setStatus('Décompte d’une mesure.');
+  current=c;last=null;el('metroReport').disabled=true;el('metroStart').textContent='Arrêter';setStatus(c.transition?'Décompte jusqu’au dernier temps.':'Décompte d’une mesure.');
   try{await PulseClock.start(c,{step:p=>{
    if(current!==c)return;Practice.step(p,c);Guide.pulse(p,c);
    const beat=Math.floor(p.inside/c.div),sub=p.inside%c.div;
    for(const [i,e] of [...el('metroBeats').children].entries()){e.classList.toggle('metro-current',i===beat);[...e.querySelectorAll('i')].forEach((v,j)=>v.classList.toggle('metro-current',i===beat&&j===sub));}
    // Do not announce every subdivision to screen readers.
-   if(sub===0&&beat===0)setStatus(p.isCount?'Décompte.':'Mesure '+(p.bar+1)+(c.mode==='gap'&&p.bar%4>=2?' · sans clic':''));
-  },elapsed:s=>{if(current===c)Practice.elapsed(s,c);},end:reason=>{if(current===c)stop(reason);}});}catch(e){if(current===c)stop('Son indisponible. Réessaie en mode visuel.');}
+   if(c.transition&&!p.isCount)setStatus('Passage '+(p.bar+1)+'/3 · temps '+(beat+1));
+   else if(sub===0&&beat===0)setStatus(p.isCount?'Décompte.':'Mesure '+(p.bar+1)+(c.mode==='gap'&&p.bar%4>=2?' · sans clic':''));
+  },elapsed:s=>{if(current===c)Practice.elapsed(s,c);},end:reason=>{if(current===c)stop(c.transition&&c.limit===c.series&&reason==='Durée terminée.'?'3 passages terminés.':reason);}});}catch(e){if(current===c)stop('Son indisponible. Réessaie en mode visuel.');}
  }
  function report(){
   if(!last||!context)return;const f=$('workBpm'),note=$('workNote');
