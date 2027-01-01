@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#204d3d">
-<title>Atelier musical — Progression 2027 · v16.10</title>
+<title>Atelier musical — Progression 2027 · v16.11</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icons/icon-192.svg">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
@@ -707,7 +707,7 @@ function deadlineBoost(task,ref,date){
 }
 function duration(task,r,total,remaining,opts){
   let d=task.minMinutes;
-  if(task.load==="main_gauche_eleve")return d; // no automatic barre extension
+  if(task.id?.startsWith('ga.accords.')||task.load==='main_gauche_eleve')return d;
   if(opts.energy==="low")return d;
   // Long sessions allow useful blocks of instrumental practice, even in diagnostic mode.
   if(total>=90&&["Guitare classique","Contrebasse","Accompagnement guitare"].includes(task.domain))
@@ -922,7 +922,7 @@ function recordResult(state,block,result){
   if(result.minutes===0)throw new RangeError("Une pratique enregistrée doit avoir une durée positive.");
   const loads=Object.fromEntries(Object.entries(block.loads).map(([k,v])=>[k,v/block.minutes*result.minutes]));
   next.history.push({eventId:result.eventId??null,date,taskId:id,skillId:block.skillId,domain:block.domain,group:block.group,
-    minutes:result.minutes,loads,outcome,note:result.note??null});
+    minutes:result.minutes,loads,outcome,...(result.sequence?{sequence:result.sequence}:{}),note:result.note??null});
   p.lastPractice=date;p.lastOutcome=outcome;
   if(outcome==="difficult"||outcome==="assisted"){
     p.successfulDates=[]; p.mastery=Math.max(p.mastery,outcome==="difficult"?1:2);
@@ -1338,7 +1338,7 @@ const REF={
       "group": "Accords",
       "objective": "Triades, renversements et conduite de la basse dans les chansons",
       "priority": "P1",
-      "minMinutes": 5,
+      "minMinutes": 3,
       "load": "main_gauche",
       "criterion": "Identifier basse et fondamentale; trois transitions nettes vers l'accord suivant",
       "sourceCandidate": "portail/improvguit",
@@ -2997,9 +2997,9 @@ $('workContent').innerHTML=(b.type==='pause'?'<p class="muted">'+esc(b.reason)+'
 MetroUI.mount(b,repMatch,draft);CompingUI.mount(b,repMatch,draft);ChantMemoryUI.mount(b,repMatch,draft);JazzUI.mount(b,repMatch,draft);
 if($('showNotation'))$('showNotation').onclick=()=>{mountNotation(b);$('showNotation').hidden=true;};
 $('timerToggle').onclick=()=>{if(t.ends){t.remaining=remaining(t);t.ends=null;}else{if(t.remaining===0)t.remaining=b.minutes*60;t.ends=Date.now()+t.remaining*1000;}save();updateClock();};$('timerReset').onclick=()=>{t.remaining=b.minutes*60;t.ends=null;save();updateClock();};
-if(b.type==='exercise'){const saveDraft=()=>{s.drafts[i]={...s.drafts[i],minutes:$('actual').value,outcome:$('outcome').value,note:$('workNote').value,bpm:$('workBpm')?.value??''};save();};['actual','outcome','workNote',...(repMatch?['workBpm']:[])].forEach(k=>$(k).oninput=saveDraft);}
+if(b.type==='exercise'){const saveDraft=()=>{s.drafts[i]={...s.drafts[i],...(CompingUI.applies(b)?{sequence:CompingUI.sequence()}:{}),minutes:$('actual').value,outcome:$('outcome').value,note:$('workNote').value,bpm:$('workBpm')?.value??''};save();};['actual','outcome','workNote',...(repMatch?['workBpm']:[])].forEach(k=>$(k).oninput=saveDraft);}
 $('skipWork').onclick=()=>{if(s.drafts[i]&&!confirm('Passer ce bloc sans enregistrer son résultat ?'))return;finish('skipped');};$('saveWork').onclick=()=>finish(null);Practice.mount(b,repMatch,t);Guide.mount(b,repMatch);$('workDialog').showModal();$('workDialog').scrollTop=0;updateClock();
-function finish(skip){try{JazzUI.stop();ChantMemoryUI.stop();MetroUI.stop();if(CompingUI.applies(b))CompingUI.stop('Entraînement arrêté.',!skip);let result;if(skip){result={outcome:'skipped',minutes:0};}else if(b.type==='pause'){result={outcome:'pause',minutes:b.minutes};}else{if(!$('actual').checkValidity()||$('actual').value===''){$('actual').reportValidity();return;}if(repMatch&&!$('workBpm').checkValidity()){$('workBpm').reportValidity();return;}const o=$('outcome').value;result={date:s.date,eventId:s.id+':'+i,outcome:o,minutes:$('actual').valueAsNumber,note:$('workNote').value.trim(),newContext:o==='transfer'};db.state=recordResult(db.state,b,result);if(repMatch){const bpm=getBpm("workBpm");annotateRepertoireResult(db.state,b.taskId,result.eventId,bpm,repGoal);result.bpm=bpm;}}s.results[i]=result;delete s.resumeIndex;t.ends=null;save();$('workDialog').close();render();notify(skip?'Bloc passé.':b.type==='pause'?'Pause terminée.':'Résultat enregistré.');}catch(e){notify(e.message);}}
+function finish(skip){try{JazzUI.stop();ChantMemoryUI.stop();MetroUI.stop();if(CompingUI.applies(b))CompingUI.stop('Entraînement arrêté.',!skip);let result;if(skip){result={outcome:'skipped',minutes:0};}else if(b.type==='pause'){result={outcome:'pause',minutes:b.minutes};}else{if(!$('actual').checkValidity()||$('actual').value===''){$('actual').reportValidity();return;}if(repMatch&&!$('workBpm').checkValidity()){$('workBpm').reportValidity();return;}const o=$('outcome').value;result={date:s.date,eventId:s.id+':'+i,outcome:o,minutes:$('actual').valueAsNumber,note:$('workNote').value.trim(),newContext:o==='transfer'};if(CompingUI.applies(b)&&CompingUI.sequence())result.sequence=CompingUI.sequence();db.state=recordResult(db.state,b,result);if(repMatch){const bpm=getBpm("workBpm");annotateRepertoireResult(db.state,b.taskId,result.eventId,bpm,repGoal);result.bpm=bpm;}}s.results[i]=result;delete s.resumeIndex;t.ends=null;save();$('workDialog').close();render();notify(skip?'Bloc passé.':b.type==='pause'?'Pause terminée.':'Résultat enregistré.');}catch(e){notify(e.message);}}
 }
 $('closeWork').onclick=()=>$('workDialog').close();$('workDialog').onclose=()=>{activeIndex=null;renderResume();};
 const repData=()=>db.repertoire??(db.repertoire=newRepertoire());
@@ -4668,6 +4668,7 @@ const CompingCore=(()=>{
    {id:'offbeat',name:'Contretemps',detail:'Attaque sur les subdivisions faibles ; garde le temps fort intérieur.'},
    {id:'mute',name:'Accents et étouffés',detail:'Alterne attaques franches et étouffées, sans serrer la main gauche.'}
   ];
+  if(q.beats===4)base.push({id:'alternate',name:'Basse – accord – basse – accord',detail:'Pouce sur 1 et 3, cordes aiguës sur 2 et 4.'});
   if(m==='12/8')base.splice(2,0,{id:'two-basses',name:'Arpège — basses 1 et 7',detail:'Basse au premier et au troisième grand temps, notes d’accord entre les deux.'});
   return base;
  }
@@ -4677,6 +4678,7 @@ const CompingCore=(()=>{
   return Array.from({length:n},(_,i)=>{
    const beat=Math.floor(i/q.div),sub=i%q.div;
    switch(id){
+    case 'alternate':return sub===0?(beat%2?'D':'B'):'.';
     case 'bass-chord':return sub===0?(beat===0?'B':'D'):'.';
     case 'arpeggio':return i===0?'B':'P';
     case 'two-basses':return i===0||i===2*q.div?'B':'P';
@@ -4709,21 +4711,29 @@ const Duo=(()=>{
  const kinds={ouverts:n=>!/[7/]/.test(n)&&!['F','Bm','Gm','Bb','F#m'].includes(n),septiemes:n=>n.includes('7'),barres:n=>['F','Bm','Gm','Bb','F#m'].includes(n),renversements:n=>n.includes('/')};
  function pairs(kind,study){
   const wanted=kinds[kind];if(!wanted)return [];
-  const text=[study?.goal,...(study?.steps||[]).map(s=>s.instruction)].join(' ').replaceAll('♯','#').replaceAll('♭','b');
-  const found=[];
-  for(const m of text.matchAll(/(?:^|[^\p{L}\d/#])([A-G][#b]?m?7?(?:\/[A-G][#b]?)?)(?![\p{L}\d/#])(?:\s*\(([xX0-9]{6})\))?/gu)){
-   const n=m[1];if(!Object.hasOwn(shapes,n)||found.includes(n))continue;
-   if(m[2]&&m[2].toLowerCase()!==shapes[n][0])continue;
-   if(!m[2]&&n.length===1&&!/accords?|grille/i.test(text))continue;
-   found.push(n);
+  const options=[],phrases=[];
+  // Une liste de noms ou deux étapes séparées ne prouvent pas une transition.
+  for(const field of [study?.goal,...(study?.steps||[]).map(s=>s.instruction)]){
+   for(const line of (field||'').replaceAll('♯','#').replaceAll('♭','b').split(/\n/)){
+    const parts=line.split(/\s*(?:→|->|[|–—]|\s-\s)\s*/);
+    let previous=null;
+    for(let i=1;i<parts.length;i++){
+     const prev=previous;previous=null;
+     const left=parts[i-1].match(/(?:^|[\s:])([A-G][#b]?m?7?(?:\/[A-G][#b]?)?)(?:\s*\(([xX0-9]{6})\))?$/);
+     const right=parts[i].match(/^([A-G][#b]?m?7?(?:\/[A-G][#b]?)?)(?:\s*\(([xX0-9]{6})\))?(?=$|[\s.,;:])/);
+     if(![left,right].every(m=>m&&Object.hasOwn(shapes,m[1])&&(!m[2]||m[2].toLowerCase()===shapes[m[1]][0])))continue;
+     const a=left[1],b=right[1];
+     previous=a;
+     if(kind==='renversements'&&prev&&wanted(a)&&prev!==a&&a!==b&&prev!==b&&/^([A-G][#b]?m?7?\/[A-G][#b]?)(?:\s*\([xX0-9]{6}\))?$/.test(parts[i-1])&&!phrases.some(p=>p.join() === [prev,a,b].join()))phrases.push([prev,a,b]);
+     if(a===b||options.some(p=>p[0]===a&&p[1]===b))continue;
+     if(kind==='ouverts'?wanted(a)&&wanted(b):wanted(a)||wanted(b))options.push([a,b]);
+    }
+   }
   }
-  const options=[];
-  for(let i=0;i<found.length;i++)for(const b of found.slice(i+1)){
-   const a=found[i];
-   if(kind==='ouverts'?wanted(a)&&wanted(b):wanted(a)||wanted(b))options.push([a,b]);
-  }
+  if(phrases.length)return phrases;
   if(options.length)return options;
-  return {ouverts:[['Am','Em'],['C','G'],['D','A']],septiemes:[['Am','Am7'],['Em','Em7'],['D','D7']],barres:[['C','F'],['D','Bm']],renversements:[['C','C/E'],['G','G/B']]}[kind].map(p=>Object.assign(p,{free:true}));
+  return {ouverts:[['Am','Em'],['C','G'],['D','A']],septiemes:[['Dm7','G7','C'],['Am','E7'],['D','D7','G']],barres:[['Am','F'],['D','Bm'],['C','F']],renversements:[['C','G/B','Am'],['G','G/B','C'],['C','C/E','F']]}[kind].map(p=>Object.assign(p,{free:true}));
+
  }
  function diagram(n,other){
   const [frets,fingers]=shapes[n],[target,tf]=shapes[other],start=Math.max(1,Math.max(...frets.replaceAll('x','0').split('').map(Number))-3);
@@ -4739,6 +4749,9 @@ const Duo=(()=>{
  }
  function cue(a,b){
   const [f,d]=shapes[a],[g,e]=shapes[b];
+  if(a==='C'&&b==='C/E')return 'Garde la main gauche en place. Passe de la corde 5 (do) à la corde 6 à vide (mi).';
+  if(a==='C/E'&&b==='C')return 'Garde la main gauche en place. Coupe le mi grave et repars sur la corde 5 (do).';
+  if(b==='F')return 'Barre la case 1 avec l’index. Pose le majeur en 3e corde, case 2, puis l’annulaire et l’auriculaire en 5e et 4e cordes, case 3.';
   const held=[],moves=[];
   for(let i=0;i<6;i++)if(+g[i]>0){
    const digit=names[e[i]];
@@ -4752,40 +4765,71 @@ const Duo=(()=>{
  return {pairs,diagram,cue,shapes};
 })();
 
+const SequenceTempo=(()=>{
+ function suggest(history,key,base,target){
+  const row=(history||[]).findLast(h=>h.sequence?.key===key&&Number.isInteger(h.sequence.bpm)&&h.sequence.bpm>=20&&h.sequence.bpm<=300&&['success','transfer','difficult','assisted'].includes(h.outcome));
+  if(!row)return {value:base,info:''};
+  const bpm=row.sequence.bpm,ok=['success','transfer'].includes(row.outcome);
+  const step=Math.max(2,Math.min(5,Math.round(bpm*.05)));
+  const cap=Number.isInteger(target)&&target>=20&&target<=300?target:300;
+  const value=ok?Math.min(cap,bpm+step):row.outcome==='assisted'?bpm:Math.max(20,bpm-step);
+  return {value,info:(ok?'Validé':row.outcome==='assisted'?'Avec aide':'Difficile')+' à '+bpm+' BPM · '+(ok&&bpm>=cap?'objectif atteint, entretien à ':'proposition à ')+value+' BPM'};
+ }
+ return {suggest};
+})();
 const CompingUI=(()=>{
+ let baseTempo=60;
+ function sequenceKey(){
+  const r=selected();
+  return JSON.stringify([r.piece?.id??null,r.part?.id??null,duo.join(' '),meter(),cells.join('')]);
+ }
+ function propose(){
+  if(!duo)return;
+  const r=selected(),x=SequenceTempo.suggest(db.state.history,sequenceKey(),baseTempo,r.study?.tempos?.at(-1)??r.part?.target??r.piece?.target);
+  dom('cpTempo').value=String(x.value);
+  const info=dom('cpSuggestion');info.hidden=!x.info;info.textContent=x.info;
+  preview();
+ }
  let choices=[],duo=null,side=0;
+ const kindOf=b=>b.skillId?.startsWith('ga.accords.')?b.skillId.split('.').pop():null;
+ const valid=(b,s)=>Duo.pairs(kindOf(b),s).some(p=>!p.free);
+ const available=(b,p)=>!kindOf(b)||valid(b,p.study)||p.passages.some(a=>a.active&&valid(b,a.study));
+ const defaultPattern=()=>kindOf(context.b)==='renversements'?(C.METERS[meter()].beats===4?'alternate':'bass-chord'):duo?'pulse':undefined;
+ const next=i=>(i+1)%duo.length;
+ const rounds=()=>duo.length===3?2:3;
  function chooseDuo(study){
   choices=Duo.pairs(context.b.skillId?.split('.').pop(),study);
   const sel=dom('cpPair');
-  sel.innerHTML=opts(choices.map(([a,b],i)=>({label:a+' → '+b,value:String(i)})),'0');
+  sel.innerHTML=opts(choices.map((p,i)=>({label:p.join(' → '),value:String(i)})),'0');
   dom('cpPairWrap').hidden=choices.length<2;
-  sel.onchange=()=>{duo=choices[Number(sel.value)];preview();};
+  sel.onchange=()=>{duo=choices[Number(sel.value)];propose();};
   duo=choices[0];preview();
  }
  function preview(){
   const view=dom('cpLesson'),q=C.METERS[meter()],r=selected();
   if(!view)return;
-  dom('cpOrigin').textContent=(r.piece?.title||'Exercice libre')+(r.part?' · '+r.part.label:'')+(duo?(duo.free?' · exemple libre, accords de la fiche non identifiés':' · exercice avec les accords de la fiche'):'');
+  dom('cpOrigin').textContent=duo?.free?'Exercice technique libre · hors répertoire':(r.piece?.title||'Exercice libre')+(r.part?' · '+r.part.label:'')+(duo?' · transition de la fiche, répétée en boucle':'');
   dom('cpMeterLabel').textContent=meter()+' · '+(tempo()||'—')+' BPM';
   dom('cpDuration').parentElement.hidden=!!duo;
   if(!duo){view.hidden=true;return;}
   view.hidden=false;
   const [a,b]=duo;
-  el('workTitle').textContent=a+' → '+b+' → '+a;
+  el('workTitle').textContent=duo.join(' → ')+' → '+a;
   const target=el('workContent').querySelector('.criterion');if(target)target.hidden=true;
-  dom('cpHow').textContent=(currentPattern==='pulse'?'Gratte vers le bas à chaque temps. ':'Joue le motif affiché. ')+'Compte jusqu’à '+q.beats+' sur '+a+', puis autant sur '+b+'. Reviens sur '+a+' au 1 suivant.';
-  dom('cpTask').textContent='Fais 3 allers-retours. Termine sur le premier temps de '+a+'.'+(context.b.skillId==='ga.accords.barres'?' Relâche la main entre les séries.':context.b.skillId==='ga.accords.septiemes'?' Nomme la fondamentale et la qualité de chaque accord.':context.b.skillId==='ga.accords.renversements'?' Nomme la basse et la fondamentale.':'');
+  const bass=currentPattern==='alternate'||currentPattern==='bass-chord';
+  dom('cpHow').textContent=(bass?'B = joue uniquement la basse indiquée avec le pouce. ↓ = effleure les trois cordes aiguës. ':currentPattern==='pulse'?'Gratte vers le bas à chaque temps. ':'Joue le motif affiché. ')+'Une mesure par accord ('+q.beats+' temps).';
+  dom('cpTask').textContent=(duo.length===3?'Fais deux tours.':'Fais trois allers-retours.')+' Termine sur le premier temps de '+a+'.'+(context.b.skillId==='ga.accords.barres'?' Relâche la main entre les séries.':context.b.skillId==='ga.accords.septiemes'?' Nomme la fondamentale et la qualité de chaque accord.':context.b.skillId==='ga.accords.renversements'?' Nomme la basse et la fondamentale.':'');
   if(context.b.skillId==='ga.accords.renversements'){
    
    const question=document.createElement('details'),title=document.createElement('summary');title.textContent='Vérifier ma réponse';question.append(title);
    const names={A:'la',B:'si',C:'do',D:'ré',E:'mi',F:'fa',G:'sol'},name=x=>(names[x[0]]||x[0])+(['#','b'].includes(x[1])?x[1]:'');
    const chord=duo.find(x=>x.includes('/'))||b;
-   dom('cpTask').textContent='Nomme la fondamentale et la basse de '+chord+'. Joue ensuite trois allers-retours.';
+   dom('cpTask').textContent='Nomme la fondamentale et la basse de '+chord+'. '+(duo.length===3?'Joue deux tours':'Joue trois allers-retours')+' et termine sur le premier temps de '+a+'.';
    question.append('Fondamentale '+name(chord)+' · basse '+name(chord.split('/')[1]||chord)+'.');
    dom('cpTask').append(question);
   }
-  dom('cpHands').innerHTML=duo.map((n,i)=>'<button type="button" class="cp-hand" id="cpHand'+i+'"><small></small><strong>'+esc(n)+'</strong>'+Duo.diagram(n,duo[1-i])+'<span>Depuis la corde '+(Duo.shapes[n][0].search(/[^x]/)<0?6:6-Duo.shapes[n][0].search(/[^x]/))+'</span></button>').join('');
-  for(let i=0;i<2;i++)dom('cpHand'+i).onclick=()=>{if(!run)point(i);};
+  dom('cpHands').innerHTML=duo.map((n,i)=>'<button type="button" class="cp-hand" id="cpHand'+i+'"><small></small><strong>'+esc(n)+'</strong>'+Duo.diagram(n,duo[(i+duo.length-1)%duo.length])+'<span>'+(bass?'B · corde ':'Depuis la corde ')+''+(Duo.shapes[n][0].search(/[^x]/)<0?6:6-Duo.shapes[n][0].search(/[^x]/))+'</span></button>').join('');
+  for(let i=0;i<duo.length;i++)dom('cpHand'+i).onclick=()=>{if(!run)point(i);};
   dom('cpPulse').innerHTML=Array.from({length:q.beats},(_,i)=>'<span>'+(i+1)+' '+cells.slice(i*q.div,(i+1)*q.div).map(v=>v==='.'?'':C.GESTURES[v].mark).join('')+'</span>').join('');
   point(0);
  }
@@ -4793,11 +4837,11 @@ const CompingUI=(()=>{
   if(!duo)return;
   side=i;
   for(const beat of dom('cpPulse').children)beat.hidden=false;
-  for(let j=0;j<2;j++){
+  for(let j=0;j<duo.length;j++){
    const x=dom('cpHand'+j);
-   x.setAttribute('aria-pressed',String(i===j));x.querySelector('small').textContent=i===j?'À jouer':'Ensuite';
+   x.setAttribute('aria-pressed',String(i===j));x.querySelector('small').textContent=i===j?'À jouer':next(i)===j?'Ensuite':'Puis';
   }
-  dom('cpMove').textContent='Vers '+duo[1-i]+' · '+Duo.cue(duo[i],duo[1-i]);
+  dom('cpMove').textContent='Vers '+duo[next(i)]+' · '+Duo.cue(duo[i],duo[next(i)]);
   [...dom('cpPulse').children].forEach((x,j)=>x.classList.toggle('on',beat===j));
  }
 
@@ -4809,8 +4853,8 @@ const CompingUI=(()=>{
  function taskFor(piece,part){const c=REP_CATEGORIES[piece.category];return (part?c.part:c.full)+'::rep-'+piece.id+'--'+(part?.id??'full');}
  function opts(items,selected){return items.map(x=>'<option value="'+esc(x.value)+'" '+(x.value===selected?'selected':'')+'>'+esc(x.label)+'</option>').join('');}
  function card(b,match){
-  const items=pieceOptions(repData()),title=match?.piece?.title;
-  return '<section class="comping-panel" id="compingPanel" aria-label="Accompagnement"><div class="comping-head"><div><b id="cpOrigin"></b></div><span class="comping-tag" id="cpMeterLabel">4/4</span></div><div id="cpLesson" hidden><p id="cpHow"></p><div id="cpHands"></div><div class="cp-key">1 index · 2 majeur · 3 annulaire · 4 auriculaire<br>○ à vide · × à éviter · vert = garder · orange = déplacer</div><div id="cpPulse"></div><p id="cpMove"></p><b id="cpTask"></b></div><div class="cp-position" id="cpPosition">Démarrer → une mesure de décompte → joue.</div><p id="cpStatus" role="status" class="muted"></p><label id="cpPairWrap" class="cp-field">Autre enchaînement<select id="cpPair"></select></label><details id="cpSettings"><summary>Morceau, tempo et rythme</summary>'+
+  const items=pieceOptions(repData()).filter(p=>available(b,p)),title=kindOf(b)&&!valid(b,sourceStudy(match))?null:match?.piece?.title;
+  return '<section class="comping-panel" id="compingPanel" aria-label="Accompagnement"><div class="comping-head"><div><b id="cpOrigin"></b></div><span class="comping-tag" id="cpMeterLabel">4/4</span></div><div id="cpLesson" hidden><div class="cp-detail" id="cpSuggestion" hidden></div><p id="cpHow"></p><div id="cpHands"></div><div class="cp-key">1 index · 2 majeur · 3 annulaire · 4 auriculaire<br>○ à vide · × à éviter · par rapport à l’accord précédent, vert = garder · orange = poser</div><div id="cpPulse"></div><p id="cpMove"></p><b id="cpTask"></b></div><div class="cp-position" id="cpPosition">Démarrer → une mesure de décompte → joue.</div><p id="cpStatus" role="status" class="muted"></p><label id="cpPairWrap" class="cp-field">Autre enchaînement<select id="cpPair"></select></label><details id="cpSettings"><summary>Morceau, tempo et rythme</summary>'+
    (title?'<p class="comping-title">'+esc(title)+(match.part?' · '+esc(match.part.label):'')+'</p>':
     '<div class="cp-fields"><label class="cp-field" for="cpSong">Morceau à travailler<select id="cpSong">'+opts([{value:'',label:'Exercice technique libre'},...items.map(p=>({value:p.id,label:p.title}))],items[0]?.id??'')+'</select></label><label class="cp-field" for="cpPart" id="cpPartWrap" '+(items.length?'':'hidden')+'>Passage<select id="cpPart"><option value="">Morceau entier</option></select></label></div><div id="cpFocus"></div>')+
    '<div class="cp-fields cp-config"><label class="cp-field" for="cpMeter">Mesure<select id="cpMeter">'+opts(Object.keys(C.METERS).map(m=>({value:m,label:m})),'4/4')+'</select></label><label class="cp-field" for="cpTempo">Tempo <span id="cpUnit">(noire)</span><input id="cpTempo" type="number" min="20" max="300" step="1" value="60" inputmode="numeric"></label></div>'+
@@ -4823,7 +4867,7 @@ const CompingUI=(()=>{
  function dom(id){const x=el(id);return x&&panel?.contains(x)?x:null;}
  function selected(){
   if(!context)return {piece:null,part:null,study:null,taskId:null};
-  if(context.match){const m=context.match;return {...m,study:sourceStudy(m)};}
+  if(context.match&&(!kindOf(context.b)||valid(context.b,sourceStudy(context.match)))){const m=context.match;return {...m,study:sourceStudy(m)};}
   const piece=pieceOptions(repData()).find(p=>p.id===dom('cpSong')?.value);
   if(!piece)return {piece:null,part:null,study:null,taskId:null};
   const part=piece.passages.find(p=>p.active&&p.id===dom('cpPart')?.value)??null;
@@ -4838,9 +4882,9 @@ const CompingUI=(()=>{
  function statusPosition(x){const e=dom('cpPosition');if(e)e.textContent=x;}
  function lock(on){for(const id of ['cpPair','cpSong','cpPart','cpMeter','cpTempo','cpPattern','cpClick','cpDuration','cpAnalyze']){const x=dom(id);if(x)x.disabled=on;}if(panel)panel.querySelectorAll('[data-cp-cell]').forEach(x=>x.disabled=on);}
  function patternFragment(q){
-  // Trois allers-retours, avec l'attaque de retour sur le premier accord.
-  const parts=Array.from({length:duo?6:1},(_,i)=>({from:0,to:q.beats,index:i}));
-  if(duo)parts.push({from:0,to:1,index:6});
+  // Six mesures puis une pulsation de résolution.
+  const parts=Array.from({length:duo?rounds()*duo.length:1},(_,i)=>({from:0,to:q.beats,index:i}));
+  if(duo)parts.push({from:0,to:1,index:parts.length});
   return Fragments.make(parts,duo?1:0);
  }
  function currentLabel(){return (duo?duo.join(' → ')+' · ':'')+(C.patterns(meter()).find(p=>p.id===currentPattern)?.name??'Motif personnalisé');}
@@ -4851,7 +4895,7 @@ const CompingUI=(()=>{
    const i=b*q.div+j,g=C.GESTURES[cells[i]]??C.GESTURES['.'];
    return '<button type="button" class="cp-cell '+(cells[i]==='.'?'cp-rest':'')+'" id="cpCell'+i+'" data-cp-cell="'+i+'" aria-label="Temps '+(b+1)+', subdivision '+(j+1)+' : '+esc(g.name)+'" title="'+esc(g.name)+'"><span class="cp-tick">'+(i+1)+'</span><b>'+esc(g.mark)+'</b></button>';
   }).join('')+'</div></div>').join('');
-  cells.forEach((g,i)=>{const a=el('cpCell'+i);if(a)a.onclick=()=>{if(run)return;cells[i]=C.next(cells[i]);currentPattern='custom';dom('cpPattern').value='custom';dom('cpDetail').textContent='Motif personnalisé : travaille avec les gestes choisis.';draw();preview();};});
+  cells.forEach((g,i)=>{const a=el('cpCell'+i);if(a)a.onclick=()=>{if(run)return;dom('cpSuggestion').hidden=true;cells[i]=C.next(cells[i]);currentPattern='custom';dom('cpPattern').value='custom';dom('cpDetail').textContent='Motif personnalisé : travaille avec les gestes choisis.';draw();preview();};});
  }
  function refreshMeter(pattern){
   const m=meter(),q=C.METERS[m],list=C.patterns(m);
@@ -4859,18 +4903,21 @@ const CompingUI=(()=>{
   dom('cpPattern').innerHTML=opts([...list.map(p=>({value:p.id,label:p.name})),{value:'custom',label:'Motif personnalisé'}],currentPattern);
   dom('cpPattern').value=currentPattern;
   dom('cpUnit').textContent='('+q.unit+')';dom('cpMeterLabel').textContent=m+' · '+q.beats+' temps';dom('cpDetail').textContent=list.find(p=>p.id===currentPattern)?.detail??'';
-  cells=C.grid(m,currentPattern);draw();preview();
+  cells=C.grid(m,currentPattern);draw();if(duo)propose();else preview();
  }
  function focus(first=false){
   const r=selected(),x=r.study,m=C.meterOf(x);let bpm=x?StudyCore.recommend(x,db.state.history,r.taskId).current:r.part?.target??r.piece?.target??60;
   if(first&&context.match&&Number.isInteger(context.draftTempo)&&context.draftTempo>=20&&context.draftTempo<=300)bpm=context.draftTempo;
-  dom('cpMeter').value=m;dom('cpTempo').value=String(bpm);chooseDuo(x);refreshMeter(duo?'pulse':undefined);
-  const f=dom('cpFocus');if(f)f.innerHTML=r.piece?'<div class="cp-focus"><b>'+esc(r.part?.label??r.piece.title)+'</b><p>'+esc(x?.goal??r.part?.focus??'Utilise ta grille ou partition et joue le motif choisi.')+'</p>'+(x?'<details><summary>Consignes du passage</summary><ul>'+x.steps.map(s=>'<li><b>'+esc(s.title.replace(/^coutures?$/i,'Enchaîner deux mesures'))+'</b> — '+esc(s.instruction)+'</li>').join('')+'</ul></details>':'')+'</div>':'';
+  baseTempo=bpm;dom('cpMeter').value=m;dom('cpTempo').value=String(bpm);chooseDuo(x);refreshMeter(defaultPattern());
+  const f=dom('cpFocus');if(f)f.innerHTML=kindOf(context.b)&&!r.piece?'<p>Seules les fiches indiquant une transition adaptée à cet exercice sont proposées.</p>':r.piece?'<div class="cp-focus"><b>'+esc(r.part?.label??r.piece.title)+'</b><p>'+esc(x?.goal??r.part?.focus??'Utilise ta grille ou partition et joue le motif choisi.')+'</p>'+(x?'<details><summary>Consignes du passage</summary><ul>'+x.steps.map(s=>'<li><b>'+esc(s.title.replace(/^coutures?$/i,'Enchaîner deux mesures'))+'</b> — '+esc(s.instruction)+'</li>').join('')+'</ul></details>':'')+'</div>':'';
  }
  function refreshParts(){
   const e=dom('cpPart'),wrap=dom('cpPartWrap');if(!e||!wrap)return;const p=pieceOptions(repData()).find(x=>x.id===dom('cpSong').value);
-  e.innerHTML=opts([{value:'',label:'Morceau entier'},...(p?.passages??[]).filter(a=>a.active).map(a=>({value:a.id,label:a.label}))],'');
-  e.value='';wrap.hidden=!p;
+  const kind=kindOf(context.b),whole=!p||!kind||valid(context.b,p.study);
+  const parts=(p?.passages??[]).filter(a=>a.active&&(!kind||valid(context.b,a.study)));
+  e.innerHTML=opts([...(whole?[{value:'',label:'Morceau entier'}]:[]),...parts.map(a=>({value:a.id,label:a.label}))],whole?'':parts[0]?.id);
+  wrap.hidden=!p||(!parts.length&&whole);
+
  }
  function silence(){if(run)PulseClock.stop(run);}
  function clearHighlight(){if(panel)panel.querySelectorAll('[data-cp-cell].cp-current').forEach(e=>e.classList.remove('cp-current'));}
@@ -4880,7 +4927,7 @@ const CompingUI=(()=>{
   if(r.startAt!==null)elapsed=Math.max(0,(performance.now()-r.startAt)/1000);
   if(r.limit>0)elapsed=Math.min(elapsed,r.limit);
   const seconds=Math.round(elapsed*10)/10;
-  if(report&&seconds>0){played=Math.round((played+seconds)*10)/10;lastCompleted=snapshot(r,seconds);}
+  if(report&&seconds>0){played=Math.round((played+seconds)*10)/10;lastCompleted=snapshot(r,seconds);if(r.sequence)context.sequence=r.complete?r.sequence:null;}
   silence();run=null;lock(false);clearHighlight();if(duo)point(0);Practice.stopped();if(dom('cpStart'))dom('cpStart').textContent='Démarrer';setTime(duration()||0);statusPosition('Prêt · 1 mesure de décompte');
   setStatus(seconds>0?reason+' '+seconds+' s au chrono.':reason);
   if(report&&seconds>0)writeDraft(reason);
@@ -4890,7 +4937,7 @@ const CompingUI=(()=>{
   const bpm=tempo();if(!bpm){dom('cpSettings').open=true;setStatus('Choisis un tempo entier entre 20 et 300 BPM.');dom('cpTempo').reportValidity();return;}
   if(cells.every(g=>g==='.')){setStatus('Ajoute au moins une attaque au motif.');return;}
   const measure=meter(),q=C.METERS[measure],r=selected(),limit=duration(),mode=dom('cpClick').value;
-  const cfg={measure,bpm,unit:q.unit,pattern:currentLabel(),title:r.piece?.title??'Exercice technique libre',part:r.part?.label??'',limit,mode,beats:q.beats,div:q.div,countIn:1,startAt:null};
+  const cfg={sequence:duo?{key:sequenceKey(),bpm}:null,measure,bpm,unit:q.unit,pattern:currentLabel(),title:r.piece?.title??'Exercice technique libre',part:r.part?.label??'',limit,mode,beats:q.beats,div:q.div,countIn:1,startAt:null};
   const left=remaining(timerState(activeIndex));cfg.limit=Math.min(left,duo?left:limit||left);
   if(duo){point(0);dom('cpSettings').open=false;}
   Fragments.configure(cfg,patternFragment(q));
@@ -4899,14 +4946,14 @@ const CompingUI=(()=>{
    await PulseClock.start(cfg,{
     step:p=>{if(run!==cfg)return;Practice.step(p,cfg);clearHighlight();
      if(duo&&!p.isCount&&p.inside%cfg.div===0){
-      point(p.bar%2,p.inside/cfg.div);
-      if(p.part===6){
+      point(p.bar%duo.length,p.inside/cfg.div);
+      if(p.part===rounds()*duo.length){
        [...dom('cpPulse').children].forEach((e,i)=>e.hidden=i>0);
        dom('cpMove').textContent='Retour sur '+duo[0]+' · termine sur ce temps.';
       }
-     }if(p.isCount)statusPosition('Décompte · temps '+(Math.floor(p.inside/cfg.div)+1));else{el('cpCell'+p.inside)?.classList.add('cp-current');statusPosition(duo?p.part===6?'Retour final · '+duo[0]:'Aller-retour '+(1+Math.floor(p.bar/2))+' · '+duo[p.bar%2]+(p.inside>=(cfg.beats-1)*cfg.div?' → prépare '+duo[1-p.bar%2]:''):'Mesure '+(p.bar+1)+' · temps '+(Math.floor(p.inside/cfg.div)+1));}},
+     }if(p.isCount)statusPosition('Décompte · temps '+(Math.floor(p.inside/cfg.div)+1));else{el('cpCell'+p.inside)?.classList.add('cp-current');statusPosition(duo?p.part===rounds()*duo.length?'Retour final · '+duo[0]:'Tour '+(1+Math.floor(p.bar/duo.length))+' · '+duo[p.bar%duo.length]+(p.inside>=(cfg.beats-1)*cfg.div?' → prépare '+duo[next(p.bar%duo.length)]:''):'Mesure '+(p.bar+1)+' · temps '+(Math.floor(p.inside/cfg.div)+1));}},
     elapsed:elapsed=>{if(run===cfg)setTime(cfg.limit>0?cfg.limit-elapsed:elapsed);},
-    end:reason=>{if(run===cfg)stop(duo&&cfg.series===cfg.limit&&reason==='Durée terminée.'?'3 allers-retours terminés.':reason);}
+    end:reason=>{if(run===cfg&&duo&&cfg.series===cfg.limit&&reason==='Durée terminée.')cfg.complete=true;if(run===cfg)stop(duo&&cfg.series===cfg.limit&&reason==='Durée terminée.'?rounds()+' tours terminés.':reason);}
    });
   }catch(e){if(run===cfg)stop('Son non disponible : réessaie en mode visuel.',false);}
  }
@@ -4924,28 +4971,28 @@ const CompingUI=(()=>{
  function analyze(){
   if(!context)return;const bpm=tempo(),plan=patternFragment(C.METERS[meter()]),hits=C.attacks(meter(),cells,1),attacks=plan.parts.flatMap(p=>hits.filter(t=>t<p.to).map(t=>p.offset+t));if(attacks.length>64){setStatus('Plus de 64 attaques dans la série. Simplifie le motif pour l’analyse.');return;}if(!bpm||bpm<35||bpm>200||attacks.length<2){setStatus('Pour l’analyse, utilise 35–200 BPM et au moins deux attaques.');return;}
   if(run)stop('Entraînement arrêté.');
-  const q=C.METERS[meter()],r=selected(),b={...context.b,label:context.b.label+' — '+(r.piece?.title??'Motif libre')+' · '+meter()+' ('+q.unit+') · '+(duo?'3 allers-retours et retour final':'1 mesure')};
+  const q=C.METERS[meter()],r=selected(),b={...context.b,label:context.b.label+' — '+(r.piece?.title??'Motif libre')+' · '+meter()+' ('+q.unit+') · '+(duo?rounds()+' tours et retour final':'1 mesure')};
   AudioLab.open(b,{instrument:'percussion',mode:'rhythm',beats:attacks.join(' '),bpm});
  }
  function mount(b,match,draft){
   if(run)stop('Arrêté.',false);panel=el('compingPanel');if(!applies(b)||!panel){panel=null;context=null;return;}
-  context={b,match,draftTempo:Number(draft?.bpm)};played=0;lastCompleted=null;cells=[];
-  if(dom('cpSong')){const all=pieceOptions(repData());dom('cpSong').value=all[0]?.id??'';refreshParts();dom('cpSong').onchange=()=>{refreshParts();focus();};dom('cpPart').onchange=()=>focus();}
+  context={b,match,sequence:draft?.sequence??null,draftTempo:Number(draft?.bpm)};played=0;lastCompleted=null;cells=[];
+  if(dom('cpSong')){const all=pieceOptions(repData()).filter(p=>available(b,p));dom('cpSong').value=all[0]?.id??'';refreshParts();dom('cpSong').onchange=()=>{refreshParts();focus();};dom('cpPart').onchange=()=>focus();}
   duo=null;focus(true);
-  dom('cpTempo').oninput=preview;
-  dom('cpMeter').onchange=()=>refreshMeter(duo?'pulse':undefined);
+  dom('cpTempo').oninput=()=>{dom('cpSuggestion').hidden=true;preview();};
+  dom('cpMeter').onchange=()=>refreshMeter(defaultPattern());
   if(!duo){
    const grid=dom('cpGrid'),settings=dom('cpSettings');
    for(const node of [dom('cpPattern').closest('label'),dom('cpDetail'),grid,dom('cpPosition')])settings.before(node);
    dom('cpDetail').after(Object.assign(document.createElement('small'),{textContent:'↓ bas · ↑ haut · ↓! accent · B basse · ● arpège · × étouffer · · laisser sonner'}));
   }
-  dom('cpPattern').onchange=()=>{const v=dom('cpPattern').value;if(v==='custom'){currentPattern=v;dom('cpDetail').textContent='Motif personnalisé : touche les cases pour les modifier.';return;}currentPattern=v;cells=C.grid(meter(),v);dom('cpDetail').textContent=C.patterns(meter()).find(p=>p.id===v)?.detail??'';draw();preview();};
+  dom('cpPattern').onchange=()=>{const v=dom('cpPattern').value;if(v==='custom'){currentPattern=v;dom('cpDetail').textContent='Motif personnalisé : touche les cases pour les modifier.';return;}currentPattern=v;cells=C.grid(meter(),v);dom('cpDetail').textContent=C.patterns(meter()).find(p=>p.id===v)?.detail??'';draw();if(duo)propose();else preview();};
   dom('cpDuration').onchange=()=>setTime(duration()||0);
   dom('cpStart').onclick=start;dom('cpAnalyze').onclick=analyze;
  }
  el('workDialog').addEventListener('close',()=>{stop('Entraînement arrêté.');panel=null;context=null;});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop('Entraînement interrompu : écran masqué.');});
- return {applies,card,mount,stop};
+ return {applies,card,mount,stop,sequence:()=>context?.sequence??null};
 })();
 
 /* V14 — installation et mise à jour explicite, sans rechargement automatique. */
