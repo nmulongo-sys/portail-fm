@@ -218,14 +218,20 @@ function neck(events,inst,guide){
  return s+'</svg>';
 }
 function fragment(){return current?.loop??null;}
-function audioTarget(){
+function audioTarget(validateOnly=false){
  const f=fragment(),z=current;
+ if(f&&!f.steps&&['bonus.akai','cb.justesse'].includes(z.b.skillId)){
+  const bass=z.b.skillId==='cb.justesse',seq=bass?[38,40,38,40]:[60,64,67,64];
+  const {from,to}=f.parts[0],slice=seq.slice(from,to);
+  const notes=Array.from({length:f.repeats||1},()=>slice).flat();
+  return {label:f.label+' · hauteur, une note à la fois',opts:{mode:notes.length===1?'note':'melody',instrument:bass?'bass':'keyboard',tolerance:bass?30:35,notes:notes.map(AudioAnalysis.midiLabel).join(' ')}};
+ }
  if(f&&!f.steps&&z.b.skillId.startsWith('bonus.')){
   const bpm=+$('metroBpm').value;
   if(bpm<35||bpm>200)return {error:'Analyse rythmique disponible entre 35 et 200 BPM.'};
   const hits=Array.from({length:f.repeats||1},(_,i)=>Fragments.grid(f,1).map(p=>i*f.length+p.time)).flat();
   if(hits.length<2)return {error:'Choisis au moins deux frappes pour mesurer le rythme.'};
-  return {label:f.label,opts:{mode:'rhythm',instrument:'percussion',bpm,beats:hits.join(' ')}};
+  return {label:f.label,opts:{mode:'rhythm',instrument:'percussion',bpm,beats:hits.join(' '),accents:z.b.skillId==='bonus.percu'?hits.map((_,i)=>f.parts[0].from+i%f.length===0):null}};
  }
  if(!f?.steps)return null;
  const bpm=+$('metroBpm').value;
@@ -236,7 +242,13 @@ function audioTarget(){
  const single=f.steps.every(s=>s.events.length<=1);
  const pitches=Array.from({length:f.repeats||1},()=>notes).flat();
  const pitched=single&&pitches.length&&pitches.length<=32&&pitches.every(m=>m>=24&&m<=87)&&!z.b.skillId.startsWith('fm.rythme');
- if(!rhythm&&!pitched)return {error:'Pour analyser ce fragment, sélectionne 2 à 64 attaques entre 35 et 200 BPM ou une ligne de 1 à 32 notes.'};
+ if(!rhythm&&!pitched){
+  if(bpm<35||bpm>200)return {error:'Règle le tempo entre 35 et 200 BPM pour mesurer le rythme.'};
+  if(f.steps.filter(s=>s.events.length).length*(f.repeats||1)<2)return {error:'Étends la sélection à deux attaques au moins. Les silences et les notes déjà tenues ne comptent pas.'};
+  return {error:'Passage trop long pour une seule analyse. Sélectionne moins de mesures ou réduis les tours (64 attaques et 60 secondes maximum). Le filage reste disponible.'};
+ }
+ if(rhythm&&beats.at(-1)*60/bpm>=60)return {error:'La dernière attaque dépasse une minute. Réduis le nombre de mesures ou de tours.'};
+ if(validateOnly)return null;
  const mode=rhythm&&(!pitched||z.inst==='guitare'||z.b.skillId.startsWith('fm.rythme'))?'rhythm':pitches.length===1?'note':'melody';
  return {label:label+(mode==='rhythm'?' · rythme des attaques':' · justesse'),opts:{mode,bpm:rhythm?bpm:60,instrument:mode==='rhythm'?'percussion':z.inst==='contrebasse'?'bass':z.inst==='guitare'?'guitar':'voice',notes:pitched?pitches.map(AudioAnalysis.midiLabel).join(' '):'',beats:rhythm?beats.join(' '):''}};
 }
@@ -418,12 +430,45 @@ function mount(b,match,t){
   if($('guideBeats'))$('guideBeats').hidden=true;
   if($('guidedFragment'))$('guidedFragment').hidden=true;
   if($('freeFragment'))$('freeFragment').hidden=true;
-  $('metroStatus').textContent=f.label;
+  $('metroStatus').textContent=f.label;showLimits();
   $('metroReport').disabled=true;
   const s=f.steps[0];paint(z,s.index,s.at);
  }
+ const warning=document.createElement('div');warning.className='note';warning.id='fragmentNotice';row.after(warning);
+ function showLimits(){
+  const issue=audioTarget(true)?.error;
+  warning.hidden=!issue;warning.textContent=issue||'';
+  if(!issue)return;
+  function action(label,fn){
+   const btn=document.createElement('button');btn.type='button';btn.className='secondary';btn.textContent=label;btn.onclick=fn;warning.append(btn);
+  }
+  if(mode.value==='full'){
+   const a=+from.value-1,b=+to.value-1,previousTurns=turns.value;
+   if(a===b&&+turns.value>1)action('Un seul tour',()=>{turns.value='1';select()});
+   if(b>a){
+    const size=Math.min(4,Math.ceil((b-a+1)/2));
+    for(let i=a;i<=b;i+=size){
+     const j=Math.min(i+size-1,b);
+     action('M. '+z.measures[i].number+(i===j?'':'–'+z.measures[j].number),()=>{
+      from.value=i+1;to.value=j+1;turns.value='1';select();
+      const restore=document.createElement('button');restore.type='button';restore.className='secondary';restore.textContent='Revenir à la sélection complète';
+      restore.onclick=()=>{from.value=a+1;to.value=b+1;turns.value=previousTurns;select()};
+      warning.hidden=false;warning.append(restore);
+     });
+    }
+   }
+  }else if(mode.value==='one'){
+   action('Inclure les attaques voisines',()=>{
+    const index=z.index,at=z.at;
+    mode.value='custom';choices(index,at);
+    const j=first.selectedIndex;
+    first.selectedIndex=Math.max(0,j-1);lastStep.selectedIndex=Math.min(points.length-1,j+1);select();
+   });
+  }
+ }
+ $('metroBpm').addEventListener('change',()=>{if(z.loop?.steps)showLimits()});
  function choose(m,i,at=0){
-  mode.value=m;turns.value=m==='full'?'0':'3';choices(i,at);select();
+  mode.value=m;turns.value=m==='full'&&!['gc.main_droite','gc.main_gauche','gc.arpeges','gc.barres','gc.gammes','cb.pieces'].includes(z.b.skillId)?'0':'3';choices(i,at);select();
  }
  mode.onchange=()=>choose(mode.value,z.index,z.at);
  first.onchange=()=>{
@@ -514,11 +559,11 @@ function mount(b,match,t){
   load(ms,title);
  }
  else if(!match&&Adaptive.EXERCISES.some(q=>q.id===b.skillId)&&!['gc.main_gauche','cb.positions','fm.rythme.mesures'].includes(b.skillId)){
-  const score=Adaptive.generateExercise(b.skillId,{count:4});
+  const score=Adaptive.generateExercise(b.skillId,{count:b.skillId==='fm.notes.fs'?5:4});
   z.inst=score.instrument;
   if(score.measures[0].beatType===8){$('metroMeter').value='6/8';$('metroMeter').onchange();}
   else if(!x){$('metroDiv').value=b.skillId==='fm.rythme.syncopes'?'4':'2';$('metroDiv').onchange();}
-  load(Adaptive.annotate(score,z.inst).measures,'Exercice de lecture · 4 mesures');
+  load(Adaptive.annotate(score,z.inst).measures,'Exercice de lecture · '+score.measures.length+' mesures');
  }else{hint.textContent=match?'Associe ta partition une fois sur cet appareil.':'Utilise ton support ou ouvre un fichier MusicXML.';$('playImport').open=true;}
  if(chantier&&!z.measures.length)hint.textContent='Importe la partition MusicXML pour afficher les deux temps et les répéter trois fois. Sans partition, Démarrer lance le métronome seul.';
  if(!z.measures.length&&Guide.tips[b.skillId]?.[2]){
@@ -529,7 +574,7 @@ function mount(b,match,t){
   panel.prepend(controls);
   const a=$('guideFirst'),end=$('guideLast'),n=$('guideTurns'),gestures=Guide.tips[b.skillId][2];
   for(const field of [a,end])field.replaceChildren(...gestures.map((v,i)=>new Option((i+1)+' · '+v,i)));
-  end.selectedIndex=beats-1;
+  end.selectedIndex=beats-1;if(b.skillId.startsWith('cb.'))n.value='3';
   function selectGestures(event){
    pause();
    if(+a.value>+end.value)(event.target===a?end:a).value=event.target.value;
