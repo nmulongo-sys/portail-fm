@@ -99,7 +99,8 @@ function carcassi(N){
  const raw=bars.map((bar,i)=>{
   const events=bar.map(([t,d,n,part])=>{
    const pc=n%12,step='CCDDEFFGGAAB'[pc],alter=[1,3,6,8,10].includes(pc)?1:0;
-   const string=i<8?(part==='b'?(n<57?6:5):part==='c'?(n===64?4:i===6?2:1):i===6?(n===66?4:3):n===73&&i===3?3:n<=71&&!(i===7&&n===71)?3:2):null;
+   // Préparer la VIIe position sur les cordes à vide, avant la mélodie aiguë.
+   const string=i===20&&t>=18?({18:4,20:2,22:1})[t]:i===21?(part==='b'?4:part==='c'?1:n===74?3:2):i<8?(part==='b'?(n<57?6:5):part==='c'?(n===64?4:i===6?2:1):i===6?(n===66?4:3):n===73&&i===3?3:n<=71&&!(i===7&&n===71)?3:2):null;
    const fret=string?n-12-tuning[string-1]:null;
    return {pitch:N.pitch(step,Math.floor(n/12)-1,alter),start:t/6,duration:d/6,voice:part==='b'?2:1,
     type:d>=24?'whole':d>=12?'half':d>=6?'quarter':d>=2?'eighth':'16th',dots:d===18?1:0,
@@ -110,7 +111,9 @@ function carcassi(N){
   if(i===7)events.push({pitch:null,start:3,duration:1,type:'quarter',voice:1,dots:0});
   return {number:i+1,beats:4,beatType:4,length:4,clef:'G',fifths:3,events};
  });
- return N.annotate({measures:raw},'guitare').measures;
+ const ms=N.annotate({measures:raw},'guitare').measures;
+ for(const m of ms)for(const e of m.events)if(e.placement)e.placementSource='suggestion';
+ return ms;
 }
 function range(text,total){
  const m=String(text).match(/(?:^|\b(?:m|mesures?)\.?\s*)(\d+)\s*(?:[-–—à]\s*(\d+))?/i);
@@ -127,6 +130,22 @@ function isStudy(match){
 const fingers=['à vide','index','majeur','annulaire','auriculaire'];
 // [corde, case, doigt]. On montre également les appuis préparés entre deux attaques.
 function gesture(n,k){
+ if(n===21&&k>=9&&k<=11)return [
+  ['Pose l’annulaire sur la corde 4, case 4. Prépare l’index en case 2 sur la corde 2.',[[4,4,3],[2,2,1]],true],
+  ['Joue le do♯ avec l’index. Garde le fa♯ grave jusqu’à la fin du temps.',[[4,4,3],[2,2,1]]],
+  ['Joue le mi aigu à vide. Regarde la case 7. Garde le fa♯ jusqu’au ré grave.',[[4,4,3]]]
+ ][k-9];
+ if(n===22&&k>=0&&k<6){
+  const barre=[[3,7,1],[2,7,1]];
+  return [
+   ['Joue le ré à vide avec le pouce. Déplace la main vers la case 7 pendant que le ré sonne.',barre,true],
+   ['Ré sur la corde 3. Fais un petit barré avec l’index en case 7 sur les cordes 3 et 2.',barre,true],
+   ['Joue le fa♯ sur la corde 2, sous le même index. Prépare l’annulaire en case 9.',[...barre,[1,9,3]],true],
+   ['Joue le do♯ aigu avec l’annulaire, corde 1, case 9. Garde le petit barré.',[...barre,[1,9,3]]],
+   ['Joue le ré sous le barré. Laisse sonner le do♯ aigu.',[...barre,[1,9,3]]],
+   ['Joue le fa♯ sous le barré. Garde le ré grave à vide.',[...barre,[1,9,3]]]
+  ][k];
+ }
  const pair=(s,f,g)=>[[3,s,f],[2,g,1]];
  if(n===3||n===4){
   const next=n===3?5:2,shape=n===3?pair(4,2,3):pair(6,2,5);
@@ -192,6 +211,7 @@ function neck(events,inst,guide){
  const marks=guide?.[1]||[];
 
  const strings=inst==='guitare'?tuning:[43,38,33,28], frets=events.map(e=>e.placement?.fret).filter(Boolean);
+ frets.push(...marks.map(v=>v[1]));
  const low=Math.max(1,Math.min(5,...frets)-1),high=Math.max(7,...frets),w=300/(high-low+1);
  let s='<svg role="img" aria-label="Manche animé" viewBox="0 0 360 '+(strings.length*15+30)+'">';
  for(let f=low;f<=high;f++){
@@ -297,7 +317,7 @@ function paint(z,index,at){
   const dest=next?z.measures[next.index]:pos===list.length-1?z.measures[index+1<+$('playTo').value?index+1:+$('playFrom').value-1]:m;
   const nextAt=next?next.at:dest===m&&pos<list.length-1?list[pos+1]:times(dest)[0];
   guide=fingerGuide(active,dest.events.filter(e=>Math.abs(e.start-nextAt)<1e-6&&!e.tieStop));
-  if(m.cue&&(!z.loop||z.loop.parts.find(p=>p.index===index)?.from===0))guide[0]=m.cue;
+  if(m.cue&&at===0&&(!z.loop||z.loop.parts.find(p=>p.index===index)?.from===0))guide[0]=m.cue;
  }
  z.at=at;
  const actions=$('playActions');
@@ -320,7 +340,7 @@ function paint(z,index,at){
  const options={instrument:z.inst,showTab:str&&$('playTab').checked,showNames:false,showFingers:false,rhythm:false,highlight:at};
  if(z.loop)paintFragment(z,index,at,options);else $('playStaff').innerHTML=Adaptive.renderMeasure(m,options);
  $('playNeck').innerHTML=str?neck(active,z.inst,guide):'';
- $('playNotes').textContent=str?active.map(e=>Adaptive.noteName(e.pitch)+(str&&e.placement?' · corde '+e.placement.string+' '+(e.placement.fret?(z.inst==='guitare'?'case ':'+ ')+e.placement.fret:'à vide'):'')).join('  /  '):'';
+ $('playNotes').textContent=str?active.map(e=>(z.inst==='guitare'?'Écrit '+Adaptive.noteName(e.pitch)+' · son réel '+Adaptive.noteName({...e.pitch,octave:e.pitch.octave-1}):Adaptive.noteName(e.pitch))+(str&&e.placement?' · corde '+e.placement.string+' '+(e.placement.fret?(z.inst==='guitare'?'case ':'+ ')+e.placement.fret:'à vide'):'')).join('  /  '):'';
  z.index=index;
 }
 function step(p,c){
@@ -426,6 +446,10 @@ function mount(b,match,t){
   z.instruction=(compact?'Travaille uniquement le fragment affiché.':chantier||z.b.skillId==='cb.pieces'?'Enchaîne les mesures sélectionnées.':base)+' '+(f.repeats?'Après le décompte, joue '+f.repeats+' fois.':'Reprends en boucle après le décompte.');
   if(m==='join')z.instruction='Joue le dernier temps de la mesure '+ms[a].number+' puis le premier de la mesure '+ms[b].number+(f.repeats?', '+f.repeats+' fois.':' en boucle.');
   if(m==='full'&&(a>0||b<ms.length-1)&&['gc.pieces.filage','fm.chants.dechiffrage','gc.gammes'].includes(z.b.skillId))z.instruction='Travaille les mesures sélectionnées · '+f.label;
+  if(z.carcassi&&a===20&&b===21&&start===3&&end===2){
+   f.label='M. 21, temps 4 → M. 22, temps 1 et 2'+(f.repeats?' · × '+f.repeats:' · en continu');
+   z.instruction='Démanché proposé de II à VII. Sur le ré grave à vide, amène l’index en case 7. Fais entendre le do♯ aigu sur le deuxième temps sans retarder le triolet.';
+  }
   if($('guideAction'))$('guideAction').textContent=z.instruction;
   if($('guideBeats'))$('guideBeats').hidden=true;
   if($('guidedFragment'))$('guidedFragment').hidden=true;
@@ -488,6 +512,11 @@ function mount(b,match,t){
  
  if(isCar&&!x){$('metroDiv').value='3';$('metroDiv').onchange();if(!$('workBpm')?.value)$('metroBpm').value=36;}
  const passage=x?.range||match?.part?.label||'';
+ function shiftStudy(){
+  pause();mode.value='custom';turns.value='1';choices(20,3);
+  lastStep.selectedIndex=points.findIndex(p=>p.i===21&&Math.abs(p.end-2)<1e-6);
+  select();
+ }
  function load(measures,label){
   if(!measures.length)return;
   z.carcassi=isCar&&label.startsWith('Andantino');z.measures=measures;hint.textContent=label;view.hidden=false;$('playImport').open=false;
@@ -515,6 +544,10 @@ function mount(b,match,t){
     btn.onclick=()=>{pause();$('playFrom').value=a;$('playTo').value=last;choose(n<7?'join':'beat',n-1,k/3);};
     links.append(btn);
    }
+   if(a<=21&&last>=22){
+    const shift=document.createElement('button');shift.type='button';shift.className='secondary';
+    shift.textContent='21 → 22 · Démanché II → VII';shift.onclick=shiftStudy;links.append(shift);
+   }
    $('playActions').before(links);
   }
   const join=measures.some((m,i)=>m.length>=Fragments.unit(m)&&measures[i+1]&&measures[i+1].length>=Fragments.unit(measures[i+1]));
@@ -524,7 +557,7 @@ function mount(b,match,t){
   if(b.skillId==='cb.pieces')to.value=Math.min(a+1,measures.length);
   if(b.skillId==='gc.pieces.filage'){from.value=1;to.value=measures.length;}
   if(b.skillId==='fm.rythme.syncopes')to.value=a;
-  choose(chantier&&join?'join':'full',a-1);
+  if(z.carcassi&&chantier&&a===21&&last>=22)shiftStudy();else choose(chantier&&join?'join':'full',a-1);
   if(b.skillId==='gc.pieces.filage'){turns.value='1';select();}
  }
  function xml(raw){
@@ -631,9 +664,9 @@ function mount(b,match,t){
  };
  if(x&&host.querySelector('.study-panel')){
   const study=host.querySelector('.study-panel');
-  const help=document.createElement('details');help.innerHTML='<summary>Comment travailler ce passage</summary>';
+  const help=document.createElement('details');help.innerHTML='<summary>Fiche complète du passage · objectif général et consignes</summary>';
   study.before(help);help.append(study);panel.after(help);
-  const goal=document.createElement('p');goal.textContent=x.goal;panel.append(goal);
+  // L’objectif de la fiche complète reste dans les détails du passage.
   if(isCar&&/3\s*[-–—à]\s*8/.test(passage)){
    const guide=document.createElement('p');guide.textContent='Commence par les mesures 3 et 4. Termine le triolet de la mesure 3. Au premier temps de la 4, joue le la à vide avec le pouce et déplace la main vers la case 5 avant la note suivante. Recommence de 4 à 5 vers la case 2. À la mesure 8, compte le quatrième temps en silence.';study.prepend(guide);
   }
