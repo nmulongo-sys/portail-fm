@@ -39,7 +39,7 @@ for(const code of ['main_droite','main_gauche','barres','gammes','arpeges','poly
 const no=()=>{},ui={},element=()=>({style:{},options:[],onchange:no,insertAdjacentHTML:no,classList:{add:no},setAttribute:no,prepend:no,append:no,after:no,before:no,remove:no,replaceChildren:no,addEventListener:no,querySelectorAll:()=>[],querySelector:()=>element(),closest:()=>element(),parentElement:{after:no},reportValidity:()=>true,click(){this.onclick?.()}});
 const $=id=>ui[id]??=element();
 const doc={addEventListener:no,createElement:element};
-const stop={stop:no};
+const stop={stop:no,draw:no};
 let now=1000;
 const practice=new Function('document','$','Adaptive','MutationObserver','Option','window','MetroUI','JazzUI','ChantMemoryUI','CompingUI','updateClock','save','Date','remaining','Guide',read('pratique.js')+';return Practice')(doc,$,N,class{observe(){}},class{},{},stop,stop,stop,stop,no,no,{now:()=>now},t=>Math.ceil((t.ends-now)/1000),{tips:{}});
 $('metroBpm').value=36;
