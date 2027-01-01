@@ -260,7 +260,7 @@ dialog{overscroll-behavior:contain}
 </style></head>
 <body>
 <header>
- <div class="brand"><div class="mark" aria-hidden="true">♫</div><div>Atelier musical <small>Progression 2027 · <span id="appVersion" class="app-version">Version 16.7</span></small></div></div>
+ <div class="brand"><div class="mark" aria-hidden="true">♫</div><div>Atelier musical <small>Progression 2027 · <span id="appVersion" class="app-version"></span></small></div></div>
  <nav class="header-actions" aria-label="Navigation principale">
   <button class="top-button" type="button" id="todayOpen" aria-current="page"><span class="nav-icon" aria-hidden="true">⌂</span><span>Aujourd’hui</span></button>
   <button class="top-button" type="button" id="weekOpen"><span class="nav-icon" aria-hidden="true">▦</span><span>Planifier</span></button>
@@ -574,7 +574,7 @@ dialog{overscroll-behavior:contain}
 </dialog>
 
 <dialog class="dialog" id="pwaDialog" aria-labelledby="pwaTitle">
- <div class="modal-top"><div><h2 id="pwaTitle">Installation et mises à jour</h2><p class="muted">Atelier musical · version 16.7</p></div><button class="close" data-close="pwaDialog" aria-label="Fermer">×</button></div>
+ <div class="modal-top"><div><h2 id="pwaTitle">Installation et mises à jour</h2><p class="muted">Atelier musical · <span id="pwaVersion"></span></p></div><button class="close" data-close="pwaDialog" aria-label="Fermer">×</button></div>
  <div class="backup-card"><h3 id="pwaStatus" role="status">Mode local</h3><p id="pwaDetails" class="muted"></p><button class="primary" type="button" id="pwaInstall" hidden>Installer l’atelier</button><p id="pwaManual" class="muted">Sur Samsung : menu ⋮ de Chrome ou Samsung Internet, puis « Installer l’application » ou « Ajouter à l’écran d’accueil ». Sur ordinateur, utilise l’icône d’installation dans la barre d’adresse ou le menu du navigateur.</p></div>
  <div class="backup-card"><h3>Mises à jour</h3><p id="pwaUpdateInfo" class="muted" role="status"></p><button type="button" id="pwaCheck">Vérifier</button> <button type="button" id="pwaUpdate" hidden>Appliquer et recharger</button></div>
  <div class="backup-card"><h3>Premier démarrage</h3><p class="muted">Pour récupérer les données d’une ancienne version, ouvre Synchronisation ou Sauvegarde et transfert. Importe ta copie JSON ou récupère ta copie nuage avant de travailler.</p></div>
@@ -4953,6 +4953,8 @@ const PWA=(()=>{
  const el=id=>document.getElementById(id);
  let registration=null,promptEvent=null,explicitUpdate=false,problem='';
  const D=el('pwaDialog');
+ const versionLabel='Version '+document.title.split(' · v').at(-1);
+ el('appVersion').textContent=el('pwaVersion').textContent=versionLabel;
  const standalone=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
  const supported=()=>typeof location!=='undefined'&&window.isSecureContext&&'serviceWorker' in navigator&&/^https?:$/.test(location.protocol);
  function render(){
@@ -4963,7 +4965,7 @@ const PWA=(()=>{
   el('pwaManual').hidden=standalone();
   el('pwaUpdate').hidden=!waiting;
   el('pwaCheck').disabled=!registration;
-  el('pwaUpdateInfo').textContent=waiting?'Nouvelle version prête. Termine ta séance avant de l’appliquer.':'Version 16.10 · les mises à jour sont vérifiées à l’ouverture.';
+  el('pwaUpdateInfo').textContent=waiting?'Nouvelle version prête. Termine ta séance avant de l’appliquer.':versionLabel+' · les mises à jour sont vérifiées à l’ouverture.';
  }
  function open(){if(el('moreDialog').open)el('moreDialog').close();if(!D.open)D.showModal();render();}
  el('pwaOpen').onclick=open;
