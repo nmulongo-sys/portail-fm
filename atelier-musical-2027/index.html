@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#204d3d">
-<title>Atelier musical — Progression 2027 · v16.7</title>
+<title>Atelier musical — Progression 2027 · v16.8</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icons/icon-192.svg">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
@@ -225,6 +225,7 @@ dialog{overscroll-behavior:contain}
 #playCue:not(:empty){padding:8px 10px;background:#eff5ea;border-left:3px solid #204d3d;font-size:15px;line-height:1.35}
 #playKey{text-align:center;font-size:12px;color:#40584b}
 #moves{justify-content:start}#moves button,.practiceScore button{font-size:13px;padding:6px 9px;min-height:36px}
+#workContent [hidden]{display:none!important}#playView .playStrip label,#guidedFragment label{max-width:100%}#playView .playStrip select,#guidedFragment select{max-width:100%;min-height:36px}#metroBeats .metro-beat{min-width:42px}
 #playStaff svg{display:block;max-height:28dvh;min-width:0!important}
 #playNeck svg{display:block;max-height:18dvh;width:100%}
 #playNotes{font-size:13px;min-height:23px;text-align:center;color:#204d3d;font-weight:650}
@@ -1722,7 +1723,7 @@ const Guide=(()=>{
  'bonus.electrique':['Aller-retour au médiator','Sur la deuxième corde à vide, alterne le sens du médiator.',['↓ Bas','↑ Haut','↓ Bas','↑ Haut']],
  'bonus.percu':['Pulsation et accent','Garde le pied régulier. Joue quatre coups en accentuant seulement le premier.',['Fort','Doux','Doux','Doux']],
  'fm.jazz.standard':['Suivre la grille','Lis l’accord actif puis vise la note indiquée par la consigne. Anticipe l’accord suivant.'],
- 'fm.jazz.passage':['Isoler deux accords','Choisis les limites de la boucle et repère les notes communes aux deux accords.']
+ 'fm.jazz.passage':['Isoler deux accords','Choisis une paire et repère les notes communes. Joue seulement ces deux accords en boucle.']
  };
  const inline=id=>['fm.oreille','fm.notes.reconnaitre','fm.rythme.mesures','chant.justesse','chant.intervalles'].includes(id);
  function fold(label,...nodes){
@@ -1747,8 +1748,8 @@ const Guide=(()=>{
    if(match?.piece&&!$('compingPanel')&&!$('chantMemoryPanel')&&!$('jazzPanel')){
     const name=document.createElement('b');name.textContent=title;box.append(name,document.createElement('br'));
    }
-   box.append(document.createTextNode(action));
-   if(beats&&!match){const row=document.createElement('div');row.className='guideBeats';row.id='guideBeats';beats.forEach(t=>{const cell=document.createElement('span');cell.textContent=t;row.append(cell);});box.append(row);}
+   const instruction=document.createElement('span');instruction.id='guideAction';instruction.textContent=Practice.instruction()||action;box.append(instruction);
+   if(beats&&!match&&!Practice.fragment()?.steps){const row=document.createElement('div');row.className='guideBeats';row.id='guideBeats';beats.forEach(t=>{const cell=document.createElement('span');cell.textContent=t;row.append(cell);});box.append(row);}
    if(criterion){
     criterion.querySelector('b').textContent='Pour réussir';
     const end=$('actual')?.closest('.field');if(end)end.before(criterion);
@@ -2417,8 +2418,12 @@ function createAdaptive({store=newAdaptive(),task,mode,level=1,skill='',focus='d
  if(mode==='rythme'){
   const kind=skill.split('.').at(-1);let pool=rhythmPatterns.filter(p=>p.level<=level&&(!['pulse','binaire','ternaire','syncopes','mesures'].includes(kind)||p.kind===({binaire:'binary',syncopes:'sync',mesures:'meters'}[kind]??kind)));if(!pool.length)pool=rhythmPatterns.filter(p=>p.level===1&&p.kind==='binary');const p=choose(pool);const ev=p.p.map(v=>{let d=Math.abs(v),tri=d<.34&&d>.32;return E(v<0?null:pitch('B',4),d,d===2?'half':d===1||d===1.5?'quarter':d===.25?'16th':'eighth',d===1.5?1:0,tri?{actual:3,normal:2}:null);});return {...q,target:p.key,prompt:'Lis et frappe le rythme à pulsation régulière. Écoute le modèle ensuite pour vérifier.',detail:p.key,measure:measure(ev,'G',p.beats,p.bt),rhythm:ev.map(e=>({duration:e.duration,rest:!e.pitch})),pulse:p.bt===8?1.5:1};
  }
+ if(mode==='chant'&&skill==='chant.justesse'){
+  const root=Math.max(36,Math.min(76,rootMidi)),pitch=chrom(root),name=noteName(pitch);
+  return {...q,target:name,tones:[root],prompt:'Écoute '+name+' puis tiens cette note sur « ou ».',detail:name,measure:measure([E(pitch,4,'whole')])};
+ }
  if(mode==='intervalle'||mode==='chant'){
-  const p=choose(intervals.filter(a=>a[2]<=level).map(a=>({key:a[0],n:a[1]})));const root=Math.max(36,Math.min(76,rootMidi))+pick([-2,0,2],r),dir=mode==='chant'&&level===1?1:pick([-1,1],r);const tones=[root,root+dir*p.n];return {...q,target:p.key,measured:mode==='intervalle',prompt:mode==='chant'?'Écoute la référence, puis chante la deuxième note. Vérifie avec le modèle.':'Écoute les deux notes, puis identifie l’intervalle.',tones,choices:mode==='intervalle'?intervals.filter(a=>a[2]<=level).map(a=>a[0]):[],answer:p.key,detail:p.key+' : '+tones.map(m=>noteName(chrom(m))).join(' → '),measure:measure(tones.map(m=>E(chrom(m),2,'half')))};
+  const p=choose(intervals.filter(a=>a[2]<=level&&(mode!=='chant'||a[1]>0)).map(a=>({key:a[0],n:a[1]})));const root=Math.max(36,Math.min(76,rootMidi))+pick([-2,0,2],r),dir=mode==='chant'&&level===1?1:pick([-1,1],r);const tones=[root,root+dir*p.n];return {...q,target:p.key,measured:mode==='intervalle',prompt:mode==='chant'?'Écoute le modèle, puis chante les deux notes dans le même ordre.':'Écoute les deux notes, puis identifie l’intervalle.',tones,choices:mode==='intervalle'?intervals.filter(a=>a[2]<=level).map(a=>a[0]):[],answer:p.key,detail:p.key+' : '+tones.map(m=>noteName(chrom(m))).join(' → '),measure:measure(tones.map(m=>E(chrom(m),2,'half')))};
  }
  if(mode==='accord'){
   const qualityQuiz=skill==='ga.accords.ouverts'||skill==='ga.accords.septiemes'||(skill!=='ga.accords.renversements'&&r()<.4);
@@ -2839,8 +2844,8 @@ function generate(explicit,weeklyContext=null){if(!$('minutes').checkValidity()|
 $('generate').onclick=()=>generate();$('replan').onclick=()=>{const s=db.session;let rem=Math.max(0,Math.floor(s.plan.requestedMinutes-Object.values(s.results).reduce((n,r)=>n+(r.minutes||0),0)));generate(rem,s.weeklyContext??null);};
 $('next').onclick=()=>openWork(resumeIndex());$('blocks').onclick=e=>{if(e.target.dataset.work!==undefined)openWork(+e.target.dataset.work);};
 function timerState(i){const s=db.session;return s.timers[i]??(s.timers[i]={remaining:s.plan.blocks[i].minutes*60,ends:null});}
-function remaining(t){return Math.max(0,t.ends?Math.ceil((t.ends-Date.now())/1000):t.remaining);}
-function updateClock(){if(activeIndex===null||!$('workDialog').open)return;const t=timerState(activeIndex),n=remaining(t);if(t.ends&&n===0){t.ends=null;t.remaining=0;save();}if($('clock'))$('clock').textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');if($('timerToggle'))$('timerToggle').textContent=t.ends?'Mettre en pause':n===0?'Recommencer':'Démarrer';Practice.clock(n);}
+function remaining(t){return Math.max(0,t.ends?(t.ends-Date.now())/1000:t.remaining);}
+function updateClock(){if(activeIndex===null||!$('workDialog').open)return;const t=timerState(activeIndex),n=Math.ceil(remaining(t));if(t.ends&&n===0){t.ends=null;t.remaining=0;save();}if($('clock'))$('clock').textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');if($('timerToggle'))$('timerToggle').textContent=t.ends?'Mettre en pause':n===0?'Recommencer':'Démarrer';Practice.clock(n);}
 setInterval(updateClock,250);
 
 const TOOLS={"atelier-solfege":{"name":"Lecture de notes","url":null,"detail":"Atelier intégré : notes aléatoires en clé de sol ou fa. Pour le rythme, utiliser le métronome."},"metronome":{"name":"Métronome intégré","url":null,"detail":"Disponible dans chaque bloc de pratique, selon le tempo et la mesure du passage."},"M-moriser-chants":{"name":"Mémorisation des chants intégrée","url":null,"detail":"Révision des phrases, enchaînements et filages dans les blocs du répertoire."},"chant-claude":{"name":"Chant & Justesse","url":"https://nmulongo-sys.github.io/chant-claude/","repo":"chant-claude","detail":"Import MusicXML/ABC, adaptation vocale et mesure de justesse."},"portail/oreille":{"name":"Oreille","url":"https://portailrythmique.pages.dev/oreille/","repo":"portail","detail":"Degrés et accords, douze paliers.","status":"Connexion Cloudflare"},"Andantino-jeu":{"name":"Andantino en jeu","url":"https://nmulongo-sys.github.io/Andantino-jeu/","repo":"Andantino-jeu","detail":"Étude Carcassi, gammes et arpèges ; ne pas assimiler à toutes les pièces.","status":"URL de déploiement à confirmer"},"portail/comping":{"name":"Comping intégré","url":null,"detail":"Disponible dans le bloc d’accompagnement, sans journal parallèle."},"portail/improvguit":{"name":"Harmonie et improvisation intégrées","url":null,"detail":"Grilles privées, cibles et manche pour les standards de formation jazz."},"portail/repertoire":{"name":"Répertoire","url":"https://portailrythmique.pages.dev/repertoire/","repo":"portail","detail":"Catalogue et compétences requises.","status":"Connexion Cloudflare"},"tenue-voix":{"name":"Tenue de voix","url":"https://nmulongo-sys.github.io/tenue-voix/","repo":"tenue-voix","detail":"Chant tenu, intonation en cents et consignes personnelles."},"contrebasse-planning-":{"name":"Planning contrebasse","url":"https://nmulongo-sys.github.io/contrebasse-planning-/","repo":"contrebasse-planning-","detail":"Planning existant ; contenu et adéquation à chaque exercice à valider.","status":"URL de déploiement à confirmer"},"Clavier15":{"name":"Clavier 15′","url":"https://nmulongo-sys.github.io/clavier15/","repo":"Clavier15","detail":"25 touches, Web MIDI, bonus.","status":"URL de déploiement à confirmer"},"portail":{"name":"Portail rythmique","url":"https://portailrythmique.pages.dev/","repo":"portail","detail":"Outils, répertoire et statistiques.","status":"Connexion Cloudflare"},"magic-drums":{"name":"Magic Drums","url":"https://nmulongo-sys.github.io/magic-drums/","repo":"magic-drums","detail":"Djembé/dunun, rythmes et échauffements."},"analyse-attaque":{"name":"Analyse d’attaque","url":"https://nmulongo-sys.github.io/analyse-attaque/","repo":"analyse-attaque","detail":"Placement et dynamique au micro."},"portail/leadsheet":{"name":"Feuilles de chant","url":"https://portailrythmique.pages.dev/leadsheet/","repo":"portail","detail":"Grilles et supports personnels.","status":"Connexion Cloudflare"}};
@@ -2945,11 +2950,11 @@ const AD=(()=>{
  function weakness(){const w=Adaptive.adaptiveWeakness(store(),task(),$('adMode').value);$('adWeak').textContent=w.length?'À revoir en priorité : '+w.map(z=>z.label+' ('+z.errors+'/'+z.total+' difficiles)').join(' · '):'Pas encore de difficulté identifiée.';}
  function render(){const mode=$('adMode').value,focus=$('adFocus').value; $('adFocusWrap').hidden=mode!=='guitare';$('adRootWrap').hidden=!['chant','intervalle'].includes(mode);const auto=Adaptive.adaptiveLevel(store(),task(),mode,db.state.skills[task()],mode==='guitare'?focus:'');const level=$('adLevel').value==='auto'?auto.level:+$('adLevel').value;runLevel=level;runMode=mode;const skill=context?.skillId??'';q=Adaptive.createAdaptive({store:store(),task:task(),mode,level,skill,focus,rootMidi:+$('adRoot').value,previous,seed:Date.now()+Math.floor(Math.random()*1e8)});previous=q.target;done=false;$('adReason').textContent='Niveau '+level+' · '+($('adLevel').value==='auto'?auto.reason:'Choix manuel.');weakness();$('adCount').textContent='Exercice '+(total+1);$('adProgress').textContent=correct+' / '+total+' réussis';$('adPrompt').textContent=q.prompt;$('adScore').innerHTML=mode==='intervalle'||mode==='chant'?'':Adaptive.adaptiveSVG(q,false);$('adFeedback').textContent='';$('adChoices').innerHTML='';$('adListen').innerHTML='';$('adReveal').hidden=q.measured;$('adReveal').disabled=false;$('adNext').disabled=true;
  const btn=(container,label,fn)=>{const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=label;b.onclick=fn;$(container).append(b);return b;};
- if(mode==='intervalle')btn('adListen','Écouter les deux notes',()=>sound(q.tones));if(mode==='chant'){btn('adListen','Note de départ',()=>sound([q.tones[0]]));btn('adListen','Écouter le modèle',()=>sound(q.tones));}if(mode==='accord')btn('adListen','Écouter les notes',()=>sound(q.tones));if(mode==='rythme'){btn('adListen','Écouter puis comparer · '+q.tempo+' BPM',()=>sound(q.rhythm,true));}
+ if(mode==='intervalle')btn('adListen','Écouter les deux notes',()=>sound(q.tones));if(mode==='chant'){if(q.tones.length>1)btn('adListen','Note de départ',()=>sound([q.tones[0]]));btn('adListen','Écouter le modèle',()=>sound(q.tones));}if(mode==='accord')btn('adListen','Écouter les notes',()=>sound(q.tones));if(mode==='rythme'){btn('adListen','Écouter puis comparer · '+q.tempo+' BPM',()=>sound(q.rhythm,true));}
  if(['chant','rythme','basse'].includes(mode))btn('adListen','Analyser ma prise',()=>{
  if(audio){audio.close().catch(()=>{});audio=null;playingUntil=0;}
  let opts={task:task(),label:'Exercice adaptatif · '+Adaptive.MODES[mode]};
- if(mode==='chant')Object.assign(opts,{instrument:'voice',mode:'note',notes:AudioAnalysis.midiLabel(q.tones[1])});
+ if(mode==='chant')Object.assign(opts,{instrument:'voice',mode:q.tones.length===1?'note':'melody',notes:q.tones.map(AudioAnalysis.midiLabel).join(' ')});
  else if(mode==='basse')Object.assign(opts,{instrument:'bass',mode:'melody',notes:q.measure.events.filter(e=>e.pitch).map(e=>AudioAnalysis.midiLabel(e.pitch.midi-12)).join(' ')});
  else{let t=0,beats=[];for(const e of q.rhythm){if(!e.rest)beats.push(+(t/(q.pulse??1)).toFixed(4));t+=e.duration;}Object.assign(opts,{instrument:'percussion',mode:'rhythm',beats:beats.join(' '),bpm:q.tempo});}
  AudioLab.open(context,opts);
@@ -3044,7 +3049,12 @@ const AudioLab=(()=>{
  return {open};
 })();
 $('audioOpen').onclick=()=>AudioLab.open();
-function openAudioBlock(){JazzUI.stop();ChantMemoryUI.stop();MetroUI.stop();CompingUI.stop();const b=db.session?.plan.blocks[activeIndex];if(b?.type==='exercise')AudioLab.open(b);}
+function openAudioBlock(){JazzUI.stop();ChantMemoryUI.stop();MetroUI.stop();CompingUI.stop();const b=db.session?.plan.blocks[activeIndex];if(b?.type==='exercise'){
+ const target=Practice.audioTarget();
+ if(target?.error){$('metroStatus').textContent=target.error;return;}
+ if(target)AudioLab.open({...b,label:b.label+' · '+target.label},target.opts);
+ else AudioLab.open({...b,label:b.label+' · cible libre à renseigner'},{notes:'',beats:''});
+}}
 
 const ProgressEngine=(()=>{
 // Atelier musical : calculs du tableau longitudinal. Aucun état modifié.
@@ -3926,9 +3936,10 @@ const PulseClock=(()=>{
   o.connect(g);g.connect(audio.destination);o.start(when);o.stop(when+.045);
  }
  function valid(c){return Number.isInteger(c.bpm)&&c.bpm>=20&&c.bpm<=300&&Number.isInteger(c.beats)&&c.beats>=2&&c.beats<=6&&[1,2,3,4,6].includes(c.div)&&['beats','sub','gap','visual'].includes(c.mode)&&[0,1].includes(c.countIn)&&Number.isFinite(c.limit)&&c.limit>=0;}
- function step(c,n){const lead=c.countIn*(c.count-(c.transition?c.div:0)),isCount=n<lead;
-  const inside=c.transition&&!isCount?((n-lead)%(2*c.div)+c.count-c.div)%c.count:n%c.count;
-  const bar=Math.floor((n-lead)/(c.transition?2*c.div:c.count)),main=inside%c.div===0;return {inside,isCount,bar,main,accent:inside===0,audible:c.mode!=='visual'&&(isCount||c.mode!=='gap'||bar%4<2)&&(main||c.mode==='sub'||isCount)};}
+ function step(c,n){
+  const inside=n%c.count,isCount=n<c.countIn*c.count,bar=Math.floor(n/c.count)-c.countIn,main=inside%c.div===0;
+  return {inside,isCount,bar,main,accent:inside===0,audible:c.mode!=='visual'&&(isCount||c.mode!=='gap'||bar%4<2)&&(main||c.mode==='sub'||isCount)};
+ }
  async function start(cfg,handlers={}){
   if(!valid(cfg))throw Error('Réglages du métronome invalides.');
   if(active){const prev=active;stop(prev.cfg);prev.handlers.end?.('Métronome remplacé.');}
@@ -3940,22 +3951,25 @@ const PulseClock=(()=>{
    }
    if(active!==r)return;
    cfg.count=cfg.beats*cfg.div;cfg.interval=60000/(cfg.bpm*cfg.div);
-   cfg.zero=now()+120;cfg.startAt=cfg.zero+cfg.countIn*(cfg.count-(cfg.transition?cfg.div:0))*cfg.interval;
+   const plan=cfg.fragment?Fragments.schedule(cfg):null,ms=60000/cfg.bpm;
+   const event=n=>plan?plan.event(n):step(cfg,n);
+   const offset=n=>plan?plan.event(n).time*ms:n*cfg.interval;
+   cfg.zero=now()+120;cfg.startAt=cfg.zero+(plan?plan.lead:cfg.countIn*cfg.beats)*ms;
    let scheduled=0,last=-1;const audioZero=r.audio?r.audio.currentTime+.12:0;
    function tick(){
     if(active!==r)return;
     try{
-     const time=now(),index=Math.floor((time-cfg.zero)/cfg.interval);
+     const time=now(),index=plan?plan.index((time-cfg.zero)/ms):Math.floor((time-cfg.zero)/cfg.interval);
      if(cfg.limit>0&&time>=cfg.startAt+cfg.limit*1000){stop(cfg);handlers.end?.('Durée terminée.');return;}
      if(r.audio){
       scheduled=Math.max(scheduled,index,0);
-      for(let k=0;k<64&&cfg.zero+scheduled*cfg.interval<time+120;k++,scheduled++){
-       const n=scheduled;if(cfg.zero+n*cfg.interval<time-40)continue;
-       if(cfg.limit>0&&cfg.zero+n*cfg.interval>=cfg.startAt+cfg.limit*1000)continue;
-       const p=step(cfg,n),when=Math.max(r.audio.currentTime+.005,audioZero+n*cfg.interval/1000);if(p.audible&&cfg.click!==false)beep(r.audio,when,p.accent,p.main);handlers.schedule?.(r.audio,when,p);
+      for(let k=0;k<64&&cfg.zero+offset(scheduled)<time+120;k++,scheduled++){
+       const n=scheduled;if(cfg.zero+offset(n)<time-40)continue;
+       if(cfg.limit>0&&cfg.zero+offset(n)>=cfg.startAt+cfg.limit*1000-.001)break;
+       const p=event(n),when=Math.max(r.audio.currentTime+.005,audioZero+offset(n)/1000);if(p.audible&&cfg.click!==false)beep(r.audio,when,p.accent,p.main);handlers.schedule?.(r.audio,when,p);
       }
      }
-     if(index>=0&&index!==last){last=index;handlers.step?.(step(cfg,index));}
+     if(index>=0&&index!==last){last=index;handlers.step?.(event(index));}
      if(time>=cfg.startAt)handlers.elapsed?.((time-cfg.startAt)/1000);
     }catch(e){if(active===r){stop(cfg);handlers.end?.('Son indisponible. Réessaie en mode visuel.');}}
    }
@@ -3990,12 +4004,21 @@ const MetroUI=(()=>{
  function draw(){
   const q=meter(),div=Number(el('metroDiv')?.value)||1;
   el('metroUnit').textContent='('+q[2]+')';
-  el('metroBeats').innerHTML=Array.from({length:q[0]},(_,i)=>'<span class="metro-beat">'+(i+1)+'<span>'+Array.from({length:div},()=>'<i></i>').join('')+'</span></span>').join('');
+  const f=Practice.fragment(),cells=f?Fragments.grid(f,div):Array.from({length:q[0]*div},(_,inside)=>({inside,part:0}));
+  const groups=[];
+  for(const p of cells){
+   const b=Math.floor(p.inside/div);
+   if(groups.at(-1)?.part!==p.part||groups.at(-1)?.b!==b)groups.push({part:p.part,b,subs:[]});
+   groups.at(-1).subs.push(p.inside%div);
+  }
+  const row=el('metroBeats');
+  row.style.overflowX='auto';row.style.justifyContent='safe center';
+  row.innerHTML=groups.map(g=>'<span class="metro-beat" style="flex:1 0 42px" data-part="'+g.part+'" data-beat="'+g.b+'">'+(g.b+1)+'<span>'+g.subs.map(j=>'<i data-sub="'+j+'"></i>').join('')+'</span></span>').join('');
  }
  function stop(reason='Arrêté.'){
   if(!current)return;
   const c=current;current=null;PulseClock.stop(c);Practice.stopped();
-  const elapsed=c.startAt==null?0:Math.max(0,Math.floor((performance.now()-c.startAt)/1000));
+  const elapsed=c.startAt==null?0:Math.max(0,Math.round(Math.min(c.limit,(performance.now()-c.startAt)/1000)*10)/10);
   if(elapsed>0){last={bpm:c.bpm,unit:c.unit,measure:c.measure,seconds:elapsed,div:c.div};}
   if(el('metroStart'))el('metroStart').textContent='Démarrer';
   if(el('metroBeats'))draw();if($('guideBeats'))Guide.pulse({inside:0,isCount:true},c);
@@ -4006,22 +4029,27 @@ const MetroUI=(()=>{
   if(current){stop();return;}
   ChantMemoryUI.stop();const q=meter(),bpm=Number(el('metroBpm').value),div=Number(el('metroDiv').value),mode=el('metroMode').value;
   const c={bpm,beats:q[0],div,mode,limit:remaining(timerState(activeIndex)),countIn:1,startAt:null,unit:q[2],measure:el('metroMeter').value};
-  if(Practice.transitionActive()){
-   c.transition=true;
-   c.series=360/bpm;
-   c.limit=Math.min(c.limit,c.series);
-   if(c.mode==='gap')c.mode='beats';
-  }
+  const f=Practice.fragment();
+  if(f)Fragments.configure(c,f);
   if(!PulseClock.valid(c)){el('metroBpm').reportValidity();setStatus('Choisis un tempo entier entre 20 et 300 BPM.');return;}
-  current=c;last=null;el('metroReport').disabled=true;el('metroStart').textContent='Arrêter';setStatus(c.transition?'Décompte jusqu’au dernier temps.':'Décompte d’une mesure.');
+  current=c;last=null;el('metroReport').disabled=true;el('metroStart').textContent='Arrêter';setStatus('Décompte avant le départ.');
   try{await PulseClock.start(c,{step:p=>{
    if(current!==c)return;Practice.step(p,c);Guide.pulse(p,c);
    const beat=Math.floor(p.inside/c.div),sub=p.inside%c.div;
-   for(const [i,e] of [...el('metroBeats').children].entries()){e.classList.toggle('metro-current',i===beat);[...e.querySelectorAll('i')].forEach((v,j)=>v.classList.toggle('metro-current',i===beat&&j===sub));}
-   // Do not announce every subdivision to screen readers.
-   if(c.transition&&!p.isCount)setStatus('Passage '+(p.bar+1)+'/3 · temps '+(beat+1));
-   else if(sub===0&&beat===0)setStatus(p.isCount?'Décompte.':'Mesure '+(p.bar+1)+(c.mode==='gap'&&p.bar%4>=2?' · sans clic':''));
-  },elapsed:s=>{if(current===c)Practice.elapsed(s,c);},end:reason=>{if(current===c)stop(c.transition&&c.limit===c.series&&reason==='Durée terminée.'?'3 passages terminés.':reason);}});}catch(e){if(current===c)stop('Son indisponible. Réessaie en mode visuel.');}
+   const row=el('metroBeats');
+   const node=p.isCount?null:row.querySelector('[data-part="'+(p.part??0)+'"][data-beat="'+beat+'"]');
+   const changed=node&&!node.classList.contains('metro-current');
+   row.querySelectorAll('.metro-current').forEach(e=>e.classList.remove('metro-current'));
+   if(node){
+    node.classList.add('metro-current');node.querySelector('[data-sub="'+sub+'"]')?.classList.add('metro-current');
+    if(changed&&row.scrollWidth>row.clientWidth)row.scrollLeft=node.offsetLeft-row.firstElementChild.offsetLeft-row.clientWidth/2+node.offsetWidth/2;
+   }
+   if(p.isCount)setStatus('Décompte · '+(beat+1));
+   else if(changed||!sub){
+    const part=f?.parts[p.part];
+    setStatus((f?'Passage '+(p.turn+1)+(f.repeats?'/'+f.repeats:'')+' · ':'')+(part?.number!=null?'M. '+part.number+' · ':'')+'Temps '+(beat+1)+(c.mode==='gap'&&p.bar%4>=2?' · sans clic':''));
+   }
+  },elapsed:s=>{if(current===c)Practice.elapsed(s,c);},end:reason=>{if(current===c)stop(f?.repeats&&c.limit===c.series&&reason==='Durée terminée.'?'Série terminée · '+f.repeats+' passage(s).':reason);}});}catch(e){if(current===c)stop('Son indisponible. Réessaie en mode visuel.');}
  }
  function report(){
   if(!last||!context)return;const f=$('workBpm'),note=$('workNote');
@@ -4043,7 +4071,7 @@ const MetroUI=(()=>{
  }
  $('workDialog').addEventListener('close',()=>{stop();panel=null;context=null;last=null;});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop('Entraînement interrompu : écran masqué.');});
- return {card,mount,stop};
+ return {card,mount,stop,draw};
 })();
 
 
@@ -4095,6 +4123,14 @@ const ChantMemoryUI=(()=>{
  let panel=null,context=null,units=[],required=[],index=0,attempts=Object.create(null),usedAid=false,url=null,loop=null,lastProposed=null;
  const el=id=>{const e=$(id);return e&&panel?.contains(e)?e:null;};
  const current=()=>units[index];
+ const clips=new Map();
+ function switchClip(){
+  if(!url)return;
+  const clip=clips.get(current().id),full=current().kind==='full';
+  el('cmStart').value=clip?.start??'0';el('cmEnd').value=clip?.end??(full?Math.floor(el('cmAudio').duration*10)/10:'');
+  el('cmLoop').disabled=!clip&&!full;
+  audioStatus(clip?'Extrait associé à cette séquence.':full?'Enregistrement entier.':'Indique le début et la fin de cette phrase avant de lancer la boucle.');
+ }
  const opt=(u,i)=>'<option value="'+i+'">'+esc((u.kind==='phrase'?'Phrase : ':u.kind==='pair'?'Enchaînement : ':'')+u.label)+'</option>';
  function card(b,match){
   if(!match)return '<section class="tool-panel chant-memory" id="chantMemoryPanel"><h3>Mémorisation intégrée</h3><p>Ce bloc n’est pas encore lié à un chant actif. Ajoute le titre et ses phrases dans le répertoire, puis régénère le programme : les résultats iront au bon chant.</p><button class="secondary" type="button" id="chantMemoryRep">Ouvrir le répertoire</button></section>';
@@ -4129,7 +4165,7 @@ const ChantMemoryUI=(()=>{
   el('cmReport').disabled=!r;el('cmStatus').textContent=r?'Résultat proposé pour ce bloc : '+C.labels[r]+'. Relis le bilan avant de l’enregistrer.':'Évalue '+(context.match.part?'la phrase et son enchaînement si proposé':'le filage complet')+' pour proposer un résultat.';
  }
  function draw(){
-  const u=current();if(!u)return;resetAttempt();
+  const u=current();if(!u)return;resetAttempt();switchClip();
   el('cmUnit').value=String(index);el('cmPosition').textContent='Séquence '+(index+1)+' / '+units.length;
   el('cmInstruction').textContent=u.kind==='pair'?'Enchaîne les deux phrases, sans interruption.':u.kind==='full'?'Chante le morceau entier sans relance.':'Restitue la phrase de mémoire.';
   el('cmPrompt').textContent=u.label+(attempts[u.id]?' · dernier essai : '+C.labels[attempts[u.id]]:'');
@@ -4158,7 +4194,7 @@ const ChantMemoryUI=(()=>{
  function mount(b,match,draft){
   release();panel=$('chantMemoryPanel');context=null;units=[];required=[];attempts=Object.create(null);index=0;lastProposed=null;if(!panel)return;
   const repButton=el('chantMemoryRep');if(repButton)repButton.onclick=()=>{$('workDialog').close();$('repFilter').value=b.skillId.startsWith('fm.')?'solfege':'chant';$('repOpen').click();};if(!match)return;
-  context={b,match};const plan=C.targets(match);units=plan.units;required=plan.required;index=match.part?0:Math.max(0,units.findIndex(u=>u.kind==='full'));
+  clips.clear();context={b,match};const plan=C.targets(match);units=plan.units;required=plan.required;index=match.part?0:Math.max(0,units.findIndex(u=>u.kind==='full'));
   const old=draft?.chantAttempts;if(old?.taskId===b.taskId&&old.values&&typeof old.values==='object'){for(const u of units)if(Object.hasOwn(C.labels,old.values[u.id]))attempts[u.id]=old.values[u.id];if(Number.isInteger(old.index)&&old.index>=0&&old.index<units.length)index=old.index;if(Object.hasOwn(C.labels,old.lastProposed))lastProposed=old.lastProposed;}
   el('cmUnit').onchange=()=>{index=Number(el('cmUnit').value);draw();};
   el('cmPrev').onclick=()=>{if(index>0){index--;draw();}};el('cmNext').onclick=()=>{if(index<units.length-1){index++;draw();}};
@@ -4167,11 +4203,11 @@ const ChantMemoryUI=(()=>{
   panel.querySelectorAll('[data-cm-rate]').forEach(x=>x.onclick=()=>mark(x.dataset.cmRate));
   const audio=el('cmAudio');
   el('cmFile').onchange=()=>{
-   release();const f=el('cmFile').files?.[0];audio.hidden=true;el('cmLoop').disabled=true;if(!f)return;
+   release();clips.clear();const f=el('cmFile').files?.[0];audio.hidden=true;el('cmLoop').disabled=true;if(!f)return;
    if(f.size>150*1024*1024){audioStatus('Fichier trop volumineux (150 Mo maximum).');return;}
    url=URL.createObjectURL(f);audio.src=url;audio.hidden=false;audioStatus('Chargement du fichier local…');
   };
-  audio.onloadedmetadata=()=>{if(!url||!Number.isFinite(audio.duration))return;el('cmStart').value='0';el('cmEnd').value=String(Math.floor(audio.duration*10)/10);el('cmLoop').disabled=false;audioStatus('Fichier local prêt. Choisis les limites de la boucle en secondes.');};
+  audio.onloadedmetadata=()=>{if(url&&Number.isFinite(audio.duration))switchClip();};
   audio.onplay=()=>{MetroUI.stop();aid();el('cmStop').disabled=false;};
   audio.onerror=()=>{if(url){stopAudio();el('cmLoop').disabled=true;audioStatus('Ce format audio ne peut pas être lu ici.');}};
   audio.ontimeupdate=()=>{if(loop&&!audio.paused&&audio.currentTime>=loop.end)audio.currentTime=loop.start;};
@@ -4179,9 +4215,13 @@ const ChantMemoryUI=(()=>{
   el('cmLoop').onclick=()=>{
    const start=Number(el('cmStart').value),end=Number(el('cmEnd').value||audio.duration);
    if(!C.range(start,end,audio.duration)){audioStatus('Choisis un début et une fin valides (au moins 0,3 s).');return;}
-   loop={start,end};audio.currentTime=start;audio.play().catch(()=>{stopAudio();audioStatus('Lecture impossible.');});
+   clips.set(current().id,{start,end});loop={start,end};audio.currentTime=start;audio.play().catch(()=>{stopAudio();audioStatus('Lecture impossible.');});
   };
-  el('cmStop').onclick=stopAudio;el('cmStart').onchange=stopAudio;el('cmEnd').onchange=stopAudio;draw();
+  el('cmStop').onclick=stopAudio;el('cmStart').oninput=el('cmEnd').oninput=()=>{
+   stopAudio();const a=el('cmStart'),b=el('cmEnd');
+   el('cmLoop').disabled=!url||a.value===''||b.value===''||!C.range(+a.value,+b.value,audio.duration);
+   if(!el('cmLoop').disabled)clips.set(current().id,{start:+a.value,end:+b.value});else clips.delete(current().id);
+  };draw();
  }
  $('workDialog').addEventListener('close',()=>{release();panel=null;context=null;});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAudio();});
@@ -4204,7 +4244,7 @@ const JazzUI=(()=>{
    '<div class="cp-fields"><label class="cp-field" for="jazzMeter">Mesure<select id="jazzMeter">'+Object.keys(C.METERS).map(x=>opt(x,x)).join('')+'</select></label><label class="cp-field" for="jazzBpm">Tempo <span id="jazzUnit"></span><input id="jazzBpm" type="number" min="20" max="300" step="1" value="60"></label><label class="cp-field" for="jazzTonic">Tonique<select id="jazzTonic">'+opt('','Non fixée')+Array.from({length:12},(_,i)=>opt(i,C.noteName(i,false,false))).join('')+'</select></label><label class="cp-field" for="jazzMode">Mode<select id="jazzMode">'+opt('major','Majeur')+opt('minor','Mineur')+'</select></label></div>'+
    '<div class="study-actions"><button type="button" class="secondary" id="jazzApply">Appliquer la grille</button>'+(has?'<button type="button" class="secondary" id="jazzSave">Enregistrer dans ce morceau</button>':'<button type="button" class="secondary" id="jazzExercise">Charger exercice VI–II–V–I</button>')+'</div><p class="muted" id="jazzGridStatus" role="status"></p></details>'+
    '<div class="cp-fields"><label class="cp-field" for="jazzInstrument">Instrument<select id="jazzInstrument">'+opt('guitar','Guitare')+opt('bass','Contrebasse / basse')+opt('voice','Voix / théorie')+'</select></label><label class="cp-field" for="jazzGrade">Contrainte<select id="jazzGrade">'+C.GRADES.map((g,i)=>opt(i,g.label)).join('')+'</select></label></div><p class="muted" id="jazzInstruction"></p>'+
-   '<div class="jazz-chords"><div><small>Accord actuel</small><strong id="jazzCurrent">—</strong><span id="jazzRole"></span></div><div><small>Accord suivant</small><strong id="jazzNext">—</strong><span id="jazzPosition"></span></div></div><div class="jazz-grid" id="jazzMeasures"></div>'+
+   '<label class="cp-field" id="jazzPairWrap" hidden>Deux accords à enchaîner<select id="jazzPair"></select></label><div class="jazz-chords"><div><small>Accord actuel</small><strong id="jazzCurrent">—</strong><span id="jazzRole"></span></div><div><small>Accord suivant</small><strong id="jazzNext">—</strong><span id="jazzPosition"></span></div></div><div class="jazz-grid" id="jazzMeasures"></div>'+
    '<div class="jazz-neck" id="jazzNeck"></div><p id="jazzLegend" class="muted">Vert : fondamentale · orange : tierce / septième · bleu : autre note d’accord · gris : gamme · violet : approche</p><div id="jazzExplain" class="jazz-explain" role="status">Choisis une note pour comprendre sa fonction.</div>'+
    '<div class="cp-fields"><label class="cp-field" for="jazzFirst">Boucle de mesure<input id="jazzFirst" type="number" step="1" min="1" value="1"></label><label class="cp-field" for="jazzLast">à mesure<input id="jazzLast" type="number" step="1" min="1" value="1"></label></div><div class="jazz-checks"><label><input id="jazzClick" type="checkbox" checked> Clic</label><label><input id="jazzBass" type="checkbox" checked> Basse two feel</label><label><input id="jazzPad" type="checkbox" checked> Accords</label><label><input id="jazzAlternate" type="checkbox"> Un tour écoute / un tour jeu</label></div>'+
    '<div class="study-actions"><button class="secondary" type="button" id="jazzPrev">← Accord</button><button class="primary" type="button" id="jazzStart">Démarrer</button><button class="secondary" type="button" id="jazzForward">Accord →</button></div><p id="jazzStatus" class="muted" role="status"></p><button type="button" class="secondary" id="jazzReport" disabled>Reporter le travail au bilan</button><p class="muted">Un décompte, puis la grille fournie. L’écoute et la pratique ne constituent pas une mesure automatique de ta maîtrise.</p></section>';
@@ -4226,11 +4266,11 @@ const JazzUI=(()=>{
  }
  function accomp(audio,when,p,c){
   if(p.isCount||!p.main)return;
-  const n=p.bar*c.beats+Math.floor(p.inside/c.div),index=n%seq.length,row=seq[index],a=row.accord,listen= !c.alternate||Math.floor(n/seq.length)%2===0;
+  const index=c.fragment.parts[p.part].index+p.inside-c.fragment.parts[p.part].from,row=seq[index],a=row.accord,listen= !c.alternate||p.turn%2===0;
   if(!listen)return;
   const beat=60/c.bpm;
-  if(c.bass&&(row.beat===0||row.beat===Math.floor(c.beats/2))){
-   const pc=row.beat===0?a.bass:(a.iv.includes(7)?(a.pc+7)%12:a.bass);
+  if(c.bass&&(index===0||row.beat===0||row.beat===Math.floor(c.beats/2))){
+   const pc=index===0||row.beat===0?a.bass:(a.iv.includes(7)?(a.pc+7)%12:a.bass);
    tone(audio,when,36+pc,beat*.68,.12,'triangle');
   }
   if(c.pad&&(index===0||row.beat===0||a!==seq[index-1]?.accord)){
@@ -4245,13 +4285,23 @@ const JazzUI=(()=>{
   if(el('jazzStart'))el('jazzStart').textContent='Démarrer';if(el('jazzReport'))el('jazzReport').disabled=!lastRun;set('jazzStatus',reason+(elapsed?' '+elapsed+' s au chrono.':''));
   lock(false);if(panel?.isConnected)render();
  }
- function lock(on){for(const id of ['jazzGrid','jazzMeter','jazzBpm','jazzTonic','jazzMode','jazzApply','jazzSave','jazzExercise','jazzInstrument','jazzGrade','jazzFirst','jazzLast','jazzPrev','jazzForward','jazzClick','jazzBass','jazzPad','jazzAlternate']){const e=el(id);if(e)e.disabled=on;}}
+ function lock(on){for(const id of ['jazzPair','jazzGrid','jazzMeter','jazzBpm','jazzTonic','jazzMode','jazzApply','jazzSave','jazzExercise','jazzInstrument','jazzGrade','jazzFirst','jazzLast','jazzPrev','jazzForward','jazzClick','jazzBass','jazzPad','jazzAlternate']){const e=el(id);if(e)e.disabled=on;}}
  function dimensions(){
   const first=Number(el('jazzFirst').value),last=Number(el('jazzLast').value);
   return {first,last};
  }
  function reslice(){
-  const x=settings(),{first,last}=dimensions();seq=C.timeline(parsed,x.meter,first,last);position=0;
+  const x=settings(),{first,last}=dimensions(),all=C.timeline(parsed,x.meter,first,last);
+  const pair=el('jazzPair'),limited=context.b.skillId==='fm.jazz.passage';
+  el('jazzPairWrap').hidden=!limited;
+  if(limited){
+   const starts=Fragments.pairStarts(all),choice=pair.selectedIndex;
+   pair.replaceChildren(...starts.slice(0,-1).map((i,j)=>new Option('M. '+all[i].bar+' · temps '+(all[i].beat+1)+' · '+all[i].accord.sym+' → '+all[starts[j+1]].accord.sym,j)));
+   pair.selectedIndex=Math.max(0,Math.min(choice,pair.options.length-1));
+   seq=Fragments.pair(all,pair.selectedIndex);
+  }else seq=all;
+  position=0;lastMeasuresKey='';
+  if(limited&&!seq.length){set('jazzStatus','Choisis au moins deux accords différents dans la grille.');el('jazzStart').disabled=true;render();return;}
   if(!seq.length){set('jazzStatus','Limites invalides. Choisis des mesures comprises dans la grille.');el('jazzStart').disabled=true;}else{el('jazzStart').disabled=false;set('jazzStatus','Prêt.');}
   render();
  }
@@ -4260,7 +4310,7 @@ const JazzUI=(()=>{
   if(r.erreur||!C.val(x)){parsed=null;seq=[];position=0;set('jazzGridStatus',r.erreur??'Tempo ou tonalité invalide.');el('jazzStart').disabled=true;render();return false;}
   parsed=r;el('jazzFirst').max=el('jazzLast').max=String(r.mesures.length);el('jazzFirst').value='1';el('jazzLast').value=String(r.mesures.length);
   set('jazzUnit','('+C.METERS[x.meter][1]+')');set('jazzGridStatus',r.mesures.length+' mesure(s) chargée(s).');
-  reslice();
+  el('jazzPair').replaceChildren();reslice();
   if(save&&context?.match){
    // Store private user-entered harmony on the actual piece or passage, never in the published source.
    const target=context.match.part??context.match.piece,previous=target.jazzGrid;
@@ -4291,7 +4341,7 @@ const JazzUI=(()=>{
  function render(){
   const a=current(),b=upcoming(),row=seq[position];set('jazzCurrent',a?.sym??'—');set('jazzNext',b?.sym??'—');set('jazzPosition',row?'Mesure '+row.bar+' · temps '+(row.beat+1):'');
   const x=settings();set('jazzRole',a&&x.tonic!==null?'Fondamentale à '+((a.pc-x.tonic+12)%12)+' demi-ton(s) du centre choisi':'');
-  const key=parsed?x.grid+'|'+x.meter+'|'+row?.bar+'|'+!!run:'';if(parsed&&lastMeasuresKey!==key){lastMeasuresKey=key;el('jazzMeasures').innerHTML=parsed.mesures.map((m,i)=>'<button type="button" class="secondary jazz-measure '+(row?.bar===i+1?'jazz-now':'')+'" data-jazz-bar="'+(i+1)+'" '+(run?'disabled':'')+'><small>'+esc(parsed.sections[i])+' · '+(i+1)+'</small><b>'+esc(m.map(y=>y.sym).filter((v,j,arr)=>j===0||arr[j-1]!==v).join(' / '))+'</b></button>').join('');}
+  const key=parsed?x.grid+'|'+x.meter+'|'+row?.bar+'|'+!!run:'';if(parsed&&lastMeasuresKey!==key){lastMeasuresKey=key;el('jazzMeasures').innerHTML=parsed.mesures.map((_,i)=>seq.filter(r=>r.bar===i+1).map(r=>r.accord)).map((m,i)=>!m.length?'':'<button type="button" class="secondary jazz-measure '+(row?.bar===i+1?'jazz-now':'')+'" data-jazz-bar="'+(i+1)+'" '+(run?'disabled':'')+'><small>'+esc(parsed.sections[i])+' · '+(i+1)+'</small><b>'+esc(m.map(y=>y.sym).filter((v,j,arr)=>j===0||arr[j-1]!==v).join(' / '))+'</b></button>').join('');}
   else if(!parsed){lastMeasuresKey='';el('jazzMeasures').innerHTML='';}
   if(!a){selected=null;el('jazzExplain').textContent='Choisis une note pour comprendre sa fonction.';}neck();
  }
@@ -4303,8 +4353,10 @@ const JazzUI=(()=>{
   const x=settings();if(!C.val(x)){set('jazzStatus','Applique d’abord les réglages valides.');return;}
   const limits=dimensions(),beats=C.METERS[x.meter][0],bass=el('jazzBass').checked,pad=el('jazzPad').checked,click=el('jazzClick').checked,alternate=el('jazzAlternate').checked;
   const c={...limits,bpm:x.bpm,meter:x.meter,beats,div:1,mode:click||bass||pad?'beats':'visual',click,bass,pad,alternate,limit:0,countIn:1,startAt:null,grade:Number(el('jazzGrade').value),instrument:el('jazzInstrument').value};
-  MetroUI.stop();ChantMemoryUI.stop();run=c;position=0;lock(true);Practice.begin();el('jazzStart').textContent='Arrêter';set('jazzStatus','Décompte d’une mesure.');
-  try{await PulseClock.start(c,{schedule:(audio,when,p)=>{if(run===c)accomp(audio,when,p,c);},step:p=>{if(run!==c)return;Practice.step(p,c);if(p.isCount){set('jazzStatus','Décompte · temps '+(p.inside+1));return;}const n=p.bar*c.beats+p.inside;position=n%seq.length;render();set('jazzStatus','Tour '+(Math.floor(n/seq.length)+1)+(c.alternate?(Math.floor(n/seq.length)%2===0?' · j’écoute':' · je joue, sans accompagnement'):'')+' · mesure '+seq[position].bar);},end:r=>{if(run===c){closeRun(r);render();}}});}
+  c.first=seq[0].bar;c.last=seq.at(-1).bar;c.limit=remaining(timerState(activeIndex));
+  Fragments.configure(c,Fragments.rows(seq));
+  MetroUI.stop();ChantMemoryUI.stop();run=c;position=0;lock(true);Practice.begin();el('jazzStart').textContent='Arrêter';set('jazzStatus','Décompte avant le premier accord.');
+  try{await PulseClock.start(c,{schedule:(audio,when,p)=>{if(run===c)accomp(audio,when,p,c);},step:p=>{if(run!==c)return;Practice.step(p,c);if(p.isCount){set('jazzStatus','Décompte · temps '+(p.inside+1));return;}position=c.fragment.parts[p.part].index+p.inside-c.fragment.parts[p.part].from;render();set('jazzStatus','Tour '+(p.turn+1)+(c.alternate?(p.turn%2===0?' · j’écoute':' · je joue, sans accompagnement'):'')+' · mesure '+seq[position].bar);},end:r=>{if(run===c){closeRun(r);render();}}});}
   catch(e){if(run===c){closeRun('Son indisponible : désactive les pistes pour le mode visuel.');render();}}
  }
  function report(){
@@ -4322,7 +4374,7 @@ const JazzUI=(()=>{
   if(el('jazzRep'))el('jazzRep').onclick=()=>{$('workDialog').close();$('repFilter').value='jazz';$('repOpen').click();};
   el('jazzApply').onclick=()=>apply();if(el('jazzSave'))el('jazzSave').onclick=()=>apply(true);if(el('jazzExercise'))el('jazzExercise').onclick=()=>{load(C.TRAINING);apply();};
   for(const id of ['jazzGrid','jazzMeter','jazzTonic','jazzMode','jazzBpm'])el(id).oninput=()=>{closeRun();parsed=null;seq=[];position=0;el('jazzStart').disabled=true;set('jazzGridStatus','Réglages modifiés : applique la grille avant de jouer.');render();};
-  el('jazzFirst').onchange=reslice;el('jazzLast').onchange=reslice;el('jazzInstrument').onchange=neck;el('jazzGrade').onchange=neck;
+  el('jazzPair').onchange=reslice;el('jazzFirst').onchange=reslice;el('jazzLast').onchange=reslice;el('jazzInstrument').onchange=neck;el('jazzGrade').onchange=neck;
   el('jazzPrev').onclick=()=>move(-1);el('jazzForward').onclick=()=>move(1);el('jazzStart').onclick=start;el('jazzReport').onclick=report;
   el('jazzNeck').onclick=e=>{const q=e.target.closest('[data-jazz-pc]');if(q)explain(Number(q.dataset.jazzPc));};
   el('jazzMeasures').onclick=e=>{const q=e.target.closest('[data-jazz-bar]');if(!q||run)return;const i=seq.findIndex(x=>x.bar===Number(q.dataset.jazzBar));if(i>=0){position=i;render();}};
@@ -4540,13 +4592,14 @@ const CompingUI=(()=>{
   if(!view)return;
   dom('cpOrigin').textContent=(r.piece?.title||'Exercice libre')+(r.part?' · '+r.part.label:'')+(duo?(duo.free?' · exemple libre, accords de la fiche non identifiés':' · exercice avec les accords de la fiche'):'');
   dom('cpMeterLabel').textContent=meter()+' · '+(tempo()||'—')+' BPM';
+  dom('cpDuration').parentElement.hidden=!!duo;
   if(!duo){view.hidden=true;return;}
   view.hidden=false;
   const [a,b]=duo;
   el('workTitle').textContent=a+' → '+b+' → '+a;
   const target=el('workContent').querySelector('.criterion');if(target)target.hidden=true;
   dom('cpHow').textContent=(currentPattern==='pulse'?'Gratte vers le bas à chaque temps. ':'Joue le motif affiché. ')+'Compte jusqu’à '+q.beats+' sur '+a+', puis autant sur '+b+'. Reviens sur '+a+' au 1 suivant.';
-  dom('cpTask').textContent='Réussis 3 allers-retours sans ralentir.'+(context.b.skillId==='ga.accords.barres'?' Relâche la main entre les séries.':context.b.skillId==='ga.accords.septiemes'?' Nomme la fondamentale et la qualité de chaque accord.':context.b.skillId==='ga.accords.renversements'?' Nomme la basse et la fondamentale.':'');
+  dom('cpTask').textContent='Fais 3 allers-retours. Termine sur le premier temps de '+a+'.'+(context.b.skillId==='ga.accords.barres'?' Relâche la main entre les séries.':context.b.skillId==='ga.accords.septiemes'?' Nomme la fondamentale et la qualité de chaque accord.':context.b.skillId==='ga.accords.renversements'?' Nomme la basse et la fondamentale.':'');
   dom('cpHands').innerHTML=duo.map((n,i)=>'<button type="button" class="cp-hand" id="cpHand'+i+'"><small></small><strong>'+esc(n)+'</strong>'+Duo.diagram(n,duo[1-i])+'<span>Depuis la corde '+(Duo.shapes[n][0].search(/[^x]/)<0?6:6-Duo.shapes[n][0].search(/[^x]/))+'</span></button>').join('');
   for(let i=0;i<2;i++)dom('cpHand'+i).onclick=()=>{if(!run)point(i);};
   dom('cpPulse').innerHTML=Array.from({length:q.beats},(_,i)=>'<span>'+(i+1)+' '+cells.slice(i*q.div,(i+1)*q.div).map(v=>v==='.'?'':C.GESTURES[v].mark).join('')+'</span>').join('');
@@ -4555,6 +4608,7 @@ const CompingUI=(()=>{
  function point(i,beat=-1){
   if(!duo)return;
   side=i;
+  for(const beat of dom('cpPulse').children)beat.hidden=false;
   for(let j=0;j<2;j++){
    const x=dom('cpHand'+j);
    x.setAttribute('aria-pressed',String(i===j));x.querySelector('small').textContent=i===j?'À jouer':'Ensuite';
@@ -4599,6 +4653,12 @@ const CompingUI=(()=>{
  function setTime(sec){const x=dom('cpTime');if(x)x.textContent=fmt(Math.max(0,Math.ceil(sec)));}
  function statusPosition(x){const e=dom('cpPosition');if(e)e.textContent=x;}
  function lock(on){for(const id of ['cpPair','cpSong','cpPart','cpMeter','cpTempo','cpPattern','cpClick','cpDuration','cpAnalyze']){const x=dom(id);if(x)x.disabled=on;}if(panel)panel.querySelectorAll('[data-cp-cell]').forEach(x=>x.disabled=on);}
+ function patternFragment(q){
+  // Trois allers-retours, avec l'attaque de retour sur le premier accord.
+  const parts=Array.from({length:duo?6:1},(_,i)=>({from:0,to:q.beats,index:i}));
+  if(duo)parts.push({from:0,to:1,index:6});
+  return Fragments.make(parts,duo?1:0);
+ }
  function currentLabel(){return (duo?duo.join(' → ')+' · ':'')+(C.patterns(meter()).find(p=>p.id===currentPattern)?.name??'Motif personnalisé');}
  function draw(){
   const m=meter(),q=C.METERS[m],x=dom('cpGrid');if(!x)return;
@@ -4635,8 +4695,8 @@ const CompingUI=(()=>{
   if(!run)return;const r=run;let elapsed=0;
   if(r.startAt!==null)elapsed=Math.max(0,(performance.now()-r.startAt)/1000);
   if(r.limit>0)elapsed=Math.min(elapsed,r.limit);
-  const seconds=Math.floor(elapsed);
-  if(report&&seconds>0){played+=seconds;lastCompleted=snapshot(r,seconds);}
+  const seconds=Math.round(elapsed*10)/10;
+  if(report&&seconds>0){played=Math.round((played+seconds)*10)/10;lastCompleted=snapshot(r,seconds);}
   silence();run=null;lock(false);clearHighlight();if(duo)point(0);Practice.stopped();if(dom('cpStart'))dom('cpStart').textContent='Démarrer';setTime(duration()||0);statusPosition('Prêt · 1 mesure de décompte');
   setStatus(seconds>0?reason+' '+seconds+' s au chrono.':reason);
   if(report&&seconds>0)writeDraft(reason);
@@ -4647,15 +4707,22 @@ const CompingUI=(()=>{
   if(cells.every(g=>g==='.')){setStatus('Ajoute au moins une attaque au motif.');return;}
   const measure=meter(),q=C.METERS[measure],r=selected(),limit=duration(),mode=dom('cpClick').value;
   const cfg={measure,bpm,unit:q.unit,pattern:currentLabel(),title:r.piece?.title??'Exercice technique libre',part:r.part?.label??'',limit,mode,beats:q.beats,div:q.div,countIn:1,startAt:null};
-  const left=remaining(timerState(activeIndex));cfg.limit=Math.min(left,limit||left);
+  const left=remaining(timerState(activeIndex));cfg.limit=Math.min(left,duo?left:limit||left);
   if(duo){point(0);dom('cpSettings').open=false;}
+  Fragments.configure(cfg,patternFragment(q));
   run=cfg;lock(true);Practice.begin();dom('cpStart').textContent='Arrêter';setStatus('Décompte d’une mesure, puis joue le motif.');
   try{
    await PulseClock.start(cfg,{
     step:p=>{if(run!==cfg)return;Practice.step(p,cfg);clearHighlight();
-     if(duo&&!p.isCount&&p.inside%cfg.div===0)point(p.bar%2,p.inside/cfg.div);if(p.isCount)statusPosition('Décompte · temps '+(Math.floor(p.inside/cfg.div)+1));else{el('cpCell'+p.inside)?.classList.add('cp-current');statusPosition(duo?'Aller-retour '+(1+Math.floor(p.bar/2))+' · '+duo[p.bar%2]+(p.inside>=(cfg.beats-1)*cfg.div?' → prépare '+duo[1-p.bar%2]:''):'Mesure '+(p.bar+1)+' · temps '+(Math.floor(p.inside/cfg.div)+1));}},
+     if(duo&&!p.isCount&&p.inside%cfg.div===0){
+      point(p.bar%2,p.inside/cfg.div);
+      if(p.part===6){
+       [...dom('cpPulse').children].forEach((e,i)=>e.hidden=i>0);
+       dom('cpMove').textContent='Retour sur '+duo[0]+' · termine sur ce temps.';
+      }
+     }if(p.isCount)statusPosition('Décompte · temps '+(Math.floor(p.inside/cfg.div)+1));else{el('cpCell'+p.inside)?.classList.add('cp-current');statusPosition(duo?p.part===6?'Retour final · '+duo[0]:'Aller-retour '+(1+Math.floor(p.bar/2))+' · '+duo[p.bar%2]+(p.inside>=(cfg.beats-1)*cfg.div?' → prépare '+duo[1-p.bar%2]:''):'Mesure '+(p.bar+1)+' · temps '+(Math.floor(p.inside/cfg.div)+1));}},
     elapsed:elapsed=>{if(run===cfg)setTime(cfg.limit>0?cfg.limit-elapsed:elapsed);},
-    end:reason=>{if(run===cfg)stop(reason);}
+    end:reason=>{if(run===cfg)stop(duo&&cfg.series===cfg.limit&&reason==='Durée terminée.'?'3 allers-retours terminés.':reason);}
    });
   }catch(e){if(run===cfg)stop('Son non disponible : réessaie en mode visuel.',false);}
  }
@@ -4671,9 +4738,9 @@ const CompingUI=(()=>{
   setStatus(reason+' '+n.seconds+' s · bilan prérempli. Termine l’autoévaluation et enregistre le résultat.');
  }
  function analyze(){
-  if(!context)return;const bpm=tempo(),attacks=C.attacks(meter(),cells,2);if(!bpm||bpm<35||bpm>200||attacks.length<2){setStatus('Pour l’analyse, utilise 35–200 BPM et au moins deux attaques.');return;}
+  if(!context)return;const bpm=tempo(),plan=patternFragment(C.METERS[meter()]),hits=C.attacks(meter(),cells,1),attacks=plan.parts.flatMap(p=>hits.filter(t=>t<p.to).map(t=>p.offset+t));if(attacks.length>64){setStatus('Plus de 64 attaques dans la série. Simplifie le motif pour l’analyse.');return;}if(!bpm||bpm<35||bpm>200||attacks.length<2){setStatus('Pour l’analyse, utilise 35–200 BPM et au moins deux attaques.');return;}
   if(run)stop('Entraînement arrêté.');
-  const q=C.METERS[meter()],r=selected(),b={...context.b,label:context.b.label+' — '+(r.piece?.title??'Motif libre')+' · '+meter()+' ('+q.unit+'), 2 mesures'};
+  const q=C.METERS[meter()],r=selected(),b={...context.b,label:context.b.label+' — '+(r.piece?.title??'Motif libre')+' · '+meter()+' ('+q.unit+') · '+(duo?'3 allers-retours et retour final':'1 mesure')};
   AudioLab.open(b,{instrument:'percussion',mode:'rhythm',beats:attacks.join(' '),bpm});
  }
  function mount(b,match,draft){
@@ -4712,7 +4779,7 @@ const PWA=(()=>{
   el('pwaManual').hidden=standalone();
   el('pwaUpdate').hidden=!waiting;
   el('pwaCheck').disabled=!registration;
-  el('pwaUpdateInfo').textContent=waiting?'Nouvelle version prête. Termine ta séance avant de l’appliquer.':'Version 16.7 · les mises à jour sont vérifiées à l’ouverture.';
+  el('pwaUpdateInfo').textContent=waiting?'Nouvelle version prête. Termine ta séance avant de l’appliquer.':'Version 16.8 · les mises à jour sont vérifiées à l’ouverture.';
  }
  function open(){if(el('moreDialog').open)el('moreDialog').close();if(!D.open)D.showModal();render();}
  el('pwaOpen').onclick=open;

@@ -1,3 +1,96 @@
+// Bornes inclusives au départ, exclusives à la fin. Les durées communes sont en pulsations.
+const Fragments=(()=>{
+ const eps=1e-6,round=x=>Math.round(x*1e8)/1e8;
+ function make(parts,repeats=0){
+  if(!parts.length||!Number.isInteger(repeats)||repeats<0)throw Error('Fragment vide ou répétitions invalides.');
+  let length=0;
+  parts=parts.map(p=>{
+   if(!(p.to>p.from+eps&&p.from>=0&&Number.isFinite(p.to)))throw Error('Limites du fragment invalides.');
+   const part={...p,offset:round(length)};length+=p.to-p.from;return part;
+  });
+  return {parts,length:round(length),repeats};
+ }
+ function unit(m){return m.beatType===8&&m.beats%3===0?1.5:4/m.beatType;}
+ function score(ms,a,b,start=0,end=ms[b]?.length,repeats=0){
+  const spans=[];
+  for(let i=a;i<=b;i++){
+   const m=ms[i],u=unit(m),left=i===a?start:0,right=i===b?end:m.length;
+   if(left<0||right>m.length+eps||right<=left)throw Error('Limites hors de la partition.');
+   const events=m.events.filter(e=>e.start<right-eps&&e.start+e.duration>left+eps).map(e=>{
+    const t=Math.max(left,e.start);
+    const duration=Math.min(right,e.start+e.duration)-t;
+    const clipped=duration<e.duration-eps;
+    const shape=clipped&&[[4,'whole'],[3,'half',1],[2,'half'],[1.5,'quarter',1],[1,'quarter'],[.75,'eighth',1],[.5,'eighth'],[.25,'16th'],[.125,'32nd']].find(([d])=>Math.abs(d-duration)<eps);
+    return {...e,...(shape?{type:shape[1],dots:shape[2]||0,tuplet:null}:{}),start:round(t-left),duration,tieStop:e.tieStop||e.start<left-eps};
+   });
+   spans.push({index:i,number:m.number,from:left/u,to:right/u,unit:u,view:{...m,length:right-left,events}});
+  }
+  const f=make(spans,repeats);
+  f.steps=f.parts.flatMap(p=>[...new Set([0,...p.view.events.map(e=>e.start)])].sort((a,b)=>a-b).map(t=>({
+   index:p.index,at:p.from*p.unit+t,beat:round(p.offset+t/p.unit),events:p.view.events.filter(e=>Math.abs(e.start-t)<eps&&e.pitch&&!e.tieStop)
+  })));
+  return f;
+ }
+ function rows(seq,repeats=0){
+  const parts=[];
+  seq.forEach((r,i)=>{
+   const p=parts.at(-1);
+   if(p&&p.number===r.bar&&p.to===r.beat)p.to++;
+   else parts.push({index:i,number:r.bar,from:r.beat,to:r.beat+1});
+  });
+  return make(parts,repeats);
+ }
+ function pairStarts(seq){
+  return seq.flatMap((r,i)=>!i||r.accord.sym!==seq[i-1].accord.sym?[i]:[]);
+ }
+ function pair(seq,i){
+  const starts=pairStarts(seq);
+  return i>=0&&i+1<starts.length?seq.slice(starts[i],starts[i+2]??seq.length):[];
+ }
+ function attacks(f){
+  const hits=f.steps.filter(s=>s.events.length).map(s=>s.beat);
+  if(hits.length*(f.repeats||1)>64)return [];
+  return Array.from({length:f.repeats||1},(_,i)=>hits.map(t=>round(t+i*f.length))).flat();
+ }
+ // Chaque clic conserve son numéro de temps et son accent dans la mesure source.
+ function grid(f,div){
+  const out=[];
+  f.parts.forEach((p,k)=>{
+   const points=[p.from];
+   for(let j=Math.floor(p.from*div)+1;j/div<p.to-eps;j++)if(j/div>p.from+eps)points.push(j/div);
+   for(const at of points){
+    const x=at*div,inside=Math.floor(x+eps);
+    out.push({time:round(p.offset+at-p.from),inside,part:k,main:Math.abs(at-Math.round(at))<eps,accent:at===0,onGrid:Math.abs(x-Math.round(x))<eps});
+   }
+  });
+  return out;
+ }
+ function configure(c,f){
+  c.fragment=f;
+  if(f.repeats){c.series=f.length*f.repeats*60/c.bpm;c.limit=c.limit?Math.min(c.limit,c.series):c.series;}
+  return c;
+ }
+ function schedule(c){
+  const f=c.fragment,div=c.div,cycle=grid(f,div);
+  const lead=c.countIn?(f.parts[0].from||c.beats):0;
+  const before=lead?grid(make([{from:0,to:lead}]),div):[];
+  function event(n){
+   const isCount=n<before.length,j=n-before.length,turn=isCount?-1:Math.floor(j/cycle.length);
+   const p=isCount?before[n]:cycle[j%cycle.length],bar=isCount?-1:turn*f.parts.length+p.part;
+   return {...p,isCount,bar,turn,time:isCount?p.time:lead+turn*f.length+p.time,
+    audible:c.mode!=='visual'&&(isCount||c.mode!=='gap'||bar%4<2)&&(p.main||c.mode==='sub'||isCount||p.time===0)};
+  }
+  function index(t){
+   if(t<0)return -1;
+   const pre=t<lead,turn=pre?0:Math.floor((t-lead)/f.length),phase=pre?t:t-lead-turn*f.length,list=pre?before:cycle;
+   let lo=0,hi=list.length;
+   while(lo<hi){const m=(lo+hi)>>1;if(list[m].time<=phase+eps)lo=m+1;else hi=m;}
+   return (pre?0:before.length+turn*cycle.length)+lo-1;
+  }
+  return {lead,event,index};
+ }
+ return {unit,score,make,rows,pairStarts,pair,grid,configure,schedule,attacks};
+})();
 // Données de jeu déjà publiques du carnet Andantino-jeu (ANDA, édition Mutopia).
 const Practice=(()=>{
 const bars=[[[0,18,57,"b"],[2,2,69,"a"],[4,2,73,"a"],[6,6,78,"c"],[8,2,69,"a"],[10,2,73,"a"],[12,6,76,"c"],[14,2,69,"a"],[16,2,73,"a"],[18,6,57,"b"],[20,2,69,"a"],[22,2,73,"a"]],[[0,18,56,"b"],[2,2,71,"a"],[4,2,74,"a"],[6,6,78,"c"],[8,2,71,"a"],[10,2,74,"a"],[12,6,76,"c"],[14,2,71,"a"],[16,2,74,"a"],[18,6,56,"b"],[20,2,71,"a"],[22,2,74,"a"]],[[0,18,52,"b"],[2,2,71,"a"],[4,2,74,"a"],[6,6,81,"c"],[8,2,71,"a"],[10,2,74,"a"],[12,6,80,"c"],[14,2,71,"a"],[16,2,74,"a"],[18,6,52,"b"],[20,2,71,"a"],[22,2,74,"a"]],[[0,18,57,"b"],[2,2,73,"a"],[4,2,76,"a"],[6,6,83,"c"],[8,2,73,"a"],[10,2,76,"a"],[12,6,81,"c"],[14,2,73,"a"],[16,2,76,"a"],[18,6,57,"b"],[20,2,73,"a"],[22,2,76,"a"]],[[0,18,57,"b"],[2,2,69,"a"],[4,2,73,"a"],[6,6,80,"c"],[8,2,69,"a"],[10,2,73,"a"],[12,6,78,"c"],[14,2,69,"a"],[16,2,73,"a"],[18,6,57,"b"],[20,2,69,"a"],[22,2,73,"a"]],[[0,18,58,"b"],[2,2,67,"a"],[4,2,73,"a"],[6,6,78,"c"],[8,2,67,"a"],[10,2,73,"a"],[12,6,76,"c"],[14,2,67,"a"],[16,2,73,"a"],[18,6,58,"b"],[20,2,67,"a"],[22,2,73,"a"]],[[0,12,59,"b"],[2,2,66,"a"],[4,2,69,"a"],[6,6,76,"c"],[8,2,66,"a"],[10,2,69,"a"],[12,12,59,"b"],[14,2,66,"a"],[16,2,69,"a"],[18,6,75,"c"],[20,2,66,"a"],[22,2,69,"a"]],[[0,18,52,"b"],[2,2,68,"a"],[4,2,71,"a"],[6,2,76,"c"],[8,2,68,"a"],[10,2,71,"a"],[12,6,64,"c"]],[[0,18,52,"b"],[2,2,68,"a"],[4,2,71,"a"],[6,6,78,"c"],[8,2,68,"a"],[10,2,71,"a"],[12,6,76,"c"],[14,2,68,"a"],[16,2,71,"a"],[18,6,64,"b"],[20,2,68,"a"],[22,2,71,"a"]],[[0,18,52,"b"],[2,2,69,"a"],[4,2,73,"a"],[6,6,80,"c"],[8,2,69,"a"],[10,2,73,"a"],[12,6,78,"c"],[14,2,69,"a"],[16,2,73,"a"],[18,6,64,"b"],[20,2,69,"a"],[22,2,73,"a"]],[[0,18,52,"b"],[2,2,70,"a"],[4,2,73,"a"],[6,6,79,"c"],[8,2,70,"a"],[10,2,73,"a"],[12,6,78,"c"],[14,2,70,"a"],[16,2,73,"a"],[18,6,64,"b"],[20,2,70,"a"],[22,2,73,"a"]],[[0,18,52,"b"],[2,2,71,"a"],[4,2,74,"a"],[6,6,81,"c"],[8,2,71,"a"],[10,2,74,"a"],[12,6,80,"c"],[14,2,71,"a"],[16,2,74,"a"],[18,6,64,"b"],[20,2,71,"a"],[22,2,74,"a"]],[[0,18,65,"b"],[2,2,71,"a"],[4,2,74,"a"],[6,6,81,"c"],[8,2,71,"a"],[10,2,74,"a"],[12,6,80,"c"],[14,2,71,"a"],[16,2,74,"a"],[18,6,65,"b"],[20,2,71,"a"],[22,2,74,"a"]],[[0,12,66,"b"],[2,2,69,"a"],[4,2,73,"a"],[6,6,81,"c"],[8,2,69,"a"],[10,2,73,"a"],[12,12,66,"b"],[14,2,69,"a"],[16,2,73,"a"],[18,6,81,"c"],[20,2,69,"a"],[22,2,73,"a"]],[[0,12,62,"b"],[2,2,74,"a"],[4,2,78,"a"],[6,6,83,"c"],[8,2,74,"a"],[10,2,78,"a"],[12,12,62,"b"],[14,2,74,"a"],[16,2,78,"a"],[18,6,84,"c"],[20,2,74,"a"],[22,2,78,"a"]],[[0,18,61,"b"],[2,2,77,"a"],[4,2,80,"a"],[6,6,85,"c"],[8,2,77,"a"],[10,2,80,"a"],[12,3,73,"c"],[15,3,74,"c"],[18,3,71,"c"],[21,3,76,"c"]],[[0,18,57,"b"],[2,2,69,"a"],[4,2,73,"a"],[6,6,78,"c"],[8,2,69,"a"],[10,2,73,"a"],[12,6,76,"c"],[14,2,69,"a"],[16,2,73,"a"],[18,6,57,"b"],[20,2,69,"a"],[22,2,73,"a"]],[[0,18,57,"b"],[2,2,71,"a"],[4,2,74,"a"],[6,6,81,"c"],[8,2,71,"a"],[10,2,74,"a"],[12,6,80,"c"],[14,2,71,"a"],[16,2,74,"a"],[18,6,57,"b"],[20,2,71,"a"],[22,2,74,"a"]],[[0,18,57,"b"],[2,2,68,"a"],[4,2,71,"a"],[6,6,78,"c"],[8,2,68,"a"],[10,2,71,"a"],[12,6,76,"c"],[14,2,68,"a"],[16,2,71,"a"],[18,6,57,"b"],[20,2,68,"a"],[22,2,71,"a"]],[[0,18,57,"b"],[2,2,73,"a"],[4,2,76,"a"],[6,6,83,"c"],[8,2,73,"a"],[10,2,76,"a"],[12,6,81,"c"],[14,2,73,"a"],[16,2,76,"a"],[18,6,69,"b"],[20,2,73,"a"],[22,2,76,"a"]],[[0,18,66,"b"],[2,2,73,"a"],[4,2,76,"a"],[6,6,83,"c"],[8,2,73,"a"],[10,2,76,"a"],[12,6,82,"c"],[14,2,73,"a"],[16,2,76,"a"],[18,6,66,"b"],[20,2,73,"a"],[22,2,76,"a"]],[[0,24,62,"b"],[2,2,74,"a"],[4,2,78,"a"],[6,6,85,"c"],[8,2,74,"a"],[10,2,78,"a"],[12,6,83,"c"],[14,2,74,"a"],[16,2,78,"a"],[18,6,86,"c"],[20,2,74,"a"],[22,2,78,"a"]],[[0,12,63,"b"],[2,2,69,"a"],[4,2,71,"a"],[6,6,77,"c"],[8,2,69,"a"],[10,2,71,"a"],[12,12,64,"b"],[14,2,68,"a"],[16,2,74,"a"],[18,6,76,"c"],[20,2,68,"a"],[22,2,74,"a"]],[[0,12,57,"b"],[2,2,73,"a"],[4,2,76,"a"],[6,6,81,"c"],[8,2,73,"a"],[10,2,76,"a"],[12,6,69,"c"]]];
@@ -121,43 +214,53 @@ function neck(events,inst,guide){
  }
  return s+'</svg>';
 }
-function transitionActive(){return !!current?.loop;}
-function transition(ms,i){
- const m=ms[i],next=ms[i+1];
- if(!m||!next||m.beats!==next.beats||m.beatType!==next.beatType)return null;
- const meter=m.beats+'/'+m.beatType;
- if(!['2/4','3/4','4/4','6/4','6/8','9/8','12/8'].includes(meter))return null;
- const unit=m.beatType===8?1.5:1,start=m.length-unit;
- if(start<0||next.length<unit)return null;
- const parts=[m,next].map((bar,k)=>{
-  const offset=k?0:start;
-  const events=bar.events.filter(e=>e.start<offset+unit-1e-6&&e.start+e.duration>offset+1e-6)
-   .map(e=>({...e,start:Math.max(0,e.start-offset),tieStop:e.tieStop||e.start<offset-1e-6,duration:Math.min(e.start+e.duration,offset+unit)-Math.max(offset,e.start)}));
-  return {...bar,length:unit,events};
- });
- const steps=parts.flatMap((part,k)=>[...new Set([0,...times(part)])].map(t=>({index:i+k,at:t+(k?0:start),beat:k+t/unit})));
- return {i,meter,unit,start,parts,steps};
+function fragment(){return current?.loop??null;}
+function audioTarget(){
+ const f=fragment(),z=current;
+ if(f&&!f.steps&&z.b.skillId.startsWith('bonus.')){
+  const bpm=+$('metroBpm').value;
+  if(bpm<35||bpm>200)return {error:'Analyse rythmique disponible entre 35 et 200 BPM.'};
+  const hits=Array.from({length:f.repeats||1},(_,i)=>Fragments.grid(f,1).map(p=>i*f.length+p.time)).flat();
+  if(hits.length<2)return {error:'Choisis au moins deux frappes pour mesurer le rythme.'};
+  return {label:f.label,opts:{mode:'rhythm',instrument:'percussion',bpm,beats:hits.join(' ')}};
+ }
+ if(!f?.steps)return null;
+ const bpm=+$('metroBpm').value;
+ const label=f.repeats?f.label:f.label.replace('en continu','1 tour');
+ const beats=Fragments.attacks(f);
+ const rhythm=beats.length>=2&&beats.at(-1)<=120&&bpm>=35&&bpm<=200;
+ const notes=f.steps.flatMap(s=>s.events.map(e=>e.pitch.midi-(z.inst==='fm'?0:12)));
+ const single=f.steps.every(s=>s.events.length<=1);
+ const pitches=Array.from({length:f.repeats||1},()=>notes).flat();
+ const pitched=single&&pitches.length&&pitches.length<=32&&pitches.every(m=>m>=24&&m<=87)&&!z.b.skillId.startsWith('fm.rythme');
+ if(!rhythm&&!pitched)return {error:'Pour analyser ce fragment, sélectionne 2 à 64 attaques entre 35 et 200 BPM ou une ligne de 1 à 32 notes.'};
+ const mode=rhythm&&(!pitched||z.inst==='guitare'||z.b.skillId.startsWith('fm.rythme'))?'rhythm':pitches.length===1?'note':'melody';
+ return {label:label+(mode==='rhythm'?' · rythme des attaques':' · justesse'),opts:{mode,bpm:rhythm?bpm:60,instrument:mode==='rhythm'?'percussion':z.inst==='contrebasse'?'bass':z.inst==='guitare'?'guitar':'voice',notes:pitched?pitches.map(AudioAnalysis.midiLabel).join(' '):'',beats:rhythm?beats.join(' '):''}};
 }
-function paintTransition(z,index,at,options){
- const {parts,i,start,unit}=z.loop;
- const k=index-i;
+function paintFragment(z,index,at,options){
+ const f=z.loop;
  const strip=document.createElement('div');
  strip.style.cssText='display:flex;gap:4px;align-items:stretch';
- parts.forEach((part,j)=>{
+ const both=f.parts.length===2&&f.length<=4;
+ for(const p of f.parts){
+  if(!both&&p.index!==index)continue;
   const cell=document.createElement('div');
-  cell.style.cssText='flex:1;min-width:0;text-align:center;border-radius:8px;padding:3px;background:'+(j===k?'#e4f2e7':'#f6f7f5');
-  const label=document.createElement('b');
-  label.textContent='M. '+part.number+' · temps '+(j?1:Math.round(start/unit)+1);
+  cell.style.cssText='flex:1;min-width:0;text-align:center;border-radius:8px;padding:3px;background:'+(p.index===index?'#e4f2e7':'#f6f7f5');
+  const label=document.createElement('b'),a=Math.floor(p.from+1e-6)+1,b=Math.ceil(p.to-1e-6);
+  label.textContent='M. '+p.number+' · temps '+a+(a===b?'':'–'+b);
   cell.append(label);
-  cell.insertAdjacentHTML('beforeend',Adaptive.renderMeasure(part,{...options,highlight:j===k?at-(j?0:start):null}));
+  if(p.view.events.some(e=>e.pitch&&e.tieStop&&e.start===0)){
+   const held=document.createElement('small');held.style.display='block';held.textContent='Note tenue à l’entrée · sans nouvelle attaque';cell.append(held);
+  }
+  cell.insertAdjacentHTML('beforeend',Adaptive.renderMeasure(p.view,{...options,highlight:p.index===index?at-p.from*p.unit:null}));
   strip.append(cell);
- });
+ }
  $('playStaff').replaceChildren(strip);
- $('playBar').textContent='Dernier temps → premier temps · × 3';
- const steps=z.loop.steps,pos=steps.findIndex(s=>s.index===index&&Math.abs(s.at-at)<1e-6);
- $('playMoment').textContent='Geste '+(pos+1)+'/'+steps.length;
+ $('playBar').textContent=f.label;
+ const pos=f.steps.findIndex(s=>s.index===index&&Math.abs(s.at-at)<1e-6);
+ $('playMoment').textContent='Geste '+(pos+1)+'/'+f.steps.length;
 }
-if(typeof document==='undefined')return {range,isStudy,transition,carcassi,neck,gesture,times,technique,fingerGuide};
+if(typeof document==='undefined')return {range,isStudy,carcassi,neck,gesture,times,technique,fingerGuide};
 let current;
 function pause(){
  const z=current;if(!z)return;
@@ -177,8 +280,8 @@ function paint(z,index,at){
   const next=steps?.[(steps.findIndex(s=>s.index===index&&Math.abs(s.at-at)<1e-6)+1)%steps.length];
   const dest=next?z.measures[next.index]:pos===list.length-1?z.measures[index+1<+$('playTo').value?index+1:+$('playFrom').value-1]:m;
   const nextAt=next?next.at:dest===m&&pos<list.length-1?list[pos+1]:times(dest)[0];
-  guide=fingerGuide(active,dest.events.filter(e=>e.start===nextAt&&!e.tieStop));
-  if(m.cue)guide[0]=m.cue;
+  guide=fingerGuide(active,dest.events.filter(e=>Math.abs(e.start-nextAt)<1e-6&&!e.tieStop));
+  if(m.cue&&(!z.loop||z.loop.parts.find(p=>p.index===index)?.from===0))guide[0]=m.cue;
  }
  z.at=at;
  $('playCue').textContent=guide?guide[0]:'';
@@ -187,36 +290,30 @@ function paint(z,index,at){
  
  $('playBar').textContent='Mesure '+m.number+' · '+(index+1)+'/'+z.measures.length;
  const options={instrument:z.inst,showTab:str&&$('playTab').checked,showNames:false,showFingers:false,rhythm:false,highlight:at};
- if(z.loop)paintTransition(z,index,at,options);else $('playStaff').innerHTML=Adaptive.renderMeasure(m,options);
+ if(z.loop)paintFragment(z,index,at,options);else $('playStaff').innerHTML=Adaptive.renderMeasure(m,options);
  $('playNeck').innerHTML=str?neck(active,z.inst,guide):'';
  $('playNotes').textContent=active.map(e=>Adaptive.noteName(e.pitch)+(str&&e.placement?' · corde '+e.placement.string+' '+(e.placement.fret?(z.inst==='guitare'?'case ':'+ ')+e.placement.fret:'à vide'):'')).join('  /  ')||'Silence';
  z.index=index;
 }
 function step(p,c){
  const z=current;if(!z||!z.playing||p.isCount)return;
- if(z.pending){z.pending=false;z.t.ends=Date.now()+z.t.remaining*1000;save();updateClock();}
+ if(z.pending){z.pending=false;z.t.ends=Date.now()+z.t.remaining*1000-Math.max(0,performance.now()-c.startAt);save();updateClock();}
  }
 function elapsed(seconds,c){
  const z=current;if(!z?.playing||!z.measures.length||z.pending)return;
  const beat=seconds*c.bpm/60;
- if(z.loop){
-  const phase=beat%2;
-  const s=z.loop.steps.filter(s=>s.beat<=phase+1e-6).pop();
-  if(z.index!==s.index||z.at!==s.at)paint(z,s.index,s.at);
-  return;
- }
- const a=+$('playFrom').value-1,b=+$('playTo').value;
- const i=a+Math.floor(beat/c.beats)%(b-a);
- const at=beat%c.beats*(c.unit==='noire pointée'?1.5:1);
- const moment=times(z.measures[i]).filter(t=>t<=at+1e-6).pop()??0;
- if(z.index!==i||z.at!==moment)paint(z,i,moment);
+ const phase=beat%z.loop.length,steps=z.loop.steps;
+ let lo=0,hi=steps.length;
+ while(lo<hi){const mid=(lo+hi)>>1;if(steps[mid].beat<=phase+1e-6)lo=mid+1;else hi=mid;}
+ const s=steps[Math.max(0,lo-1)];
+ if(z.index!==s.index||z.at!==s.at)paint(z,s.index,s.at);
 }
 function begin(){if(current){current.pending=current.playing=true;updateClock();}}
 function stopped(){if(current?.playing){current.playing=false;pause();}}
 function clock(n){
  if(!current)return;
  if(!n&&current.playing&&!current.pending){pause();return;}
- $('timerToggle').textContent=current.playing||current.t.ends?'Pause':n===0?'Recommencer':current.t.remaining<current.b.minutes*60?'Reprendre':'Démarrer';
+ $('timerToggle').textContent=current.playing||current.t.ends?'Pause':n===0?'Recommencer':current.loop?.repeats&&current.t.remaining<current.b.minutes*60?'Relancer la série':current.t.remaining<current.b.minutes*60?'Reprendre':'Démarrer';
 }
 function mount(b,match,t){
  const host=$('workContent'),timer=host.querySelector('.timer'),metro=$('metroPanel');
@@ -259,55 +356,71 @@ function mount(b,match,t){
  const hint=$('playHint'),view=$('playView');
  const isCar=isStudy(match);
  const chantier=b.skillId==='gc.pieces.chantier';
- const picker=document.createElement('select'),toggle=document.createElement('button');
- const loopRow=document.createElement('div');loopRow.className='playStrip';
- picker.setAttribute('aria-label','Changement de mesure');toggle.type='button';toggle.className='secondary';
- loopRow.append(picker,toggle);
- if(chantier)view.prepend(loopRow);
- function selectLoop(i){
+ const row=document.createElement('div');row.className='playStrip';
+ row.innerHTML='<label>Travail <select id="fragMode"><option value="full">Mesures entières</option><option value="join">Dernier → premier temps</option><option value="beat">Un temps</option><option value="one">Un geste</option><option value="two">Deux gestes</option><option value="custom">De geste à geste</option></select></label><label>Début <select id="fragA"></select></label><label>Fin incluse <select id="fragB"></select></label><label>Tours <select id="fragN"><option value="0">En continu</option><option>1</option><option>2</option><option>3</option><option>5</option></select></label>';
+ view.prepend(row);
+ const mode=$('fragMode'),first=$('fragA'),lastStep=$('fragB'),turns=$('fragN'),from=$('playFrom'),to=$('playTo');
+ const hide=(node,value)=>node.parentElement.hidden=value;
+ let points=[];
+ function choices(index,at=0){
+  const ms=z.measures,m=mode.value;
+  points=[];
+  ms.forEach((bar,i)=>{
+   const u=Fragments.unit(bar);
+   const timesIn=m==='join'?(ms[i+1]&&bar.length>=u&&ms[i+1].length>=Fragments.unit(ms[i+1])?[bar.length-u]:[]):m==='beat'?Array.from({length:Math.ceil(bar.length/u-1e-6)},(_,k)=>k*u):m==='full'?[]:[...new Set([0,...times(bar)])].filter(t=>t<bar.length-1e-6);
+   timesIn.forEach((t,k)=>points.push({i,t,end:timesIn[k+1]??bar.length,name:m==='join'?bar.number+' → '+ms[i+1].number:'M. '+bar.number+' · '+(m==='beat'?'temps ':'geste ')+(k+1)}));
+  });
+  const options=()=>points.map((p,j)=>new Option(p.name,j));
+  first.replaceChildren(...options());lastStep.replaceChildren(...(m==='custom'?options():[]));
+  let j=points.findIndex(p=>p.i>index||(p.i===index&&p.t>=at-1e-6));
+  if(j<0)j=points.length-1;
+  if(m==='two'&&j===points.length-1)j--;
+  first.selectedIndex=j;lastStep.selectedIndex=Math.min(j+1,points.length-1);
+  hide(first,m==='full');hide(lastStep,m!=='custom');hide(from,m!=='full');hide(to,m!=='full');
+ }
+ function select(){
   pause();
-  const loop=z.loop=transition(z.measures,i);
-  picker.hidden=!loop;
-  toggle.textContent=loop?'Mesures entières':'Dernier → premier temps × 3';
-  for(const key of ['playFrom','playTo'])$(key).parentElement.hidden=!!loop;
-  for(const key of ['moves','passageLinks'])if($(key))$(key).hidden=!!loop;
-  $('metroMeter').disabled=!!loop;
-  if(loop){
-   picker.value=i;
-   $('metroMeter').value=loop.meter;$('metroMeter').onchange();
-   $('metroStatus').textContent='Après le décompte, joue les deux temps trois fois. Arrêt automatique.';
-   paint(z,i,loop.start);
-  }else{
-   $('metroStatus').textContent='Lecture continue des mesures sélectionnées.';
-   paint(z,+$('playFrom').value-1,0);
+  const ms=z.measures,m=mode.value,j=first.selectedIndex;
+  let a=+from.value-1,b=+to.value-1,start=0,end=ms[b].length;
+  if(m!=='full'){
+   const p=points[j],q=points[m==='custom'?lastStep.selectedIndex:m==='two'?j+1:j];
+   if(!p||!q){mode.value='full';choices(a);select();return;}
+   a=p.i;start=p.t;b=m==='join'?a+1:q.i;end=m==='join'?Fragments.unit(ms[b]):q.end;
   }
+  const f=z.loop=Fragments.score(ms,a,b,start,end,+turns.value);
+  const title=m==='full'?'M. '+ms[a].number+(b===a?'':'–'+ms[b].number):m==='join'?'Dernier temps → premier temps':m==='custom'?points[j].name+' → '+points[lastStep.selectedIndex].name:m==='two'?points[j].name+' + suivant':points[j].name;
+  f.label=title+(f.repeats?' · × '+f.repeats:' · en continu');
+  const meter=ms[a].beats+'/'+ms[a].beatType;
+  if([...$('metroMeter').options].some(o=>o.value===meter))$('metroMeter').value=meter;
+  $('metroMeter').disabled=true;$('metroMeter').onchange();
+  const compact=m!=='full';
+  const base=Guide.tips[z.b.skillId]?.[1]||'';
+  z.instruction=(compact?'Travaille uniquement le fragment affiché.':chantier||z.b.skillId==='cb.pieces'?'Enchaîne les mesures sélectionnées.':base)+' '+(f.repeats?'Après le décompte, joue '+f.repeats+' fois.':'Reprends en boucle après le décompte.');
+  if(m==='join')z.instruction='Joue le dernier temps de la mesure '+ms[a].number+' puis le premier de la mesure '+ms[b].number+(f.repeats?', '+f.repeats+' fois.':' en boucle.');
+  if(m==='full'&&(a>0||b<ms.length-1)&&['gc.pieces.filage','fm.chants.dechiffrage','gc.gammes'].includes(z.b.skillId))z.instruction='Travaille les mesures sélectionnées · '+f.label;
+  if($('guideAction'))$('guideAction').textContent=z.instruction;
+  if($('guideBeats'))$('guideBeats').hidden=true;
+  if($('guidedFragment'))$('guidedFragment').hidden=true;
+  if($('freeFragment'))$('freeFragment').hidden=true;
+  $('metroStatus').textContent=f.label;
+  $('metroReport').disabled=true;
+  const s=f.steps[0];paint(z,s.index,s.at);
  }
- picker.onchange=()=>selectLoop(+picker.value);
- toggle.onclick=()=>selectLoop(z.loop?-1:+picker.value);
- function setupLoop(a){
-  const ms=z.measures,options=[];
-  for(let i=0;i<ms.length-1;i++){
-   if(transition(ms,i))options.push(new Option('Mesures '+ms[i].number+' → '+ms[i+1].number,i));
-  }
-  picker.replaceChildren(...options);
-  loopRow.hidden=!options.length;
-  if(!options.length){selectLoop(-1);$('metroStatus').textContent='Il faut deux mesures consécutives de même métrique pour cette boucle.';return;}
-  const target=options.find(o=>+o.value>=a-1)||options.at(-1);
-  selectLoop(+target.value);
+ function choose(m,i,at=0){
+  mode.value=m;turns.value=m==='full'?'0':'3';choices(i,at);select();
  }
+ mode.onchange=()=>choose(mode.value,z.index,z.at);
+ first.onchange=()=>{
+  if(mode.value==='two'&&first.selectedIndex===points.length-1)first.selectedIndex--;
+  if(lastStep.selectedIndex<first.selectedIndex)lastStep.selectedIndex=first.selectedIndex;
+  select();
+ };
+ lastStep.onchange=()=>{if(first.selectedIndex>lastStep.selectedIndex)first.selectedIndex=lastStep.selectedIndex;select();};
+ turns.onchange=select;
  function move(dir){
   pause();
-  if(z.loop){
-   const steps=z.loop.steps,pos=steps.findIndex(s=>s.index===z.index&&Math.abs(s.at-z.at)<1e-6);
-   const s=steps[(pos+dir+steps.length)%steps.length];paint(z,s.index,s.at);return;
-  }
-  const a=+$('playFrom').value-1,b=+$('playTo').value-1;
-  let i=z.index,list=times(z.measures[i]),pos=list.indexOf(z.at)+dir;
-  if(pos<0||pos>=list.length){
-   i=dir<0?(i===a?b:i-1):(i===b?a:i+1);
-   list=times(z.measures[i]);pos=dir<0?list.length-1:0;
-  }
-  paint(z,i,list[pos]??0);
+  const steps=z.loop.steps,pos=steps.findIndex(s=>s.index===z.index&&Math.abs(s.at-z.at)<1e-6);
+  const s=steps[(pos+dir+steps.length)%steps.length];paint(z,s.index,s.at);
  }
  $('prevMove').onclick=()=>move(-1);$('nextMove').onclick=()=>move(1);
  $('metroStatus').textContent='Explore les gestes sans minuterie. Démarrer lance une mesure de décompte puis le passage.';
@@ -321,7 +434,7 @@ function mount(b,match,t){
   for(const id of ['playFrom','playTo'])$(id).replaceChildren(...measures.map((m,i)=>new Option(m.number,i+1)));
   $('playFrom').value=a;$('playTo').value=last;
   z.loop=null;
-  if(!chantier)paint(z,a-1,0);
+  
   $('moves')?.remove();
   $('passageLinks')?.remove();
   const spans=[...passage.matchAll(/(\d+)\s*[-–—à]\s*(\d+)/g)].map(m=>[+m[1],+m[2]]).filter(([a,b])=>a>=1&&a<=b&&b<=measures.length);
@@ -329,7 +442,7 @@ function mount(b,match,t){
    const links=document.createElement('div');links.id='passageLinks';links.className='playStrip';
    for(const [from,to] of spans){
     const btn=document.createElement('button');btn.type='button';btn.className='secondary';btn.textContent='Mesures '+from+'–'+to;
-    btn.onclick=()=>{pause();$('playFrom').value=from;$('playTo').value=to;paint(z,from-1,0);};links.append(btn);
+    btn.onclick=()=>{pause();$('playFrom').value=from;$('playTo').value=to;choose('full',from-1);};links.append(btn);
    }
    $('playStaff').before(links);
   }
@@ -338,12 +451,19 @@ function mount(b,match,t){
    for(const [n,k,label] of [[3,9,'3 → 4'],[4,9,'4 → 5'],[5,9,'5 → 6'],[7,3,'7 · auriculaire'],[8,9,'8 · silence']]){
     if(n<a||n>last)continue;
     const btn=document.createElement('button');btn.type='button';btn.className='secondary';btn.textContent=label;
-    btn.onclick=()=>{pause();$('playFrom').value=a;$('playTo').value=last;paint(z,n-1,k/3);};
+    btn.onclick=()=>{pause();$('playFrom').value=a;$('playTo').value=last;choose(n<7?'join':'beat',n-1,k/3);};
     links.append(btn);
    }
    $('playStaff').before(links);
   }
-  if(chantier)setupLoop(a);
+  const join=measures.some((m,i)=>m.length>=Fragments.unit(m)&&measures[i+1]&&measures[i+1].length>=Fragments.unit(measures[i+1]));
+  mode.querySelector('[value=join]').disabled=!join;
+  mode.querySelector('[value=two]').disabled=measures.length===1&&times(measures[0]).length<2;
+  if(b.skillId==='cb.pieces')to.value=Math.min(a+1,measures.length);
+  if(b.skillId==='gc.pieces.filage'){from.value=1;to.value=measures.length;}
+  if(b.skillId==='fm.rythme.syncopes')to.value=a;
+  choose(chantier&&join?'join':'full',a-1);
+  if(b.skillId==='gc.pieces.filage'){turns.value='1';select();}
  }
  function xml(raw){
   const score=Adaptive.parseMusicXML(raw),ms=Adaptive.annotate(score,z.inst).measures;
@@ -384,17 +504,67 @@ function mount(b,match,t){
   load(Adaptive.annotate(score,z.inst).measures,'Exercice de lecture · 4 mesures');
  }else{hint.textContent=match?'Associe ta partition une fois sur cet appareil.':'Utilise ton support ou ouvre un fichier MusicXML.';$('playImport').open=true;}
  if(chantier&&!z.measures.length)hint.textContent='Importe la partition MusicXML pour afficher les deux temps et les répéter trois fois. Sans partition, Démarrer lance le métronome seul.';
+ if(!z.measures.length&&Guide.tips[b.skillId]?.[2]){
+  $('metroMeter').value='4/4';$('metroMeter').disabled=true;
+  const beats=Guide.tips[b.skillId][2].length;
+  const controls=document.createElement('div');controls.id='guidedFragment';controls.className='playStrip';
+  controls.innerHTML='<label>Du geste <select id="guideFirst"></select></label><label>au geste <select id="guideLast"></select></label><label>Tours <select id="guideTurns"><option value="0">En continu</option><option>1</option><option>2</option><option>3</option><option>5</option></select></label>';
+  panel.prepend(controls);
+  const a=$('guideFirst'),end=$('guideLast'),n=$('guideTurns'),gestures=Guide.tips[b.skillId][2];
+  for(const field of [a,end])field.replaceChildren(...gestures.map((v,i)=>new Option((i+1)+' · '+v,i)));
+  end.selectedIndex=beats-1;
+  function selectGestures(event){
+   pause();
+   if(+a.value>+end.value)(event.target===a?end:a).value=event.target.value;
+   z.loop=Fragments.make([{index:0,from:+a.value,to:+end.value+1}],+n.value);
+   z.loop.label=gestures.slice(+a.value,+end.value+1).join(' → ')+(+n.value?' · × '+n.value:' · en continu');
+   const bar=$('guideBeats');
+   if(bar)[...bar.children].forEach((e,i)=>e.hidden=i<+a.value||i>+end.value);
+   const full=+a.value===0&&+end.value===beats-1;
+   z.instruction=full?Guide.tips[b.skillId][1]:'Suis seulement les gestes affichés, un par temps.';
+   if($('guideAction'))$('guideAction').textContent=z.instruction;
+   $('metroMeter').onchange();$('metroStatus').textContent=z.loop.label;
+  }
+  a.onchange=end.onchange=n.onchange=selectGestures;selectGestures();
+ }
+ if(!z.measures.length&&!z.loop){
+  const controls=document.createElement('details');controls.id='freeFragment';
+  controls.innerHTML='<summary>Délimiter une phrase au clic</summary><div class="playStrip"><label>Premier temps joué <select id="freeFirst"></select></label><label>Durée en temps <input type="number" id="freeLength" min="1" max="64" step="1" style="width:5em" placeholder="Libre"></label><label>Tours <select id="freeTurns"><option>1</option><option>2</option><option selected>3</option><option>5</option><option value="0">En continu</option></select></label></div><small>Compte les pulsations de la phrase. Laisse la durée vide pour un clic libre.</small>';
+  panel.prepend(controls);
+  const a=$('freeFirst'),len=$('freeLength'),n=$('freeTurns'),meter=$('metroMeter');
+  const pulses=()=>{const [top,bottom]=meter.value.split('/').map(Number);return bottom===8?top/3:top;};
+  function adjust(){
+   if(z.measures.length)return;
+   pause();z.loop=null;
+   const beats=pulses(),parts=[];
+   if(!len.validity.valid){len.reportValidity();len.value='';}
+   let left=+len.value;
+   for(let from=+a.value;left>0;from=0){
+    const count=Math.min(left,beats-from);parts.push({index:parts.length,from,to:from+count});left-=count;
+   }
+   if(parts.length){
+    z.loop=Fragments.make(parts,+n.value);z.loop.label=len.value+' temps · '+(+n.value?'× '+n.value:'en continu');
+   }
+   $('metroStatus').textContent=z.loop?.label||'Clic libre.';
+   MetroUI.draw();
+  }
+  function populate(){a.replaceChildren(...Array.from({length:pulses()},(_,i)=>new Option(i+1,i)));}
+  populate();meter.addEventListener('change',()=>{populate();adjust();});
+  a.onchange=len.onchange=n.onchange=adjust;
+  $('cmUnit')?.addEventListener('change',()=>{len.value='';adjust();});
+  for(const key of ['cmNext','cmPrev'])$(key)?.addEventListener('click',()=>{len.value='';adjust();});
+ }
  if(key)local().catch(()=>{});
  $('playFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;pause();try{if(f.size>8000000)throw Error('8 Mo maximum');const raw=await f.text();if(current!==z)return;xml(raw);z.imported=true;local(raw).catch(()=>{});}catch(err){$('playError').textContent=err.message;}};
  for(const id of ['playFrom','playTo','playTab'])$(id).onchange=()=>{
-  pause();if(z.loop){paint(z,z.index,z.at);return;}if(+$('playFrom').value>+$('playTo').value)$(id==='playFrom'?'playTo':'playFrom').value=$(id).value;
-  paint(z,+$('playFrom').value-1,0);
+  pause();if(id==='playTab'){paint(z,z.index,z.at);return;}if(+$('playFrom').value>+$('playTo').value)$(id==='playFrom'?'playTo':'playFrom').value=$(id).value;
+  select();
  };
  $('timerToggle').onclick=()=>{
   if(z.playing||t.ends){pause();return;}
   if(!$('metroBpm').reportValidity()||!$('metroBpm').value)return;
   if(!t.remaining)t.remaining=b.minutes*60;
-  if(z.loop)paint(z,z.loop.i,z.loop.start);
+  if(z.loop?.steps){const first=z.loop.steps[0];paint(z,first.index,first.at);}
   z.playing=z.pending=true;updateClock();$('metroStart').click();
  };
  if(x&&host.querySelector('.study-panel')){
@@ -411,5 +581,5 @@ function close(){pause();current=null;}
 $('workDialog').addEventListener('close',close);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
 new MutationObserver(()=>{if(current&&document.querySelector('dialog[open]:not(#workDialog)'))pause();}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
-return {transitionActive,mount,clock,begin,step,elapsed,stopped,close,pause};
+return {fragment,audioTarget,instruction:()=>current?.instruction,mount,clock,begin,step,elapsed,stopped,close,pause};
 })();
