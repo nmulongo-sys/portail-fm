@@ -1,6 +1,6 @@
 /* Atelier musical : cache par version et par scope ; aucune requête Supabase mise en cache. */
 const PREFIX='atelier-musical-2027:'+self.registration.scope+':';
-const CACHE=PREFIX+'v16.15-bilan-20270102';
+const CACHE=PREFIX+'v16.16-coach-20270102';
 const FILES=["index.html", "pratique.js", "discoveries-2027.js", "manifest.webmanifest", "icons/icon-192.svg", "icons/icon-512.svg", "icons/icon-maskable.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable.png"];
 const ROOT=new URL('./',self.registration.scope);
 const INDEX=new URL('index.html',ROOT).href;

@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#204d3d">
-<title>Atelier musical — Progression 2027 · v16.15</title>
+<title>Atelier musical — Progression 2027 · v16.16</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icons/icon-192.svg">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
@@ -1074,6 +1074,7 @@ function generatePlan(ref,state=newState(),opts={}){
     const deficit=ceil((desired-(weekly[d]??0)-(planned[d]??0))*1.2,-18,32);
     let v=PRIORITY[t.priority]+(r.never?14:r.due>=0?10+Math.min(24,r.due*3):-16+Math.max(-8,r.due))
        +(r.failed?12:0)+deadlineBoost(t,ref,date)+deficit;
+    v+=opts.coach?.find(c=>c.taskId===t.taskId)?.weight??0;
     if(opts.path?.focus?.some(ax=>AXIS_LINKS[t.id]?.includes(ax)))v+=14;
     if(!covered.has(d)&&d!=="Bonus")v+=minutes>=45?50:minutes>=30?29:9;
     if(d===DOMAINS[0]&&!fmGroups.has(g))v+=minutes>=20?20:9;
@@ -1152,7 +1153,9 @@ function generatePlan(ref,state=newState(),opts={}){
     if(!covered.has(t.domain)&&t.domain!=="Bonus")why.push("Équilibre entre disciplines");
     if(t.load==="main_gauche_eleve")why.push("Bloc de barrés bref, isolé");
     if(!why.length)why.push("Entretien ou consolidation");
-    blocks.push({type:"exercise",taskId:t.taskId,skillId:t.id,domain:t.domain,group:groupOf(t),label:t.label,objective:t.objective,criterion:t.criterion,
+    const tip=opts.coach?.find(c=>c.taskId===t.taskId);
+    if(tip)why.unshift("Coach · "+tip.cue);
+    blocks.push({...(tip?{coachCue:tip.cue}:{}),type:"exercise",taskId:t.taskId,skillId:t.id,domain:t.domain,group:groupOf(t),label:t.label,objective:t.objective,criterion:t.criterion,
        minutes:d,loads,priority:t.priority,mode:r.mastery===0?"diagnostic":r.failed?"remediation":r.mastery>=4?"maintenance":"practice",
        reason:why.join(" · "),sourceCandidate:t.sourceCandidate,needsRepertoire:t.needsRepertoire,focus:t.focus??null});
     remaining-=d;used.add(t.taskId);covered.add(t.domain);
@@ -3286,13 +3289,35 @@ const PathUI=(()=>{
 })();
 
 function options(){let s=db.settings,date=dateNow(),hint=db.weeklyPlanning&&date<=WeeklyEngine.horizonEnd(db.weeklyPlanning)?WeeklyEngine.weeklyHint(db.state,date,date):undefined;return {...s,date,weeklyHint:hint,instances:[...db.instances,...repertoireTasks(repData())]};}
+function coachTargets(row,history,now=Date.now()){
+ const age=now-Date.parse(row?.published_at),list=row?.targets;
+ if(!(age>=-300000&&age<72*3600000)||!history.length||history.length!==row.source_count||
+    !row.source_event||history.at(-1)?.eventId!==row.source_event||!Array.isArray(list)||list.length>3)return [];
+ return list.filter(x=>x&&typeof x.taskId==='string'&&x.taskId.length<=300&&Number.isInteger(x.weight)&&
+   x.weight>=1&&x.weight<=36&&typeof x.cue==='string'&&x.cue.trim()&&x.cue.length<=240);
+}
+function untouchedSession(s){
+ return !!s&&[s.results,s.timers,s.drafts].every(o=>!Object.keys(o??{}).length);
+}
+let coachRow=null;
+function activeCoach(){return coachTargets(coachRow,db.state.history);}
+function receiveCoach(row){
+ coachRow=row;
+ const s=db.session;
+ if(!activeCoach().length||!untouchedSession(s)||s.date!==dateNow()||s.plan.coachStamp===row.published_at||
+    storageBlock||document.querySelector('dialog[open]')||document.hidden)return;
+ createSession(s.plan.requestedMinutes,s.weeklyContext??null);
+}
 function createSession(minutes,weeklyContext=null){const opts=options();let weekRemaining=null;
 if(weeklyContext&&weeklyContext.date===opts.date&&WeeklyEngine.validProfile(weeklyContext.profile)){
  const r=WeeklyEngine.resolveDay(weeklyContext.profile,opts.date,opts.date,db.settings,WeeklyEngine.actualHistory(db.state,opts.date));
  weekRemaining=r.remaining;opts.availableDomains=r.options.availableDomains;opts.allowBonus=r.options.allowBonus;opts.weeklyHint=WeeklyEngine.weeklyHint(db.state,opts.date,opts.date);
 }else weeklyContext=null;
 if(minutes!==undefined)opts.minutes=minutes;if(weekRemaining!==null)opts.minutes=Math.min(opts.minutes,weekRemaining);
-const plan=generatePlan(REF,db.state,opts);for(const b of plan.blocks){const match=repertoireTarget(repData(),b.taskId);if(match)b.repTarget=match.target;}
+opts.coach=activeCoach();
+const plan=generatePlan(REF,db.state,opts);
+if(opts.coach.length)plan.coachStamp=coachRow.published_at;
+for(const b of plan.blocks){const match=repertoireTarget(repData(),b.taskId);if(match)b.repTarget=match.target;}
 if(db.session&&(db.session.date!==opts.date||Object.keys(db.session.results??{}).length||Object.keys(db.session.drafts??{}).length||Object.keys(db.session.timers??{}).length))saveSessionPoint(db.session.date!==opts.date?'Changement de journée':'Replanification');
 db.session={id:uid(),date:opts.date,plan,results:{},timers:{},drafts:{},...(weeklyContext?{weeklyContext}:{} )};save();render();$('settingsStatus').textContent='Programme calculé pour '+opts.minutes+' min.'+(weeklyContext?' · disponibilités de la semaine appliquées.':'');}
 function todayHistory(){return db.state.history.filter(h=>h.date===dateNow());}
@@ -3364,7 +3389,7 @@ function openWork(i){
  }
  const s=db.session,b=s?.plan.blocks[i];if(!b||s.results[i])return;activeIndex=i;s.resumeIndex=i;for(const [k,other] of Object.entries(s.timers)){if(+k!==i&&other.ends){other.remaining=remaining(other);other.ends=null;}}const t=timerState(i);save();$('workDomain').textContent=b.type==='pause'?'Récupération':b.domain;$('workTitle').textContent=b.type==='pause'?'Pause courte':b.label;
 const draft=s.drafts[i]??{},repMatch=repertoireTarget(repData(),b.taskId),repGoal=Object.hasOwn(b,'repTarget')?b.repTarget:repMatch?.target??null,tempoField=repMatch?'<div class="field"><label for="workBpm">Tempo réellement joué (BPM, '+esc((repMatch?.part?.study??(CompingUI.applies(b)||!repMatch?.part?repMatch?.piece?.study:null))?.beatUnit??'noire')+', facultatif)'+(repGoal?' · cible '+repGoal:'')+'</label><input id="workBpm" type="number" min="20" max="300" step="1" value="'+esc(draft.bpm??'')+'"></div>':'',timer='<div class="timer"><div class="clock" id="clock">00:00</div><div class="timer-actions"><button class="primary" id="timerToggle">Démarrer</button><button class="secondary" id="timerReset">Réinitialiser</button></div></div>';
-$('workContent').innerHTML=(b.type==='pause'?'<p class="muted">'+esc(b.reason)+'</p>':(b.needsRepertoire?'<div class="note">Choisis un titre ou un passage de tes supports. Enregistre-le dans le répertoire pour personnaliser les prochains programmes.</div>':'')+'<div class="criterion"><b>Objectif de validation</b><br>'+esc(b.criterion)+(b.focus&&!ChantMemoryUI.applies(b,repMatch)?'<br><b>Passage :</b> '+esc(b.focus):'')+'</div>'+PathUI.card(b,draft)+(ChantMemoryUI.applies(b,repMatch)?'':StudyUI.card(repMatch))+blockTool(b,repMatch))+timer+(b.type==='pause'?'<div class="dialog-actions"><button class="quiet" id="skipWork">Passer</button><button class="primary" id="saveWork">Pause terminée</button></div>':'<div class="field"><label for="actual">Durée réellement pratiquée (min)</label><input id="actual" type="number" min="1" max="240" step="1" value="'+esc(draft.minutes??b.minutes)+'"></div><div class="field"><label for="outcome">Résultat</label><select id="outcome">'+Object.entries(outcomes).map(([v,n])=>'<option value="'+v+'" '+((draft.outcome??'not_assessed')===v?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select></div>'+tempoField+'<div class="field"><label for="workNote">Note / passage (facultatif)</label><textarea rows="2" id="workNote" placeholder="Ce qui a été bien, ce qu’il faut revoir…">'+esc(draft.note??'')+'</textarea></div><div class="dialog-actions"><button class="quiet" id="skipWork">Passer</button><button class="primary" id="saveWork">Enregistrer le résultat</button></div>');
+$('workContent').innerHTML=(b.type==='pause'?'<p class="muted">'+esc(b.reason)+'</p>':(b.needsRepertoire?'<div class="note">Choisis un titre ou un passage de tes supports. Enregistre-le dans le répertoire pour personnaliser les prochains programmes.</div>':'')+'<div class="criterion"><b>Objectif de validation</b><br>'+esc(b.criterion)+(b.coachCue?'<br><b>Coach · </b>'+esc(b.coachCue):'')+(b.focus&&!ChantMemoryUI.applies(b,repMatch)?'<br><b>Passage :</b> '+esc(b.focus):'')+'</div>'+PathUI.card(b,draft)+(ChantMemoryUI.applies(b,repMatch)?'':StudyUI.card(repMatch))+blockTool(b,repMatch))+timer+(b.type==='pause'?'<div class="dialog-actions"><button class="quiet" id="skipWork">Passer</button><button class="primary" id="saveWork">Pause terminée</button></div>':'<div class="field"><label for="actual">Durée réellement pratiquée (min)</label><input id="actual" type="number" min="1" max="240" step="1" value="'+esc(draft.minutes??b.minutes)+'"></div><div class="field"><label for="outcome">Résultat</label><select id="outcome">'+Object.entries(outcomes).map(([v,n])=>'<option value="'+v+'" '+((draft.outcome??'not_assessed')===v?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select></div>'+tempoField+'<div class="field"><label for="workNote">Note / passage (facultatif)</label><textarea rows="2" id="workNote" placeholder="Ce qui a été bien, ce qu’il faut revoir…">'+esc(draft.note??'')+'</textarea></div><div class="dialog-actions"><button class="quiet" id="skipWork">Passer</button><button class="primary" id="saveWork">Enregistrer le résultat</button></div>');
 MetroUI.mount(b,repMatch,draft);CompingUI.mount(b,repMatch,draft);ChantMemoryUI.mount(b,repMatch,draft);JazzUI.mount(b,repMatch,draft);
 if($('showNotation'))$('showNotation').onclick=()=>{mountNotation(b);$('showNotation').hidden=true;};
 $('timerToggle').onclick=()=>{if(t.ends){t.remaining=remaining(t);t.ends=null;}else{if(t.remaining===0)t.remaining=b.minutes*60;t.ends=Date.now()+t.remaining*1000;}save();updateClock();};$('timerReset').onclick=()=>{t.remaining=b.minutes*60;t.ends=null;save();updateClock();};
@@ -4350,7 +4375,16 @@ const CloudSync=(()=>{
   if(busy||!connected())return;
   if(navigator.onLine===false){setStatus('warning','Hors connexion','Tes données restent sur cet appareil. La synchronisation reprendra au retour du réseau.');return;}
   busy=true;setStatus('busy','Synchronisation…','Vérification des révisions locale et distante.');
-  try{await inspect(manual);}
+  try{
+   await inspect(manual);
+   const owner=transport.session?.user.id;
+   if(owner&&meta?.owner===owner&&!pending&&!meta.review&&el('syncStatusCard').dataset.level==='ok'){
+    try{
+     const rows=await transport.request('/rest/v1/atelier_2027_coach?user_id=eq.'+encodeURIComponent(owner)+'&select=source_event,source_count,published_at,targets&limit=1');
+     if(transport.session?.user.id===owner&&meta?.owner===owner&&!pending)receiveCoach(rows[0]??null);
+    }catch{el('syncDetail').textContent+=' Coach indisponible. Programme local conservé.';}
+   }else coachRow=null;
+  }
   catch(e){setStatus('error','Non synchronisé',e.message??'Connexion impossible. Les données locales restent conservées.');}
   finally{busy=false;render();}
  }
@@ -4417,7 +4451,7 @@ const CloudSync=(()=>{
   if(!confirm('Déconnecter cet appareil ? Les données musicales locales sont conservées. Les changements non synchronisés resteront sur cet appareil.'))return;
   busy=true;clearTimeout(timer);render();
   try{
-   const done=await transport.logout();pending=null;remoteInfo=null;
+   coachRow=null;const done=await transport.logout();pending=null;remoteInfo=null;
    setStatus('idle','Mode local',done?'Déconnecté. Tes données locales sont conservées.':'Déconnecté localement. La révocation distante n’a pas pu être confirmée.');
   }finally{busy=false;render();}
  }
