@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#204d3d">
-<title>Atelier musical — Progression 2027 · v16.14</title>
+<title>Atelier musical — Progression 2027 · v16.15</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icons/icon-192.svg">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
@@ -265,6 +265,9 @@ dialog{overscroll-behavior:contain}
 #pathDialog input[type=checkbox]{width:20px;height:20px;flex-shrink:0;accent-color:#24634d}
 #pathGoals textarea,#axisMark{display:block;width:100%;margin:5px 0 12px;font:inherit;padding:9px;border-radius:8px;border:1px solid #819a90}
 #pathOpen{margin:6px 0 12px;white-space:normal}#pathError{color:#a53824}
+</style><style>
+#baseDialog{width:min(680px,96vw);max-height:90dvh;overflow:auto;line-height:1.45}#baseDialog h3{margin:6px 0}#baseDialog progress{display:block;width:100%;margin:8px 0 16px;accent-color:#24634d}#baseDialog button{white-space:normal;max-width:100%}#baseOpen{margin-bottom:12px}
+#baseForm label{display:block;font-weight:600;min-width:0}#baseForm input,#baseForm select{display:block;width:100%;min-width:0;padding:10px;font:inherit;border:1px solid #819a90;border-radius:8px;margin:6px 0 14px}#baseForm small{font-weight:400}.basePair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px}#baseHint{overflow-wrap:anywhere}
 </style></head>
 <body>
 <header>
@@ -278,7 +281,7 @@ dialog{overscroll-behavior:contain}
  </nav><span id="saveBadge" role="status">Données locales</span><button type="button" id="syncBadge" data-level="idle" aria-label="Ouvrir la synchronisation">☁ Mode local</button>
 </header>
 <main><div id="storageAlert" role="alert" hidden><p id="storageAlertText"></p><button class="secondary" id="storageHelp">Ouvrir Sauvegarde</button></div><div class="mast"><div><h1>Programme du jour</h1><p class="muted">Une séance qui s’adapte à ton temps, à tes acquis et à ton énergie.</p></div><div class="date" id="today"></div></div>
-<div class="layout"><aside class="panel settings"><div class="settings-head"><h2>Préparer ma séance</h2><button class="secondary" id="toggleSettings" aria-expanded="true" aria-controls="settingsFields">Réduire</button></div><p class="muted" id="settingsSummary"></p><button type="button" class="secondary full" id="pathOpen">Mon profil et mes objectifs</button><div id="settingsFields"><div class="section"><span class="label">Temps disponible</span><div class="durations" id="durations"></div><label class="num-row">Personnalisé <input id="minutes" type="number" min="0" max="240" step="1" value="60"> min</label></div>
+<div class="layout"><aside class="panel settings"><div class="settings-head"><h2>Préparer ma séance</h2><button class="secondary" id="toggleSettings" aria-expanded="true" aria-controls="settingsFields">Réduire</button></div><p class="muted" id="settingsSummary"></p><button type="button" class="secondary full" id="pathOpen">Mon profil et mes objectifs</button><button type="button" class="secondary full" id="baseOpen">Bilan initial</button><div id="settingsFields"><div class="section"><span class="label">Temps disponible</span><div class="durations" id="durations"></div><label class="num-row">Personnalisé <input id="minutes" type="number" min="0" max="240" step="1" value="60"> min</label></div>
 <div class="section"><span class="label">Énergie aujourd’hui</span><div class="segments" id="energy"></div></div>
 <div class="section"><details><summary>Fatigue et disponibilités</summary><div class="fatigue" id="fatigue"></div><span class="label">Disciplines disponibles</span><div class="checks" id="domains"></div></details></div>
 <div class="section"><label class="check muted"><input type="checkbox" id="bonus"> Bonus après les priorités · énergie haute, au moins 30 min, cinq domaines couverts et temps restant</label></div>
@@ -569,6 +572,7 @@ dialog{overscroll-behavior:contain}
  </div>
 </dialog>
 
+<dialog class="dialog" id="baseDialog" aria-labelledby="baseTitle"><div class="modal-top"><h2 id="baseTitle">Bilan initial</h2><button class="quiet" id="baseClose">Fermer</button></div><div id="baseBody"></div></dialog>
 <dialog class="dialog" id="pathDialog" aria-labelledby="pathTitle">
 <div class="modal-top"><div><small>PROGRESSION · JUIN 2027</small><h2 id="pathTitle">Mon profil et mes objectifs</h2></div><button class="quiet" id="pathCancel">Annuler</button></div>
 <p>Choisis jusqu’à trois priorités. Elles favorisent les exercices compatibles lors de la prochaine génération, selon ton temps, tes cours et ta fatigue.</p>
@@ -851,6 +855,45 @@ const AXES={
 };
 function axisFor(id,p){const a=AXIS_LINKS[id]||[];return p?.focus?.find(x=>a.includes(x))||a[0]}
 function validPath(p){return p===undefined||!!p&&typeof p==='object'&&Array.isArray(p.focus)&&p.focus.length<=3&&new Set(p.focus).size===p.focus.length&&p.focus.every(x=>typeof x==='string'&&Object.hasOwn(AXES,x))&&Array.isArray(p.goals)&&p.goals.length===5&&p.goals.every(x=>typeof x==='string'&&x.length<=220)}
+
+const Baseline=(()=>{
+ // Les mesures du bilan sont des observations déclarées, jamais des essais de tempo synthétiques.
+ const tests=[
+ ['Rythme et battue','fm.rythme.binaire','C02','Lis quatre mesures binaires du cours à voix haute, une fois sans le geste puis en battant la mesure. Garde le même tempo. Compte les mesures sans erreur ni arrêt.','Sans battue','Avec battue','Dis le rythme sur une seule syllabe et réintroduis la battue sur deux mesures.','un extrait et sa pulsation'],
+ ['Chant et oreille','chant.justesse','C04','Sur quatre phrases courtes, écoute puis chante la note de départ. Après chaque phrase, reviens à cette note sans guide. Vérifie les deux hauteurs au clavier ou à l’accordeur. Compte les départs et les retours justes.','Départs justes','Retours justes','Réduis la phrase à deux notes et vérifie le retour avant de rallonger.','les phrases, la tonalité et le repère utilisé'],
+ ['Guitare classique','gc.arpeges','C06','Choisis un changement de basse dans un arpège. Fais quatre passages sur la position fixe puis quatre avec le changement, au même tempo. Compte les passages sans rupture ni note étouffée.','Position fixe','Avec changement','Joue seulement les deux basses, puis prépare le doigt pendant la dernière subdivision.','les mesures, le doigté et la pulsation'],
+ ['Guitare et chant','ga.chant_jouer','C09','Choisis quatre mesures connues. Accompagne-les seul puis chante en jouant exactement le même accompagnement. Compte les mesures où les accords et la pulsation restent en place.','Guitare seule','Avec la voix','Dis le texte en rythme sur un geste par mesure, puis retrouve la mélodie.','la chanson, la tonalité et les mesures'],
+ ['Contrebasse à l’archet','cb.cordes','C08','Au talon, fais quatre départs sur ré à vide puis quatre sur ce même ré après un passage sur sol à vide. Garde la même durée et la même nuance. Compte les attaques nettes sans corde parasite.','Ré seul','Sol vers ré','Prépare le niveau du bras sans son puis refais une seule traversée lente.','la zone d’archet, la durée et la nuance']
+ ];
+ function valid(x){
+ return !!x&&Number.isInteger(x.test)&&!!tests[x.test]&&typeof x.context==='string'&&!!x.context.trim()&&x.context.length<=120&&
+ [x.a,x.b].every(n=>Number.isInteger(n)&&n>=0&&n<=4)&&
+ (x.test===1?x.bpm===null:Number.isInteger(x.bpm)&&x.bpm>=20&&x.bpm<=300);
+ }
+ function series(history,today,i){
+ return history.filter(h=>h.date<=today&&valid(h.baseline)&&h.baseline.test===i&&h.skillId===tests[i][1]).sort((a,b)=>a.date.localeCompare(b.date));
+ }
+ function comparable(x,y){return valid(x)&&valid(y)&&x.test===y.test&&x.bpm===y.bpm&&x.context.trim()===y.context.trim()}
+ function advice(x){
+ if(x.a<3)return 'Reprends la première condition seule avant de comparer les deux. Vérifie le repère de départ.';
+ if(x.b<x.a||x.b<3)return tests[x.test][5];
+ return 'Refais le test à froid un autre jour, avec les mêmes repères, avant de le compliquer.';
+ }
+ function transitions(history,today){
+ const groups=new Map();
+ for(const h of history.filter(h=>h.date<=today).sort((a,b)=>a.date.localeCompare(b.date))){
+ const legacy=!Array.isArray(h.attempts);
+ for(const a of legacy?(h.sequence?[{...h.sequence,completed:true,outcome:h.outcome}]:[]):h.attempts){
+ if(!a||typeof a.key!=='string'||!a.key||!Number.isInteger(a.bpm)||a.bpm<20||a.bpm>300)continue;
+ const success=['success','transfer'].includes(a.outcome);
+ if(!(success&&a.completed===true)&&!['difficult','assisted'].includes(a.outcome))continue;
+ const g=groups.get(a.key)||{label:String(a.label||a.key),list:[]};
+ g.list.push({date:h.date,bpm:a.bpm,outcome:a.outcome,legacy,complete:a.completed===true});groups.set(a.key,g);
+ }}
+ return [...groups.values()];
+ }
+ return {tests,valid,series,comparable,advice,transitions};
+})();
 
 const SHARES = Object.freeze({"Formation musicale":.30,"Guitare classique":.28,"Contrebasse":.20,"Chant":.12,"Accompagnement guitare":.10});
 const LIMIT = {fresh:1,normal:.8,tired:.45,unavailable:0};
@@ -2991,7 +3034,7 @@ function validData(x){
   if(Object.values(x.settings.fatigue).some(v=>!['fresh','normal','tired','unavailable'].includes(v)))return false;
   if(!x.settings.availableDomains.every(d=>[...DOMAINS,'Bonus'].includes(d)))return false;
   if(!Object.values(x.state.skills).every(p=>plain(p)&&Number.isInteger(p.mastery)&&p.mastery>=0&&p.mastery<=5&&(!p.successfulDates||Array.isArray(p.successfulDates)&&p.successfulDates.every(dayField))))return false;
-  if(!x.state.history.every(h=>plain(h)&&dayField(h.date)&&textField(h.taskId)&&textField(h.skillId)&&textField(h.domain)&&durationField(h.minutes)&&coreOutcomes.includes(h.outcome)&&loadField(h.loads)))return false;
+  if(!x.state.history.every(h=>plain(h)&&(h.baseline===undefined||Baseline.valid(h.baseline))&&dayField(h.date)&&textField(h.taskId)&&textField(h.skillId)&&textField(h.domain)&&durationField(h.minutes)&&coreOutcomes.includes(h.outcome)&&loadField(h.loads)))return false;
   if(!x.instances.every(i=>plain(i)&&textField(i.id)&&textField(i.skillId)&&textField(i.label)))return false;
   if(x.session){
    const s=x.session,p=s.plan;
@@ -3004,6 +3047,7 @@ function validData(x){
   }
   if(x.uiDrafts!=null){
    if(!plain(x.uiDrafts))return false;
+   if(x.uiDrafts.baseline!=null&&(!plain(x.uiDrafts.baseline)||!Object.entries(x.uiDrafts.baseline).every(([k,d])=>/^[0-4]$/.test(k)&&plain(d)&&Object.values(d).every(v=>typeof v==='string'))))return false;
    if(x.uiDrafts.weeks!=null&&(!plain(x.uiDrafts.weeks)||!Object.entries(x.uiDrafts.weeks).every(([d,v])=>dayField(d)&&WeeklyEngine.validWeek(v))))return false;
    const d=x.uiDrafts.repertoire;if(d!=null&&(!plain(d)||!['piece','part'].includes(d.kind)||!plain(d.values)||!Object.values(d.values).every(textField)))return false;
   }
@@ -3139,6 +3183,59 @@ window.addEventListener('beforeunload',e=>{
 function validLegacyData(x){return x?.schema===1&&x.state?.schemaVersion===1&&x.state.skills&&typeof x.state.skills==='object'&&Array.isArray(x.state.history)&&Array.isArray(x.instances)&&(!Object.hasOwn(x,"repertoire")||validRepertoire(x.repertoire))&&(!Object.hasOwn(x,"adaptive")||Adaptive.validAdaptive(x.adaptive))&&(!Object.hasOwn(x,"audioAnalysis")||AudioAnalysis.validAudioHistory(x.audioAnalysis))&&(!Object.hasOwn(x,"weeklyPlanning")||WeeklyEngine.validPlanning(x.weeklyPlanning))&&x.settings&&Number.isInteger(x.settings.minutes)&&x.settings.minutes>=0&&x.settings.minutes<=240&&['low','normal','high'].includes(x.settings.energy)&&x.settings.fatigue&&Array.isArray(x.settings.availableDomains)&&(!x.session||(Array.isArray(x.session.plan?.blocks)&&x.session.results&&x.session.id&&x.session.date&&(!Object.hasOwn(x.session,"weeklyContext")||x.session.weeklyContext?.date===x.session.date&&WeeklyEngine.validProfile(x.session.weeklyContext.profile))));}
 function notify(msg){const host=[...document.querySelectorAll('dialog[open]')].at(-1)??document.body;host.appendChild($('toast'));$('toast').textContent=msg+(!storageOK?' · Non enregistré localement : exporte une copie.':'');$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3500);}
 
+const BaselineUI=(()=>{
+ const D=$('baseDialog'),body=$('baseBody'),tests=Baseline.tests;
+ const rows=i=>Baseline.series(db.state.history,dateNow(),i);
+ const count=()=>tests.filter((_,i)=>rows(i).length).length;
+ function badge(){$('baseOpen').textContent='Bilan initial · '+count()+' / 5'}
+ const mark=x=>x.a+'/4 → '+x.b+'/4';
+ const info=h=>esc(h.date)+' · '+mark(h.baseline)+(h.baseline.bpm?' · '+h.baseline.bpm+' BPM':'')+' · '+esc(h.baseline.context);
+ function summary(i){
+ const a=rows(i),first=a[0],last=a.at(-1);
+ if(!last)return '<p class="muted">À mesurer</p>';
+ const x=last.baseline,ref=a.find(h=>Baseline.comparable(h.baseline,x));
+ const delta=x.b-ref.baseline.b;
+ return '<p>Départ · '+info(first)+'</p>'+(first===last?'':'<p>Dernier · '+info(last)+'</p><p>'+(ref===last?'Nouvelles conditions. Ce relevé servira de référence.':'Condition B · '+(delta>0?'+':'')+delta+' sur 4 depuis le '+esc(ref.date)+' à conditions identiques.')+'</p>')+'<p>'+Baseline.advice(x)+'</p>'+(a.length>2?'<details><summary>Tous les relevés</summary>'+a.map(h=>'<p>'+info(h)+'</p>').join('')+'</details>':'');
+ }
+ function tempos(){
+ const list=Baseline.transitions(db.state.history,dateNow());
+ const entry=a=>esc(a.date)+' · '+a.bpm+' BPM · '+esc(outcomes[a.outcome])+(a.complete?'':' · arrêté')+(a.legacy?' · ancien format':'');
+ return '<details class="pathRow"><summary><b>Enchaînements évalués · '+list.length+'</b></summary><p>Un repère par enchaînement et configuration. Les essais sans évaluation sont ignorés. Une réussite exige une série complète.</p>'+list.map(g=>'<p><b>'+esc(g.label)+'</b><br>Premier · '+entry(g.list[0])+(g.list.length>1?'<br>Dernier · '+entry(g.list.at(-1)):'')+'</p>').join('')+'</details>';
+ }
+ function home(){
+ body.innerHTML='<p>Un test par jour conseillé, dans l’ordre de ton choix. Prévois 5 à 10 minutes par test. Les relevés sont déclaratifs et ne valident aucun niveau.</p><b>'+count()+' / 5 domaines mesurés</b><progress aria-label="Domaines mesurés" max="5" value="'+count()+'"></progress>'+tests.map(([name,skill,axis,,a,b],i)=>'<section class="pathRow"><small>J'+(i+1)+' · '+axis+' · '+AXES[axis][0]+'</small><h3>'+name+'</h3><span>'+a+' → '+b+'</span>'+summary(i)+'<button class="secondary" data-test="'+i+'">'+(db.uiDrafts?.baseline?.[i]?'Reprendre le brouillon':rows(i).length?'Refaire le test':'Commencer')+' · '+name+'</button></section>').join('')+tempos();
+ body.querySelectorAll('[data-test]').forEach(btn=>btn.onclick=()=>edit(+btn.dataset.test));D.scrollTop=0;
+ }
+ function edit(i){
+ const [name,id,axis,prompt,a,b,hint,example]=tests[i],last=rows(i).at(-1)?.baseline;
+ const draft=db.uiDrafts?.baseline?.[i]||{};
+ const score=(k,title)=>'<label>'+k.toUpperCase()+' · '+title+'<select required name="'+k+'"><option value="">Choisir</option>'+[0,1,2,3,4].map(n=>'<option value="'+n+'">'+n+' / 4</option>').join('')+'</select></label>';
+ body.innerHTML='<button class="quiet" id="baseBack">← Les cinq tests</button><h3>'+name+'</h3><p>'+prompt+'</p><form id="baseForm"><label>Repère pour refaire le test<br><small>Note '+example+'.</small><input name="context" required maxlength="120"></label>'+(i===1?'':'<label>Tempo commun en BPM<input type="number" name="bpm" min="20" max="300" required></label>')+'<div class="basePair">'+score('a',a)+score('b',b)+'</div><p class="muted">Termine les quatre observations de chaque condition avant de choisir un nombre. Zéro signifie quatre échecs. Si tu interromps le test, laisse la case vide et reprends le brouillon.</p><label>Minutes réellement consacrées au test<input name="minutes" type="number" required min="1" max="60"></label><p>Ce temps sera ajouté au journal. Ne le compte pas une seconde fois dans un bloc de séance.</p><p id="baseHint" role="status"></p><button class="primary" type="submit">Enregistrer le relevé</button></form>';
+ const f=$('baseForm'),status=$('baseHint');
+ for(const k of ['context','bpm','a','b','minutes'])if(f.elements[k])f.elements[k].value=draft[k]??(['context','bpm'].includes(k)?last?.[k]??'':'');
+ $('baseBack').onclick=home;D.scrollTop=0;
+ f.oninput=()=>{
+ db.uiDrafts??={};db.uiDrafts.baseline??={};db.uiDrafts.baseline[i]=Object.fromEntries(new FormData(f));
+ status.textContent=save()?'Brouillon enregistré.':'Brouillon en mémoire seulement. '+storageProblem;
+ };
+ f.onsubmit=e=>{
+ e.preventDefault();const raw=Object.fromEntries(new FormData(f));
+ const x={test:i,context:raw.context.trim(),bpm:i===1?null:+raw.bpm,a:+raw.a,b:+raw.b};
+ if(!f.checkValidity()||!Baseline.valid(x)){status.textContent='Complète le repère et les deux observations.';return}
+ const c=REF.competencies.find(t=>t.id===id),minutes=+raw.minutes,load=loadOf(c);
+ if(i===2)load.leftHand=1;
+ const h={date:dateNow(),eventId:uid(),taskId:'bilan-'+id,skillId:id,group:groupOf(c),domain:c.domain,minutes,loads:Object.fromEntries(Object.keys(load).map(k=>[k,load[k]*minutes])),outcome:'not_assessed',baseline:x,note:'Bilan · '+name+' · '+mark(x)+' · '+x.context};
+ const draftMap=db.uiDrafts?.baseline,old=draftMap?.[i];
+ db.state.history.push(h);if(draftMap)delete draftMap[i];
+ if(!save()){db.state.history.pop();if(old)draftMap[i]=old;status.textContent='Relevé non enregistré. '+storageProblem;return}
+ render();home();body.querySelectorAll('section')[i].scrollIntoView({block:'nearest'});notify('Relevé ajouté au journal.');
+ };
+ }
+ $('baseOpen').onclick=()=>{home();D.showModal();D.scrollTop=0};
+ $('baseClose').onclick=()=>D.close();
+ return {badge};
+})();
+
 const PathUI=(()=>{
  const goals=['Lire en continu en clés de sol et de fa. Chanter en battant la mesure, puis avec la main gauche seule du piano.','Préparer le changement de basse sans casser les arpèges et faire ressortir la mélodie.','Travailler le son au talon et réussir une entrée en duo au pizzicato après les silences.','Vérifier la note de départ et la fin de phrase, puis garder sa voix en duo.','Conserver le geste pendant les changements d’accords, puis ajouter le chant et adapter les accents au style.'];
  const labels={retry:'À reprendre',help:'Avec aide',alone:'Sans aide',other:'Autre contexte réussi'};
@@ -3206,7 +3303,7 @@ $('minutes').value=s.minutes;$('durations').innerHTML=[15,30,45,60,90,120,180].m
 $('energy').innerHTML=[['low','Faible'],['normal','Normale'],['high','Haute']].map(([v,n])=>'<button type="button" aria-pressed="'+(s.energy===v)+'" data-energy="'+v+'">'+n+'</button>').join('');
 $('fatigue').innerHTML=[['leftHand','Main gauche'],['rightHand','Main droite / archet'],['voice','Voix'],['cognitive','Concentration']].map(([k,l])=>'<label>'+l+'<select data-fatigue="'+k+'">'+[['fresh','Fraîche'],['normal','Normale'],['tired','Fatiguée'],['unavailable','Indisponible']].map(([v,n])=>'<option value="'+v+'" '+(s.fatigue[k]===v?'selected':'')+'>'+n+'</option>').join('')+'</select></label>').join('');
 $('domains').innerHTML=[...DOMAINS,'Bonus'].map(d=>'<label><input type="checkbox" data-domain="'+esc(d)+'" '+(s.availableDomains.includes(d)?'checked':'')+'> '+esc(d)+'</label>').join('');$('bonus').checked=s.allowBonus;}
-function render(){window.DiscoveryRefresh?.();const s=db.session,p=s?.plan,hs=todayHistory();$('today').textContent=new Intl.DateTimeFormat('fr-BE',{timeZone:'Europe/Brussels',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
+function render(){BaselineUI.badge();window.DiscoveryRefresh?.();const s=db.session,p=s?.plan,hs=todayHistory();$('today').textContent=new Intl.DateTimeFormat('fr-BE',{timeZone:'Europe/Brussels',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
 $('doneStat').textContent=hs.reduce((a,h)=>a+h.minutes,0).toLocaleString('fr-BE')+' min';$('historyCount').textContent='· '+hs.length+' exercice(s)';$('history').innerHTML=hs.length?hs.slice().reverse().map(h=>'<div class="history-entry"><div>'+esc((()=>{const q=repertoireTarget(repData(),h.taskId);return q?q.piece.title+' — '+(q.part?.label??'Filage complet')+(h.repertoireBpm?' · '+h.repertoireBpm+' BPM':''):(REF.competencies.find(c=>c.id===h.skillId)?.group??h.domain);})())+'<small>'+esc(h.note||outcomes[h.outcome]||h.outcome)+'</small></div><b>'+h.minutes+' min</b></div>').join(''):'<p class="empty">Aucun exercice enregistré aujourd’hui.</p>';
 if(!p){$('blocks').innerHTML='<p class="empty">Génère ton programme pour commencer.</p>';$('next').disabled=true;return;}
 const exercises=p.blocks.filter(b=>b.type==='exercise'),total=p.blocks.length,handled=Object.keys(s.results).length,done=Object.values(s.results).filter(v=>v.outcome!=='skipped').length,idx=pendingIndex();
