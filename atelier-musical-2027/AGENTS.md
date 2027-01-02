@@ -19,3 +19,6 @@
 
 ### Dernier jalon connu lors de la rédaction (29 décembre 2026)
 v16.0 : Comping intégré au programme du jour, mesures simples et composées, travail par morceau et passage, boucle rythmique et bilan dans l'atelier. Le numéro réel doit toujours être relu sur `main` ; il peut être supérieur à ce jalon.
+
+### Règle du tempo par enchaînement (depuis v16.14)
+Chaque essai est conservé dans `history[].attempts` avec sa clé, son tempo, sa fin réelle, la cause d'arrêt et son résultat propre. Le bilan du bloc n'est jamais attribué à un essai ; un essai non évalué est neutre ; une série incomplète ne peut pas être « réussie ». L'ancien champ `history[].sequence` reste lu. Tests : `tests-tempo-2027.mjs`.

@@ -13,7 +13,9 @@ for(const id of ids){
  assert(!/couture/i.test(Guide.tips[id][1]));
 }
 const study={steps:[{instruction:'Am (x02210), Am7 (x02010), Em (022000), Em7 (020000), Dm7 (xx0211)'}]};
-assert.deepEqual(Duo.pairs('ouverts',study),[['Am','Em']]);
+// Une simple liste d'accords n'est pas une transition : seule une flèche ou un tiret en déclare une.
+assert(Duo.pairs('ouverts',study).every(p=>p.free));
+assert.deepEqual(Duo.pairs('ouverts',{goal:'Am (x02210) → Em (022000)'}),[['Am','Em']]);
 assert(Duo.pairs('septiemes',study).every(p=>p.some(n=>n.includes('7'))));
 assert(Duo.pairs('barres',study).every(p=>p.free));
 assert(Duo.pairs('ouverts',null)[0].free);
