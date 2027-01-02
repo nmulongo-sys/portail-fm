@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#204d3d">
-<title>Atelier musical — Progression 2027 · v16.12</title>
+<title>Atelier musical — Progression 2027 · v16.13</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icons/icon-192.svg">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
@@ -257,6 +257,14 @@ dialog{overscroll-behavior:contain}
 #workDialog .modal-top>div{min-width:0}#workTitle{overflow-wrap:anywhere}
 #workDialog .cp-field{min-width:0}#workDialog select{max-width:100%}
 @media(max-width:480px){#workDialog .practiceDock .timer-actions{gap:3px}#workDialog .practiceDock button{font-size:13px;padding:5px}#workDialog .comping-head{margin-bottom:4px}#workDialog .cp-fields{grid-template-columns:1fr}#workDialog .cp-hand small{display:block}}
+</style><style>#pathDialog{width:min(720px,96vw);max-height:90dvh;overflow:auto;line-height:1.45}#pathDialog .pathBar{position:sticky;top:0;background:Canvas;color:CanvasText;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:10px 0;gap:8px;flex-wrap:wrap}
+.pathRow{border:1px solid #879e955e;border-radius:12px;padding:12px;margin:9px 0;overflow-wrap:anywhere}
+.pathRow:has(input:checked){background:#45977313;border-color:#50957c}
+.pathRow summary{cursor:pointer;padding:5px 0}.pathRow p{margin:6px 0}
+#pathDialog label{display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:650}
+#pathDialog input[type=checkbox]{width:20px;height:20px;flex-shrink:0;accent-color:#24634d}
+#pathGoals textarea,#axisMark{display:block;width:100%;margin:5px 0 12px;font:inherit;padding:9px;border-radius:8px;border:1px solid #819a90}
+#pathOpen{margin:6px 0 12px;white-space:normal}#pathError{color:#a53824}
 </style></head>
 <body>
 <header>
@@ -270,7 +278,7 @@ dialog{overscroll-behavior:contain}
  </nav><span id="saveBadge" role="status">Données locales</span><button type="button" id="syncBadge" data-level="idle" aria-label="Ouvrir la synchronisation">☁ Mode local</button>
 </header>
 <main><div id="storageAlert" role="alert" hidden><p id="storageAlertText"></p><button class="secondary" id="storageHelp">Ouvrir Sauvegarde</button></div><div class="mast"><div><h1>Programme du jour</h1><p class="muted">Une séance qui s’adapte à ton temps, à tes acquis et à ton énergie.</p></div><div class="date" id="today"></div></div>
-<div class="layout"><aside class="panel settings"><div class="settings-head"><h2>Préparer ma séance</h2><button class="secondary" id="toggleSettings" aria-expanded="true" aria-controls="settingsFields">Réduire</button></div><p class="muted" id="settingsSummary"></p><div id="settingsFields"><div class="section"><span class="label">Temps disponible</span><div class="durations" id="durations"></div><label class="num-row">Personnalisé <input id="minutes" type="number" min="0" max="240" step="1" value="60"> min</label></div>
+<div class="layout"><aside class="panel settings"><div class="settings-head"><h2>Préparer ma séance</h2><button class="secondary" id="toggleSettings" aria-expanded="true" aria-controls="settingsFields">Réduire</button></div><p class="muted" id="settingsSummary"></p><button type="button" class="secondary full" id="pathOpen">Mon profil et mes objectifs</button><div id="settingsFields"><div class="section"><span class="label">Temps disponible</span><div class="durations" id="durations"></div><label class="num-row">Personnalisé <input id="minutes" type="number" min="0" max="240" step="1" value="60"> min</label></div>
 <div class="section"><span class="label">Énergie aujourd’hui</span><div class="segments" id="energy"></div></div>
 <div class="section"><details><summary>Fatigue et disponibilités</summary><div class="fatigue" id="fatigue"></div><span class="label">Disciplines disponibles</span><div class="checks" id="domains"></div></details></div>
 <div class="section"><label class="check muted"><input type="checkbox" id="bonus"> Bonus après les priorités · énergie haute, au moins 30 min, cinq domaines couverts et temps restant</label></div>
@@ -561,6 +569,14 @@ dialog{overscroll-behavior:contain}
  </div>
 </dialog>
 
+<dialog class="dialog" id="pathDialog" aria-labelledby="pathTitle">
+<div class="modal-top"><div><small>PROGRESSION · JUIN 2027</small><h2 id="pathTitle">Mon profil et mes objectifs</h2></div><button class="quiet" id="pathCancel">Annuler</button></div>
+<p>Choisis jusqu’à trois priorités. Elles favorisent les exercices compatibles lors de la prochaine génération, selon ton temps, tes cours et ta fatigue.</p>
+<details class="pathRow"><summary><b>Mes objectifs par discipline</b></summary><p class="muted">Propositions modifiables. Tes objectifs sont conservés avec tes autres réglages et peuvent être synchronisés avec eux.</p><div id="pathGoals"></div></details>
+<div class="pathBar"><strong id="pathCount" aria-live="polite"></strong><button class="primary" id="pathSave">Enregistrer</button></div>
+<div role="status" id="pathError"></div>
+<p class="muted">Les essais ci-dessous sont tes observations en séance. Chaque exercice peut travailler plusieurs axes. Seul l’axe que tu évalues est compté.</p>
+<div id="pathList"></div></dialog>
 <dialog class="dialog" id="moreDialog" aria-labelledby="moreTitle">
  <div class="modal-top"><div><h2 id="moreTitle">Plus d’outils</h2><p class="muted">Ton atelier, au même endroit.</p></div><button class="close" data-close="moreDialog" aria-label="Fermer">×</button></div>
  <div class="menu-grid"><button type="button" id="syncOpen"><span class="nav-icon" aria-hidden="true">☁</span><span><strong>Synchronisation PC &amp; Samsung</strong><small>Connexion personnelle, état nuage et récupération.</small></span></button>
@@ -629,6 +645,213 @@ dialog{overscroll-behavior:contain}
    Module ES sans dépendance (navigateur / Node). Aucun son ni contenu de répertoire intégré. */
 const VERSION = "0.1.0";
 const DOMAINS = ["Formation musicale","Guitare classique","Contrebasse","Chant","Accompagnement guitare"];
+
+// Un seul historique. Un lien avec une activité ne vaut pas validation.
+const AXIS_LINKS={
+ "fm.notes.reconnaitre": [
+  "C03"
+ ],
+ "fm.notes.continu": [
+  "C03",
+  "C01"
+ ],
+ "fm.notes.fs": [
+  "C03",
+  "C07"
+ ],
+ "fm.notes.registre": [
+  "C03"
+ ],
+ "fm.rythme.pulse": [
+  "C01"
+ ],
+ "fm.rythme.binaire": [
+  "C02",
+  "C01"
+ ],
+ "fm.rythme.ternaire": [
+  "C02",
+  "C09"
+ ],
+ "fm.rythme.syncopes": [
+  "C02",
+  "C01"
+ ],
+ "fm.rythme.mesures": [
+  "C02"
+ ],
+ "fm.chants.memoire": [
+  "C05",
+  "C04"
+ ],
+ "fm.chants.filage": [
+  "C05",
+  "C09",
+  "C01"
+ ],
+ "fm.chants.dechiffrage": [
+  "C03",
+  "C04"
+ ],
+ "fm.oreille": [
+  "C04"
+ ],
+ "gc.main_droite": [
+  "C08",
+  "C06"
+ ],
+ "gc.arpeges": [
+  "C09",
+  "C08",
+  "C06"
+ ],
+ "gc.main_gauche": [
+  "C06",
+  "C12"
+ ],
+ "gc.barres": [
+  "C06"
+ ],
+ "gc.gammes": [
+  "C07",
+  "C06"
+ ],
+ "gc.polyphonie": [
+  "C08",
+  "C09"
+ ],
+ "gc.pieces.chantier": [
+  "C06",
+  "C12",
+  "C09"
+ ],
+ "gc.pieces.filage": [
+  "C05",
+  "C01",
+  "C12"
+ ],
+ "ga.accords.ouverts": [
+  "C07",
+  "C06"
+ ],
+ "ga.accords.barres": [
+  "C06",
+  "C07"
+ ],
+ "ga.accords.septiemes": [
+  "C07"
+ ],
+ "ga.accords.renversements": [
+  "C07",
+  "C10"
+ ],
+ "ga.rythmes": [
+  "C01",
+  "C11",
+  "C02"
+ ],
+ "ga.chanson": [
+  "C11",
+  "C05",
+  "C01"
+ ],
+ "ga.chant_jouer": [
+  "C09",
+  "C11"
+ ],
+ "cb.archet": [
+  "C08",
+  "C06"
+ ],
+ "cb.cordes": [
+  "C06",
+  "C08"
+ ],
+ "cb.justesse": [
+  "C04",
+  "C06"
+ ],
+ "cb.positions": [
+  "C06",
+  "C04"
+ ],
+ "cb.lecture": [
+  "C03",
+  "C07"
+ ],
+ "cb.pieces": [
+  "C01",
+  "C05",
+  "C08"
+ ],
+ "chant.souffle": [
+  "C08"
+ ],
+ "chant.justesse": [
+  "C04",
+  "C08"
+ ],
+ "chant.intervalles": [
+  "C04"
+ ],
+ "chant.harmonie": [
+  "C04",
+  "C09",
+  "C11"
+ ],
+ "chant.phrase": [
+  "C08",
+  "C11"
+ ],
+ "chant.duos": [
+  "C11",
+  "C04"
+ ],
+ "bonus.caisse": [
+  "C01",
+  "C09"
+ ],
+ "bonus.akai": [
+  "C07",
+  "C04"
+ ],
+ "bonus.electrique": [
+  "C06",
+  "C10"
+ ],
+ "bonus.percu": [
+  "C11",
+  "C01",
+  "C09"
+ ],
+ "fm.jazz.standard": [
+  "C10",
+  "C11",
+  "C07"
+ ],
+ "fm.jazz.passage": [
+  "C07",
+  "C10",
+  "C12"
+ ]
+};
+const AXES={
+ C01:['Pulsation','Garder le tempo quand le repère disparaît.','Compte quatre temps, continue deux mesures sans clic et retrouve le premier temps au retour.','Si tu dérives, retire les changements de notes et refais le test sur un seul son.','Recommence avec un autre tempo.','Travail du groove et de la pulsation'],
+ C02:['Lecture rythmique','Lire les attaques et les durées en battant la mesure.','Sur deux mesures, marque le temps et dis le rythme. Traverse les silences sans perdre la battue.','Repère la subdivision de la première attaque décalée, puis verbalise-la.','Lis une autre écriture du même rythme.','Leavitt · Melodic Rhythms'],
+ C03:['Lecture mélodique','Lire une ligne nouvelle sans perdre le fil.','Prends une ligne courte à tempo lent. Garde le débit jusqu’à la barre suivante, même après une erreur.','Dis les noms sans instrument et repère le premier saut hésitant.','Change de ligne ou de registre.','Lecture continue · adaptation Atelier'],
+ C04:['Audition intérieure','Retrouver une hauteur et conserver le centre tonal.','Écoute le départ, reproduis-le, puis reviens à cette note après une courte phrase. Vérifie séparément le départ et le retour.','Si le départ est juste et le retour décalé, réduis la phrase à deux notes.','Essaie depuis une autre hauteur confortable.','Chant et instrument · adaptation Atelier'],
+ C05:['Mémoire musicale','Repartir à plusieurs endroits sans aide.','Choisis deux débuts de phrase. Reprends chacun sans revenir au début du morceau.','Repère la première note et la pulsation qui précède chaque entrée.','Reteste à froid un autre jour.','Rappel différé · adaptation Atelier'],
+ C06:['Technique et économie','Préparer un geste sans tension superflue.','Isole le changement. Réussis-le deux fois en relâchant les doigts inutiles, puis réintègre le geste précédent.','Ralentis et change une seule chose, par exemple le moment où tu prépares le doigt. Arrête en cas de douleur.','Pars une mesure plus tôt.','Minnion · diagnostic du geste'],
+ C07:['Harmonie et manche','Construire une position et justifier le déplacement.','Sans modèle, situe la fondamentale et une autre note de l’accord ou de la gamme. Nomme-les avant de les jouer.','Dessine le manche ou le clavier et vérifie une note à la fois.','Trouve une seconde position et explique ton choix.','Tagliarino · Guitar Fretboard Workbook, p. 4–5 / Robert · Triads Gym'],
+ C08:['Production sonore','Choisir l’attaque, la durée et la fin du son.','Reprends une phrase deux fois en modifiant seulement une nuance. Écoute si la différence est nette et la fin du son maîtrisée.','Isole un seul son avant de replacer la phrase.','Reproduis ce contraste sur une autre phrase.','Sigwalt · La main droite / adaptation Atelier'],
+ C09:['Coordination','Conserver un geste pendant une deuxième action.','Fais chaque partie seule puis réunis-les au même tempo sur deux mesures. La pulsation doit rester continue.','Si chaque partie passe seule, ajoute une seule entrée de la seconde partie.','Décale le point de départ.','Gilbert et Marlis · une difficulté à la fois'],
+ C10:['Créativité','Répondre à une phrase sans perdre la forme.','Reprends deux mesures connues puis invente une réponse de même durée en changeant seulement le rythme. Reviens à temps.','Limite ta réponse à deux notes ou à un seul accord.','Inverse l’ordre entre phrase et réponse.','Alexander · travail de réponse'],
+ C11:['Interaction et style','Adapter sa partie à ce que joue le partenaire.','Avec un partenaire ou un enregistrement, repère un accent et une respiration. Allège ta partie à cet endroit sans perdre la reprise.','Écoute un tour et indique seulement les appuis. En samba, distingue pulsation, subdivision et accents.','Essaie avec un autre accompagnement.','Pisano · Comping, p. 7 / Faria · samba, p. 22'],
+ C12:['Autonomie','Identifier une cause et vérifier une correction.','Choisis ton tempo, nomme un obstacle puis teste une seule modification. Compare avant et après sur le même passage.','Décris le premier incident audible et simplifie le passage pour isoler sa cause.','Réutilise cette correction sur un autre passage.','Minnion · résolution de difficultés']
+};
+function axisFor(id,p){const a=AXIS_LINKS[id]||[];return p?.focus?.find(x=>a.includes(x))||a[0]}
+function validPath(p){return p===undefined||!!p&&typeof p==='object'&&Array.isArray(p.focus)&&p.focus.length<=3&&new Set(p.focus).size===p.focus.length&&p.focus.every(x=>typeof x==='string'&&Object.hasOwn(AXES,x))&&Array.isArray(p.goals)&&p.goals.length===5&&p.goals.every(x=>typeof x==='string'&&x.length<=220)}
+
 const SHARES = Object.freeze({"Formation musicale":.30,"Guitare classique":.28,"Contrebasse":.20,"Chant":.12,"Accompagnement guitare":.10});
 const LIMIT = {fresh:1,normal:.8,tired:.45,unavailable:0};
 const PRIORITY = {P0:38,P1:15,P2:0};
@@ -808,6 +1031,7 @@ function generatePlan(ref,state=newState(),opts={}){
     const deficit=ceil((desired-(weekly[d]??0)-(planned[d]??0))*1.2,-18,32);
     let v=PRIORITY[t.priority]+(r.never?14:r.due>=0?10+Math.min(24,r.due*3):-16+Math.max(-8,r.due))
        +(r.failed?12:0)+deadlineBoost(t,ref,date)+deficit;
+    if(opts.path?.focus?.some(ax=>AXIS_LINKS[t.id]?.includes(ax)))v+=14;
     if(!covered.has(d)&&d!=="Bonus")v+=minutes>=45?50:minutes>=30?29:9;
     if(d===DOMAINS[0]&&!fmGroups.has(g))v+=minutes>=20?20:9;
     if(d===DOMAINS[0]&&g==="fm.notes")v+=7;
@@ -922,7 +1146,7 @@ function recordResult(state,block,result){
   if(result.minutes===0)throw new RangeError("Une pratique enregistrée doit avoir une durée positive.");
   const loads=Object.fromEntries(Object.entries(block.loads).map(([k,v])=>[k,v/block.minutes*result.minutes]));
   next.history.push({eventId:result.eventId??null,date,taskId:id,skillId:block.skillId,domain:block.domain,group:block.group,
-    minutes:result.minutes,loads,outcome,...(result.sequence?{sequence:result.sequence}:{}),note:result.note??null});
+    minutes:result.minutes,loads,outcome,...(result.axisMark&&AXIS_LINKS[block.skillId]?.includes(result.axis)?{axis:result.axis,axisMark:result.axisMark}:{}),...(result.sequence?{sequence:result.sequence}:{}),note:result.note??null});
   p.lastPractice=date;p.lastOutcome=outcome;
   if(outcome==="difficult"||outcome==="assisted"){
     p.successfulDates=[]; p.mastery=Math.max(p.mastery,outcome==="difficult"?1:2);
@@ -2705,7 +2929,7 @@ function projectWeek({ref,state,instances,start,profiles,today,settings,end,gene
  for(let i=0;i<7;i++){
   const date=shiftDay(start,i),profile=profiles[i],r=resolveDay(profile,date,today,settings,history);
   const past=date<today,outside=date>end;
-  let plan=null;if(!past&&!outside&&r.remaining>0)plan=generatePlan(ref,planningState,{...r.options,instances,weeklyHint:weeklyHint(planningState,date,today,projected)});
+  let plan=null;if(!past&&!outside&&r.remaining>0)plan=generatePlan(ref,planningState,{...r.options,path:settings.path,instances,weeklyHint:weeklyHint(planningState,date,today,projected)});
   const exercises=plan?.blocks.filter(b=>b.type==='exercise')??[];
   for(const b of exercises)projected.push({date,taskId:b.taskId,skillId:b.skillId,domain:b.domain,minutes:b.minutes,needsRepertoire:!!b.needsRepertoire});
   days.push({date,profile:clone(profile),actual:r.actual,remaining:r.remaining,status:outside?'outside':past?'past':date===today?'today':'future',plan,exerciseMinutes:plan?.exerciseMinutes??0,pauseMinutes:plan?sum(plan.blocks.filter(b=>b.type==='pause'),b=>b.minutes):0,freeMinutes:!past&&!outside?r.remaining-(plan?.plannedMinutes??0):0,effDomains:r.options.availableDomains});
@@ -2763,7 +2987,7 @@ const loadField=x=>plain(x)&&Object.values(x).every(nonneg);
 const coreOutcomes=['not_assessed','difficult','assisted','success','transfer'];
 function validData(x){
  try{
-  if(!validLegacyData(x)||!plain(x.state.skills)||!plain(x.settings)||!plain(x.settings.fatigue))return false;
+  if(!validLegacyData(x)||!validPath(x.settings?.path)||!plain(x.state.skills)||!plain(x.settings)||!plain(x.settings.fatigue))return false;
   if(Object.values(x.settings.fatigue).some(v=>!['fresh','normal','tired','unavailable'].includes(v)))return false;
   if(!x.settings.availableDomains.every(d=>[...DOMAINS,'Bonus'].includes(d)))return false;
   if(!Object.values(x.state.skills).every(p=>plain(p)&&Number.isInteger(p.mastery)&&p.mastery>=0&&p.mastery<=5&&(!p.successfulDates||Array.isArray(p.successfulDates)&&p.successfulDates.every(dayField))))return false;
@@ -2914,6 +3138,56 @@ window.addEventListener('beforeunload',e=>{
 
 function validLegacyData(x){return x?.schema===1&&x.state?.schemaVersion===1&&x.state.skills&&typeof x.state.skills==='object'&&Array.isArray(x.state.history)&&Array.isArray(x.instances)&&(!Object.hasOwn(x,"repertoire")||validRepertoire(x.repertoire))&&(!Object.hasOwn(x,"adaptive")||Adaptive.validAdaptive(x.adaptive))&&(!Object.hasOwn(x,"audioAnalysis")||AudioAnalysis.validAudioHistory(x.audioAnalysis))&&(!Object.hasOwn(x,"weeklyPlanning")||WeeklyEngine.validPlanning(x.weeklyPlanning))&&x.settings&&Number.isInteger(x.settings.minutes)&&x.settings.minutes>=0&&x.settings.minutes<=240&&['low','normal','high'].includes(x.settings.energy)&&x.settings.fatigue&&Array.isArray(x.settings.availableDomains)&&(!x.session||(Array.isArray(x.session.plan?.blocks)&&x.session.results&&x.session.id&&x.session.date&&(!Object.hasOwn(x.session,"weeklyContext")||x.session.weeklyContext?.date===x.session.date&&WeeklyEngine.validProfile(x.session.weeklyContext.profile))));}
 function notify(msg){const host=[...document.querySelectorAll('dialog[open]')].at(-1)??document.body;host.appendChild($('toast'));$('toast').textContent=msg+(!storageOK?' · Non enregistré localement : exporte une copie.':'');$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3500);}
+
+const PathUI=(()=>{
+ const goals=['Lire en continu en clés de sol et de fa. Chanter en battant la mesure, puis avec la main gauche seule du piano.','Préparer le changement de basse sans casser les arpèges et faire ressortir la mélodie.','Travailler le son au talon et réussir une entrée en duo au pizzicato après les silences.','Vérifier la note de départ et la fin de phrase, puis garder sa voix en duo.','Conserver le geste pendant les changements d’accords, puis ajouter le chant et adapter les accents au style.'];
+ const labels={retry:'À reprendre',help:'Avec aide',alone:'Sans aide',other:'Autre contexte réussi'};
+ const dialog=$('pathDialog'),list=$('pathList');
+ function summary(){
+ const a=db.settings.path?.focus||[];
+ $('pathOpen').textContent='Mon profil et mes objectifs'+(a.length?' · '+a.map(x=>AXES[x][0]).join(' / '):'');
+ }
+ const selected=()=>Array.from(list.querySelectorAll('input:checked'),x=>x.value);
+ function count(){
+ const n=selected().length;
+ $('pathCount').textContent=n+' / 3 priorités';
+ for(const c of list.querySelectorAll('input'))c.disabled=!c.checked&&n>=3;
+ }
+ function open(){
+ const p=db.settings.path||{focus:['C02','C04','C06'],goals};
+ $('pathError').textContent=db.settings.path?'':'Sélection suggérée à confirmer. Aucun effet avant enregistrement.';
+ $('pathGoals').innerHTML=DOMAINS.map((d,i)=>'<label for="goal'+i+'">'+esc(d)+'</label><textarea rows="3" maxlength="220" id="goal'+i+'">'+esc(p.goals[i])+'</textarea>').join('');
+ const today=dateNow(),hist=db.state.history.filter(h=>h.date<=today);
+ list.innerHTML=Object.entries(AXES).map(([id,[title,aim,test,fix,transfer,source]])=>{
+ const skills=REF.competencies.filter(c=>AXIS_LINKS[c.id]?.includes(id));
+ const seen=hist.filter(h=>skills.some(c=>c.id===h.skillId));
+ const marks=seen.filter(h=>h.axis===id&&Object.hasOwn(labels,h.axisMark)).sort((a,b)=>a.date.localeCompare(b.date));
+ const last=marks.at(-1);
+ return '<section class="pathRow"><label><input type="checkbox" value="'+id+'" '+(p.focus.includes(id)?'checked':'')+'>'+id+' · '+title+'</label><p>'+aim+'</p><small class="muted">'+(last?marks.length+' essai(s) · '+esc(last.date)+' · '+esc(last.domain)+' · '+labels[last.axisMark]:'Aucun essai évalué')+'</small><details><summary>Test et exercices associés ('+skills.length+')</summary><p>'+test+'</p><p><b>Si ça bloque</b> · '+fix+'</p><p><b>Transfert</b> · '+transfer+'</p><small>'+source+'</small><ul>'+skills.map(c=>'<li>'+esc(c.domain)+' · '+esc(c.objective)+'</li>').join('')+'</ul><small>'+seen.length+' bloc(s) lié(s) dans le journal, y compris les anciens blocs sans évaluation de cet axe.</small></details></section>'
+ }).join('');
+ count();dialog.showModal();dialog.scrollTop=0;
+ }
+ list.onchange=count;
+ $('pathOpen').onclick=open;
+ $('pathCancel').onclick=()=>dialog.close();
+ $('pathSave').onclick=()=>{
+ const old=db.settings.path;
+ const p={focus:selected(),goals:DOMAINS.map((_,i)=>$('goal'+i).value.trim())};
+ if(!validPath(p))return;
+ db.settings.path=p;
+ if(!save()){if(old)db.settings.path=old;else delete db.settings.path;$('pathError').textContent='Sauvegarde impossible. '+storageProblem;dialog.scrollTop=0;return;}
+ summary();dialog.close();notify('Profil enregistré. Les priorités s’appliqueront au prochain programme.');
+ };
+ function card(b,draft){
+ const p=db.settings.path, id=draft.axis||axisFor(b.skillId,p);
+ if(!AXIS_LINKS[b.skillId]?.includes(id))return '';
+ const [name,aim,test,fix,transfer]=AXES[id], goal=p?.goals[DOMAINS.indexOf(b.domain)];
+ return '<section class="pathRow"><b>'+id+' · '+name+'</b><p>'+aim+'</p><details><summary>Essai facultatif dans ce bloc</summary>'+(goal?'<p class="muted">'+esc(goal)+'</p>':'')+'<p>'+test+'</p><p><b>Si ça bloque</b> · '+fix+'</p><p><b>Transfert</b> · '+transfer+'</p><label for="axisMark">Mon observation pour cet axe</label><select id="axisMark" data-axis="'+id+'"><option value="">Non évalué</option>'+Object.entries(labels).map(([v,l])=>'<option value="'+v+'" '+(draft.axisMark===v?'selected':'')+'>'+l+'</option>').join('')+'</select></details></section>';
+ }
+ function observation(){const m=$('axisMark');return m?{axis:m.dataset.axis,axisMark:m.value}:{}}
+ return {summary,card,observation};
+})();
+
 function options(){let s=db.settings,date=dateNow(),hint=db.weeklyPlanning&&date<=WeeklyEngine.horizonEnd(db.weeklyPlanning)?WeeklyEngine.weeklyHint(db.state,date,date):undefined;return {...s,date,weeklyHint:hint,instances:[...db.instances,...repertoireTasks(repData())]};}
 function createSession(minutes,weeklyContext=null){const opts=options();let weekRemaining=null;
 if(weeklyContext&&weeklyContext.date===opts.date&&WeeklyEngine.validProfile(weeklyContext.profile)){
@@ -2927,7 +3201,7 @@ db.session={id:uid(),date:opts.date,plan,results:{},timers:{},drafts:{},...(week
 function todayHistory(){return db.state.history.filter(h=>h.date===dateNow());}
 function pendingIndex(){return db.session?.plan.blocks.findIndex((b,i)=>!db.session.results[i])??-1;}
 function settingsChanged(){save();window.DiscoveryRefresh?.();updateSettingsSummary();$('settingsStatus').textContent='Modifications prêtes. Génère pour les appliquer.';}
-function drawSettings(){const s=db.settings;
+function drawSettings(){PathUI.summary();const s=db.settings;
 $('minutes').value=s.minutes;$('durations').innerHTML=[15,30,45,60,90,120,180].map(n=>'<button type="button" aria-pressed="'+(s.minutes===n)+'" data-min="'+n+'">'+n+' min</button>').join('');
 $('energy').innerHTML=[['low','Faible'],['normal','Normale'],['high','Haute']].map(([v,n])=>'<button type="button" aria-pressed="'+(s.energy===v)+'" data-energy="'+v+'">'+n+'</button>').join('');
 $('fatigue').innerHTML=[['leftHand','Main gauche'],['rightHand','Main droite / archet'],['voice','Voix'],['cognitive','Concentration']].map(([k,l])=>'<label>'+l+'<select data-fatigue="'+k+'">'+[['fresh','Fraîche'],['normal','Normale'],['tired','Fatiguée'],['unavailable','Indisponible']].map(([v,n])=>'<option value="'+v+'" '+(s.fatigue[k]===v?'selected':'')+'>'+n+'</option>').join('')+'</select></label>').join('');
@@ -2993,13 +3267,13 @@ function openWork(i){
  }
  const s=db.session,b=s?.plan.blocks[i];if(!b||s.results[i])return;activeIndex=i;s.resumeIndex=i;for(const [k,other] of Object.entries(s.timers)){if(+k!==i&&other.ends){other.remaining=remaining(other);other.ends=null;}}const t=timerState(i);save();$('workDomain').textContent=b.type==='pause'?'Récupération':b.domain;$('workTitle').textContent=b.type==='pause'?'Pause courte':b.label;
 const draft=s.drafts[i]??{},repMatch=repertoireTarget(repData(),b.taskId),repGoal=Object.hasOwn(b,'repTarget')?b.repTarget:repMatch?.target??null,tempoField=repMatch?'<div class="field"><label for="workBpm">Tempo réellement joué (BPM, '+esc((repMatch?.part?.study??(CompingUI.applies(b)||!repMatch?.part?repMatch?.piece?.study:null))?.beatUnit??'noire')+', facultatif)'+(repGoal?' · cible '+repGoal:'')+'</label><input id="workBpm" type="number" min="20" max="300" step="1" value="'+esc(draft.bpm??'')+'"></div>':'',timer='<div class="timer"><div class="clock" id="clock">00:00</div><div class="timer-actions"><button class="primary" id="timerToggle">Démarrer</button><button class="secondary" id="timerReset">Réinitialiser</button></div></div>';
-$('workContent').innerHTML=(b.type==='pause'?'<p class="muted">'+esc(b.reason)+'</p>':(b.needsRepertoire?'<div class="note">Choisis un titre ou un passage de tes supports. Enregistre-le dans le répertoire pour personnaliser les prochains programmes.</div>':'')+'<div class="criterion"><b>Objectif de validation</b><br>'+esc(b.criterion)+(b.focus&&!ChantMemoryUI.applies(b,repMatch)?'<br><b>Passage :</b> '+esc(b.focus):'')+'</div>'+(ChantMemoryUI.applies(b,repMatch)?'':StudyUI.card(repMatch))+blockTool(b,repMatch))+timer+(b.type==='pause'?'<div class="dialog-actions"><button class="quiet" id="skipWork">Passer</button><button class="primary" id="saveWork">Pause terminée</button></div>':'<div class="field"><label for="actual">Durée réellement pratiquée (min)</label><input id="actual" type="number" min="1" max="240" step="1" value="'+esc(draft.minutes??b.minutes)+'"></div><div class="field"><label for="outcome">Résultat</label><select id="outcome">'+Object.entries(outcomes).map(([v,n])=>'<option value="'+v+'" '+((draft.outcome??'not_assessed')===v?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select></div>'+tempoField+'<div class="field"><label for="workNote">Note / passage (facultatif)</label><textarea rows="2" id="workNote" placeholder="Ce qui a été bien, ce qu’il faut revoir…">'+esc(draft.note??'')+'</textarea></div><div class="dialog-actions"><button class="quiet" id="skipWork">Passer</button><button class="primary" id="saveWork">Enregistrer le résultat</button></div>');
+$('workContent').innerHTML=(b.type==='pause'?'<p class="muted">'+esc(b.reason)+'</p>':(b.needsRepertoire?'<div class="note">Choisis un titre ou un passage de tes supports. Enregistre-le dans le répertoire pour personnaliser les prochains programmes.</div>':'')+'<div class="criterion"><b>Objectif de validation</b><br>'+esc(b.criterion)+(b.focus&&!ChantMemoryUI.applies(b,repMatch)?'<br><b>Passage :</b> '+esc(b.focus):'')+'</div>'+PathUI.card(b,draft)+(ChantMemoryUI.applies(b,repMatch)?'':StudyUI.card(repMatch))+blockTool(b,repMatch))+timer+(b.type==='pause'?'<div class="dialog-actions"><button class="quiet" id="skipWork">Passer</button><button class="primary" id="saveWork">Pause terminée</button></div>':'<div class="field"><label for="actual">Durée réellement pratiquée (min)</label><input id="actual" type="number" min="1" max="240" step="1" value="'+esc(draft.minutes??b.minutes)+'"></div><div class="field"><label for="outcome">Résultat</label><select id="outcome">'+Object.entries(outcomes).map(([v,n])=>'<option value="'+v+'" '+((draft.outcome??'not_assessed')===v?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select></div>'+tempoField+'<div class="field"><label for="workNote">Note / passage (facultatif)</label><textarea rows="2" id="workNote" placeholder="Ce qui a été bien, ce qu’il faut revoir…">'+esc(draft.note??'')+'</textarea></div><div class="dialog-actions"><button class="quiet" id="skipWork">Passer</button><button class="primary" id="saveWork">Enregistrer le résultat</button></div>');
 MetroUI.mount(b,repMatch,draft);CompingUI.mount(b,repMatch,draft);ChantMemoryUI.mount(b,repMatch,draft);JazzUI.mount(b,repMatch,draft);
 if($('showNotation'))$('showNotation').onclick=()=>{mountNotation(b);$('showNotation').hidden=true;};
 $('timerToggle').onclick=()=>{if(t.ends){t.remaining=remaining(t);t.ends=null;}else{if(t.remaining===0)t.remaining=b.minutes*60;t.ends=Date.now()+t.remaining*1000;}save();updateClock();};$('timerReset').onclick=()=>{t.remaining=b.minutes*60;t.ends=null;save();updateClock();};
-if(b.type==='exercise'){const saveDraft=()=>{s.drafts[i]={...s.drafts[i],...(CompingUI.applies(b)?{sequence:CompingUI.sequence()}:{}),minutes:$('actual').value,outcome:$('outcome').value,note:$('workNote').value,bpm:$('workBpm')?.value??''};save();};['actual','outcome','workNote',...(repMatch?['workBpm']:[])].forEach(k=>$(k).oninput=saveDraft);}
+if(b.type==='exercise'){const saveDraft=()=>{s.drafts[i]={...s.drafts[i],...PathUI.observation(),...(CompingUI.applies(b)?{sequence:CompingUI.sequence()}:{}),minutes:$('actual').value,outcome:$('outcome').value,note:$('workNote').value,bpm:$('workBpm')?.value??''};save();};['actual','outcome','workNote',...($('axisMark')?['axisMark']:[]),...(repMatch?['workBpm']:[])].forEach(k=>$(k).oninput=saveDraft);}
 $('skipWork').onclick=()=>{if(s.drafts[i]&&!confirm('Passer ce bloc sans enregistrer son résultat ?'))return;finish('skipped');};$('saveWork').onclick=()=>finish(null);Practice.mount(b,repMatch,t);Guide.mount(b,repMatch);$('workDialog').showModal();$('workDialog').scrollTop=0;updateClock();
-function finish(skip){try{JazzUI.stop();ChantMemoryUI.stop();MetroUI.stop();if(CompingUI.applies(b))CompingUI.stop('Entraînement arrêté.',!skip);let result;if(skip){result={outcome:'skipped',minutes:0};}else if(b.type==='pause'){result={outcome:'pause',minutes:b.minutes};}else{if(!$('actual').checkValidity()||$('actual').value===''){$('actual').reportValidity();return;}if(repMatch&&!$('workBpm').checkValidity()){$('workBpm').reportValidity();return;}const o=$('outcome').value;result={date:s.date,eventId:s.id+':'+i,outcome:o,minutes:$('actual').valueAsNumber,note:$('workNote').value.trim(),newContext:o==='transfer'};if(CompingUI.applies(b)&&CompingUI.sequence())result.sequence=CompingUI.sequence();db.state=recordResult(db.state,b,result);if(repMatch){const bpm=getBpm("workBpm");annotateRepertoireResult(db.state,b.taskId,result.eventId,bpm,repGoal);result.bpm=bpm;}}s.results[i]=result;delete s.resumeIndex;t.ends=null;save();$('workDialog').close();render();notify(skip?'Bloc passé.':b.type==='pause'?'Pause terminée.':'Résultat enregistré.');}catch(e){notify(e.message);}}
+function finish(skip){try{JazzUI.stop();ChantMemoryUI.stop();MetroUI.stop();if(CompingUI.applies(b))CompingUI.stop('Entraînement arrêté.',!skip);let result;if(skip){result={outcome:'skipped',minutes:0};}else if(b.type==='pause'){result={outcome:'pause',minutes:b.minutes};}else{if(!$('actual').checkValidity()||$('actual').value===''){$('actual').reportValidity();return;}if(repMatch&&!$('workBpm').checkValidity()){$('workBpm').reportValidity();return;}const o=$('outcome').value;result={...PathUI.observation(),date:s.date,eventId:s.id+':'+i,outcome:o,minutes:$('actual').valueAsNumber,note:$('workNote').value.trim(),newContext:o==='transfer'};if(CompingUI.applies(b)&&CompingUI.sequence())result.sequence=CompingUI.sequence();db.state=recordResult(db.state,b,result);if(repMatch){const bpm=getBpm("workBpm");annotateRepertoireResult(db.state,b.taskId,result.eventId,bpm,repGoal);result.bpm=bpm;}}s.results[i]=result;delete s.resumeIndex;t.ends=null;save();$('workDialog').close();render();notify(skip?'Bloc passé.':b.type==='pause'?'Pause terminée.':'Résultat enregistré.');}catch(e){notify(e.message);}}
 }
 $('closeWork').onclick=()=>$('workDialog').close();$('workDialog').onclose=()=>{activeIndex=null;renderResume();};
 const repData=()=>db.repertoire??(db.repertoire=newRepertoire());
