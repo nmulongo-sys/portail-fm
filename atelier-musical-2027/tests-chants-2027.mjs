@@ -25,6 +25,6 @@ assert(C.summary(part.units,{'p:a':'success'}).includes('Phrase A — Sans aide'
 assert(C.cue(piece,full.units.at(-1)).includes('Consigne test'));
 assert(C.eligible({type:'exercise',skillId:'fm.chants.memoire'},null));
 assert(!C.eligible({type:'exercise',skillId:'fm.chants.dechiffrage'},null));
-assert(html.includes('...s.drafts[i],minutes'));assert(html.includes('chantAttempts:{taskId:context.b.taskId'));
+assert(/s\.drafts\[i\]=\{\.\.\.s\.drafts\[i\],[^;]*minutes:\$\('actual'\)/.test(html));assert(html.includes('chantAttempts:{taskId:context.b.taskId'));
 assert(!html.includes('github.io/M-moriser-chants/'));assert(html.includes('ChantMemoryUI.mount(b,repMatch,draft)'));
 console.log('Chants : 30 contrôles réussis (séquences, aides, filage, boucle et intégration du brouillon).');
