@@ -5077,7 +5077,12 @@ const SequenceTempo=(()=>{
   const old=draft?.sequence;
   return typeof old?.key==='string'&&validBpm(old.bpm)?[{id:'ancien',key:old.key,label:'Dernière série complète',bpm:old.bpm,startedAt:null,completed:true,stopCause:'complete',outcome:null}]:[];
  }
- return {suggest,add,restore,good};
+ // Le bloc suit l’enchaînement le plus fragile, d’après son dernier essai évalué.
+ function blockOutcome(list){
+  const last=new Map(list.filter(x=>RATED.includes(x.outcome)).map(x=>[x.key,x.outcome]));
+  return ['difficult','assisted','success'].find(o=>[...last.values()].includes(o))??'not_assessed';
+ }
+ return {suggest,add,restore,good,blockOutcome};
 })();
 const CompingUI=(()=>{
  let baseTempo=60;
@@ -5093,12 +5098,17 @@ const CompingUI=(()=>{
   preview();
  }
  const CAUSES={complete:'série complète',manual:'arrêté',time:'temps du bloc écoulé',hidden:'écran masqué',closed:'bloc fermé',other:'interrompu'};
+ // Une seule réponse à donner : l’essai préremplit le bilan, jamais l’inverse. Un choix fait à la main est respecté.
+ function prefillOutcome(){
+  const o=el('outcome');if(!o||o.value!=='not_assessed'&&o.value!==context.prefilled)return;
+  o.value=context.prefilled=SequenceTempo.blockOutcome(context.attempts);
+ }
  function drawAttempts(){
   const box=dom('cpAttempts');if(!box)return;
   const list=context.attempts;box.hidden=!list.length;if(!list.length)return;
   // Une ligne par transition et par tempo : le dernier essai, et tout essai déjà évalué.
   const shown=list.filter((x,i)=>x.outcome||!list.slice(i+1).some(y=>y.key===x.key&&y.bpm===x.bpm)).reverse();
-  box.innerHTML='<b>Comment s’est passé cet essai ?</b><p class="muted">Facultatif. C’est cette réponse, et non le résultat du bloc, qui règle le prochain tempo de chaque enchaînement.</p>'+shown.map(x=>{
+  box.innerHTML='<b>Comment s’est passé cet essai ?</b><p class="muted">Ta réponse règle le prochain tempo et préremplit le résultat du bloc.</p>'+shown.map(x=>{
    const choices=[['','Non évalué'],['difficult','Difficile'],['assisted','Avec aide'],...(x.completed?[['success','Réussi']]:[])];
    const name=x.label+' · '+x.bpm+' BPM';
    return '<label class="cp-field"><span>'+esc(name)+' <small class="muted">('+esc(CAUSES[x.stopCause]??CAUSES.other)+')</small></span><select data-attempt="'+esc(x.id)+'" '+(run?'disabled':'')+'>'+choices.map(([v,n])=>'<option value="'+v+'" '+((x.outcome??'')===v?'selected':'')+'>'+n+'</option>').join('')+'</select></label>';
@@ -5106,6 +5116,7 @@ const CompingUI=(()=>{
   for(const sel of box.querySelectorAll('[data-attempt]'))sel.onchange=()=>{
    const x=context.attempts.find(a=>a.id===sel.dataset.attempt);if(!x)return;
    x.outcome=sel.value||null;
+   prefillOutcome();
    el('workNote')?.dispatchEvent(new Event('input'));
    if(duo&&x.key===sequenceKey())propose();
   };

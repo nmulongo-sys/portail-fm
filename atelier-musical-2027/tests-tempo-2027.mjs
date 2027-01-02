@@ -41,4 +41,9 @@ const {recordResult,newState}=new Function(html.slice(html.indexOf('const VERSIO
 const block={type:'exercise',taskId:'t',skillId:'ga.accords.barres',domain:'Accompagnement guitare',group:'g',minutes:5,loads:{}};
 const h=recordResult(newState(),block,{date:'2027-01-02',minutes:5,outcome:'difficult',attempts:[x(A,50,null,false)]}).history[0];
 assert.equal(h.attempts[0].outcome,null);assert(!('sequence' in h));
+// Une seule réponse : le bilan du bloc est prérempli par le dernier essai évalué de chaque enchaînement.
+assert.equal(T.blockOutcome([]),'not_assessed');
+assert.equal(T.blockOutcome([x(A,50,null,true)]),'not_assessed');
+assert.equal(T.blockOutcome([x(A,50,'difficult'),x(A,48,'success')]),'success');
+assert.equal(T.blockOutcome([x(A,50,'difficult'),x(B,50,'success')]),'difficult');
 console.log('Tempo par enchaînement : échec, neutralité, deux transitions, ancien journal et limites OK');
